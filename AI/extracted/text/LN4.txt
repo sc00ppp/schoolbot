@@ -1,0 +1,458 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 4: Informed Search
+Spring 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully acknowledge their contributions.]
+
+
+--- Page 2 ---
+Outline
+Informed Search
+Heuristics
+Greedy Search
+A* Search
+
+
+--- Page 3 ---
+Example: Heuristic Function
+h(x)
+
+
+--- Page 4 ---
+Greedy Search
+Strategy: expand a node that you think is 
+closest to a goal state
+Heuristic: estimate of distance to nearest goal for 
+each state (e.g., h(n))
+A common case:
+Best-first takes you straight to the (wrong) goal 
+without considering the cost already incurred 
+(e.g., g(n))
+Worst-case: like a badly-guided DFS
+…
+b
+…
+b
+
+
+--- Page 5 ---
+Uniform-Cost Search
+S
+a
+b
+c
+e
+d
+g = 0
+g = 1
+g = 2
+g = 3
+g = 4
+g = 9
+S
+a
+d
+b
+G
+h=5
+h=6
+h=2
+1
+8
+1
+1
+2
+h=6
+h=0
+c
+h=7
+3
+e
+h=1
+1
+G
+g = 6
+Note that ℎvalues are given heuristically 
+as a problem setup.
+UCS ignores 𝒉(𝒏) completely and
+expands nodes only by 𝒈(𝒏) (path cost so far).
+
+
+--- Page 6 ---
+Greedy Search
+S
+a
+b
+e
+d
+d
+G
+h=6
+h=5
+h=6
+h=2
+h=1
+h=2
+h=0
+S
+a
+d
+b
+G
+h=5
+h=6
+h=2
+1
+8
+1
+1
+2
+h=6
+h=0
+c
+h=7
+3
+e
+h=1
+1
+Note that ℎvalues are given heuristically as a 
+problem setup.
+Greedy search expands nodes 
+using only the heuristic 𝒉(𝒏), 
+without considering the path 
+cost so far.
+
+
+--- Page 7 ---
+A* Search: Combining UCS and Greedy
+Uniform-cost orders by path cost, or backward cost  𝑔(𝑛).
+Greedy orders by goal proximity, or forward cost  ℎ(𝑛).
+A* Search orders by the sum: 𝑓(𝑛) = 𝑔(𝑛) + ℎ(𝑛)
+S
+a
+d
+b
+G
+h=5
+h=6
+h=2
+1
+8
+1
+1
+2
+h=6
+h=0
+c
+h=7
+3
+e
+h=1
+1
+
+
+--- Page 8 ---
+Combining UCS and Greedy
+Uniform-cost orders by path cost, or backward cost  𝑔(𝑛) – from the current node to the 
+start
+Greedy orders by goal proximity, or forward cost  ℎ(𝑛) – from node to the goal
+A* Search orders by the sum: 𝒇(𝒏) = 𝒈(𝒏) + 𝒉(𝒏)
+S
+a
+d
+b
+G
+h=5
+h=6
+h=2
+1
+8
+1
+1
+2
+h=6
+h=0
+c
+h=7
+3
+e
+h=1
+1
+S
+a
+b
+e
+d
+G
+f=0+6
+f = 1+5
+f = 2+6
+f = 4+2
+f = 6+0
+f = 9+1
+
+
+--- Page 9 ---
+When should A* terminate?
+Should we stop when we enqueue a goal?
+No: only stop when we dequeue a goal (recall: we use a priority 
+queue)
+S
+B
+A
+G
+2
+3
+2
+2
+h = 1
+h = 2
+h = 0
+h = 3
+S
+A
+G
+B
+G
+f=0+3
+f = 2+2
+f = 2+1
+f = 4+0
+f = 5+0
+
+
+--- Page 10 ---
+A* Search: Enqueue vs. Dequeue Order
+A* may enqueue a goal early, but it guarantees optimality only 
+when the goal is dequeued with the smallest f-value.
+Step
+Action
+Node
+(g)
+(h)
+(f)
+0
+Enqueue
+(S)
+0
+3
+3
+1
+Dequeue
+(S)
+0
+3
+3
+1
+Enqueue
+(A)
+2
+2
+4
+1
+Enqueue
+(B)
+2
+1
+3
+2
+Dequeue
+(B)
+2
+1
+3
+2
+Enqueue
+(G)
+5
+0
+5
+3
+Dequeue
+(A)
+2
+2
+4
+3
+Enqueue
+(G)
+4
+0
+4
+4
+Dequeue
+(G)
+4
+0
+4
+
+
+--- Page 11 ---
+Is A* Optimal?
+What went wrong?
+Heuristic overestimated the cost of the good path.
+A* chose the suboptimal path because its actual cost looked smaller than the estimated good path cost.
+For optimality: heuristic estimates must never exceed actual costs (ℎ(𝑛) ≤ℎ∗(𝑛)).
+A* is optimal👉Only if the heuristic is admissible.
+A
+G
+S
+1
+3
+h = 6
+h = 0
+5
+h = 7
+S
+A
+G
+f=0+7
+f = 1+6
+f = 5+0
+
+
+--- Page 12 ---
+Admissible Heuristics
+A heuristic h is admissible (optimistic) if:
+where               is the true cost to a nearest goal.
+Examples:
+Designing good admissible heuristics is the main challenge in 
+applying A*.
+15
+ℎ(𝑛) ≤15 = ℎ∗(𝑛)
+
+
+--- Page 13 ---
+Optimality of A* Tree Search
+Assume:
+𝐴is an optimal goal node.
+𝐵is a suboptimal goal node.
+ℎis admissible.
+Claim:
+𝐴will exit the fringe (be expanded) 
+before 𝐵.
+…
+
+
+--- Page 14 ---
+Optimality of A* Tree Search: Blocking
+A is an optimal goal node.
+B is a suboptimal goal node. 
+n is some node on the optimal path to A, currently on 
+the fringe
+Proof:
+Imagine B is on the fringe
+Some ancestor n of A is on the fringe, too (maybe A!)
+Claim: n will be expanded before B
+1. f(n) is less or equal to f(A) 𝑓𝑛≤𝑓(𝐴)
+…
+
+
+--- Page 15 ---
+Optimality of A* Tree Search: Blocking
+1. f(n) is less than or equal to f(A) (= 𝑓(𝑛) ≤𝑓(𝐴))
+Definition of f-cost says:
+f(n) = g(n) + h(n) = (path cost to n) + (est. cost from n to A)
+f(A) = g(A) + h(A) = (path cost to A) + (est. cost from A to A)
+The admissible heuristic must underestimate the true cost
+h(A) = (est. cost of A to A) = 0
+So now, we have to compare:
+f(n) = g(n) + h(n) = (path cost to n) + (est. cost from n to A)
+f(A) = g(A) = (path cost to A)
+𝒉(𝒏) must be an underestimate of the true cost from 𝒏to 𝑨
+(path cost to n) + (est. cost of n to A) ≤ (path cost to A)
+g(n) + h(n) ≤g(A) f(n) ≤f(A)
+…
+
+
+--- Page 16 ---
+Optimality of A* Tree Search: Blocking
+Proof:
+Imagine B is on the fringe
+Some ancestor n of A is on the fringe, too (maybe A!)
+Claim: n will be expanded before B
+1. 𝑓(𝑛) is less or equal to 𝑓𝐴.
+2. 𝑓(𝐴) is less than 𝑓(𝐵).
+…
+
+
+--- Page 17 ---
+Optimality of A* Tree Search: Blocking
+2. f(A) is less than f(B)
+We know that:
+f(A) = g(A) + h(A) = (path cost to A) + (est. cost of A to A)
+f(B) = g(B) + h(B) = (path cost to B) + (est. cost of B to B)
+The heuristic must underestimate the true cost:
+h(A) = h(B) = 0
+So now, we have to compare:
+f(A) = g(A) = (path cost to A)
+f(B) = g(B) = (path cost to B)
+We assumed that B is suboptimal! So
+(path cost to A) < (path cost to B)
+g(A) < g(B)
+f(A) < f(B)
+…
+
+
+--- Page 18 ---
+Optimality of A* Tree Search: Blocking
+Proof:
+Imagine B is on the fringe
+Some ancestor n of A is on the fringe, too (maybe A!)
+Claim: n will be expanded before B
+1. f(n) is less or equal to f(A).
+2. f(A) is less than f(B).
+3.
+n expands before B.
+All ancestors of A expand before B.
+A (optimal) expands before B (suboptimal).
+Expanding 𝒏“blocks” B, because the queue will always pick 
+n (and its descendants) first, thanks to the lower f-value.
+A* search does not lose optimal solutions!!
+…
+
+
+--- Page 19 ---
+UCS vs A* Contours
+Uniform-Cost Search (UCS): Expands 
+outward in all directions uniformly, like 
+ripples in a pond, since it only considers 
+path cost 𝑔(𝑛).
+A* Search: Expands more directly toward 
+the goal (guided by ℎ(𝑛)), but still 
+explores alternative paths enough to 
+guarantee the optimal solution.
+Both are exponential in the worst case, 
+but A* is almost always faster in practice 
+because the heuristic reduces branching.
+
+
+--- Page 20 ---
+A* Heuristic Design Problem (Admissibility)
+All h values are non-negative (0 ≤)
+
+
+--- Page 21 ---
+A* Applications
+Video games
+Pathing / routing problems
+Resource planning problems
+Robot motion planning
+Language analysis
+Machine translation
+Speech recognition
+…
+
+
+--- Page 22 ---
+Review: Key Takeaways
+UCS: Expands evenly in all directions (circular contours).
+A*: Expands toward the goal (elliptical contours).
+Admissible heuristics: Never overestimate → guarantee 
+optimality.
+Stop rule: Terminate when the goal is dequeued.
+Efficiency: Worst-case exponential, but good heuristics make A* 
+far faster in practice.

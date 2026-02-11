@@ -1,0 +1,17 @@
+# Lecture recordings (too large for GitHub)
+*.mp4
+*.zip
+
+# Claude Code local settings
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# NUL (Windows artifact)
+NUL

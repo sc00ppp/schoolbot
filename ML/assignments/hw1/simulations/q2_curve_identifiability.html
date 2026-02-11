@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q2: Can Linear Regression Fit This Curve?</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 { text-align: center; color: #4fc3f7; margin-bottom: 5px; font-size: 1.8em; }
+        .subtitle { text-align: center; color: #90a4ae; margin-bottom: 25px; }
+
+        .big-idea {
+            background: linear-gradient(135deg, rgba(79, 195, 247, 0.15), rgba(129, 199, 132, 0.1));
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .big-idea h2 { color: #4fc3f7; margin-bottom: 15px; font-size: 1.3em; }
+
+        .example-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .example-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 15px;
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+        }
+        .example-card h4 { margin-bottom: 8px; font-size: 0.95em; }
+        .example-card.yes { border-left: 4px solid #81c784; }
+        .example-card.yes h4 { color: #81c784; }
+        .example-card.no { border-left: 4px solid #ef5350; }
+        .example-card.no h4 { color: #ef5350; }
+
+        .formula-display {
+            font-family: 'Consolas', monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 8px 0;
+            text-align: center;
+            font-size: 1.05em;
+        }
+
+        .color-param { color: #ff9800; font-weight: bold; }
+        .color-func { color: #4fc3f7; }
+        .color-good { color: #81c784; }
+        .color-bad { color: #ef5350; }
+        .color-purple { color: #ba68c8; }
+
+        .curve-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .curve-tab {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #b0bec5;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.2s;
+        }
+        .curve-tab:hover { background: rgba(255,255,255,0.1); }
+        .curve-tab.active { background: #4fc3f7; color: #1a1a2e; font-weight: bold; border-color: #4fc3f7; }
+
+        .curve-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+        }
+        .curve-panel.active { display: block; }
+        .curve-panel h2 { color: #4fc3f7; margin-bottom: 5px; font-size: 1.3em; }
+        .curve-panel .curve-formula {
+            font-family: 'Consolas', monospace;
+            font-size: 1.4em;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .step-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        .step-section h3 { margin-bottom: 12px; font-size: 1.1em; }
+
+        .why-box {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(255, 193, 7, 0.1));
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .why-box h4 { color: #ff9800; margin-bottom: 8px; }
+
+        .identity-box {
+            background: linear-gradient(135deg, rgba(186, 104, 200, 0.1), rgba(206, 147, 216, 0.1));
+            border-left: 4px solid #ba68c8;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .identity-box h4 { color: #ba68c8; margin-bottom: 8px; }
+
+        .verdict {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        .verdict.yes { background: rgba(129, 199, 132, 0.15); border: 2px solid #81c784; color: #81c784; }
+        .verdict.no { background: rgba(239, 83, 80, 0.15); border: 2px solid #ef5350; color: #ef5350; }
+        .verdict.partial { background: rgba(255, 183, 77, 0.15); border: 2px solid #ffb74d; color: #ffb74d; }
+
+        .decompose-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        .decompose-table th {
+            background: rgba(79, 195, 247, 0.2);
+            padding: 10px;
+            text-align: center;
+            color: #4fc3f7;
+            font-size: 0.9em;
+        }
+        .decompose-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Consolas', monospace;
+        }
+
+        .graph-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        canvas { background: rgba(0,0,0,0.2); border-radius: 6px; }
+
+        .slider-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+        .slider-row label {
+            min-width: 50px;
+            color: #ff9800;
+            font-weight: bold;
+            font-family: 'Consolas', monospace;
+        }
+        .slider-row input[type="range"] { flex: 1; min-width: 120px; }
+        .slider-row .val {
+            min-width: 60px;
+            text-align: right;
+            font-family: 'Consolas', monospace;
+            color: #b0bec5;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .summary-table th { background: rgba(79, 195, 247, 0.2); padding: 10px; color: #4fc3f7; }
+        .summary-table td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        .tag-yes { background: rgba(129,199,132,0.2); color: #81c784; padding: 3px 10px; border-radius: 12px; font-weight: bold; }
+        .tag-no { background: rgba(239,83,80,0.2); color: #ef5350; padding: 3px 10px; border-radius: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Q2: Can Linear Regression Fit This?</h1>
+    <p class="subtitle">Understanding "linear in parameters" vs "linear curve"</p>
+
+    <div class="big-idea">
+        <h2>The ONE Question That Matters</h2>
+        <p style="font-size: 1.1em; margin-bottom: 15px;">Can you write the equation as:</p>
+        <div class="formula-display" style="font-size: 1.3em;">
+            y = <span class="color-param">a</span> &times; <span class="color-func">f₁(x)</span> + <span class="color-param">b</span> &times; <span class="color-func">f₂(x)</span> + <span class="color-param">c</span> &times; <span class="color-func">f₃(x)</span> + ...
+        </div>
+        <p style="margin-top: 15px;">Where the <span class="color-param">parameters (a, b, c...)</span> are just multiplied by <span class="color-func">functions of x</span>?</p>
+        <p style="margin-top: 8px; color: #b0bec5;">No parameter inside a function. No parameter times another parameter. Just <span class="color-param">param</span> &times; <span class="color-func">f(x)</span>.</p>
+
+        <div class="example-row">
+            <div class="example-card yes">
+                <h4>YES - Linear in Parameters</h4>
+                <div class="formula-display">y = <span class="color-param">a</span>&middot;<span class="color-func">x²</span> + <span class="color-param">b</span>&middot;<span class="color-func">sin(x)</span> + <span class="color-param">c</span></div>
+                <p style="font-size: 0.85em; color: #b0bec5;">Curve is curvy, but params are just multiplied!</p>
+            </div>
+            <div class="example-card no">
+                <h4>NO - Not Linear in Parameters</h4>
+                <div class="formula-display">y = <span class="color-param">a</span> &middot; e^(<span class="color-bad">b</span>&middot;x)</div>
+                <p style="font-size: 0.85em; color: #b0bec5;"><span class="color-bad">b</span> is INSIDE the exponent - can't separate it!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="curve-tabs">
+        <div class="curve-tab active" onclick="showCurve(0)">a) Polynomial</div>
+        <div class="curve-tab" onclick="showCurve(1)">b) Mixed</div>
+        <div class="curve-tab" onclick="showCurve(2)">c) Exponential</div>
+        <div class="curve-tab" onclick="showCurve(3)">d) ax+bx+c</div>
+        <div class="curve-tab" onclick="showCurve(4)">e) Trig</div>
+        <div class="curve-tab" onclick="showCurve(5)">f) Rational</div>
+        <div class="curve-tab" onclick="showCurve(6)">Summary</div>
+    </div>
+
+    <!-- CURVE A -->
+    <div class="curve-panel active" id="curve0">
+        <h2>a) Polynomial</h2>
+        <div class="curve-formula">y = <span class="color-param">a₀</span> + <span class="color-param">a₁</span>x + <span class="color-param">a₂</span>x² + ... + <span class="color-param">aₖ</span>x<sup>k</sup></div>
+
+        <div class="step-section">
+            <h3>Step 1: Can we decompose into <span class="color-param">param</span> &times; <span class="color-func">f(x)</span>?</h3>
+            <table class="decompose-table">
+                <tr><th>Term</th><th><span class="color-param">Parameter</span></th><th>&times;</th><th><span class="color-func">Function of x</span></th></tr>
+                <tr><td>a₀</td><td class="color-param">a₀</td><td>&times;</td><td class="color-func">1</td></tr>
+                <tr><td>a₁x</td><td class="color-param">a₁</td><td>&times;</td><td class="color-func">x</td></tr>
+                <tr><td>a₂x²</td><td class="color-param">a₂</td><td>&times;</td><td class="color-func">x²</td></tr>
+                <tr><td>aₖx<sup>k</sup></td><td class="color-param">aₖ</td><td>&times;</td><td class="color-func">x<sup>k</sup></td></tr>
+            </table>
+            <p class="color-good" style="font-weight: bold; margin-top: 10px;">Every term is just param &times; f(x) ✓</p>
+        </div>
+
+        <div class="step-section">
+            <h3>Step 2: Identifiable? (Are features independent?)</h3>
+            <div class="formula-display">φ(x) = [<span class="color-func">1</span>, <span class="color-func">x</span>, <span class="color-func">x²</span>, ..., <span class="color-func">x<sup>k</sup></span>]</div>
+            <div class="why-box">
+                <h4>Yes - powers of x are always independent</h4>
+                <p>You can't write x² as some combo of 1 and x. Each power does something different. As long as you have enough distinct x values (more than k), the columns are linearly independent.</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <div class="slider-row"><label>a₀:</label><input type="range" min="-5" max="5" step="0.1" value="1" oninput="drawCurveA()"><span class="val">1</span></div>
+            <div class="slider-row"><label>a₁:</label><input type="range" min="-3" max="3" step="0.1" value="0.5" oninput="drawCurveA()"><span class="val">0.5</span></div>
+            <div class="slider-row"><label>a₂:</label><input type="range" min="-2" max="2" step="0.05" value="0.2" oninput="drawCurveA()"><span class="val">0.2</span></div>
+            <canvas id="canvasA" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict yes">
+            <strong>✓ Linear in params? YES. Identifiable? YES.</strong><br>
+            <span style="font-size: 0.85em;">Linear regression CAN accurately estimate this curve.</span>
+        </div>
+    </div>
+
+    <!-- CURVE B -->
+    <div class="curve-panel" id="curve1">
+        <h2>b) Mixed Functions</h2>
+        <div class="curve-formula">y = <span class="color-param">a</span>x + <span class="color-param">b</span>sin(x) + <span class="color-param">c</span>log(x) + <span class="color-param">d</span></div>
+
+        <div class="step-section">
+            <h3>Step 1: Decompose</h3>
+            <table class="decompose-table">
+                <tr><th>Term</th><th><span class="color-param">Parameter</span></th><th>&times;</th><th><span class="color-func">Function of x</span></th></tr>
+                <tr><td>ax</td><td class="color-param">a</td><td>&times;</td><td class="color-func">x</td></tr>
+                <tr><td>b·sin(x)</td><td class="color-param">b</td><td>&times;</td><td class="color-func">sin(x)</td></tr>
+                <tr><td>c·log(x)</td><td class="color-param">c</td><td>&times;</td><td class="color-func">log(x)</td></tr>
+                <tr><td>d</td><td class="color-param">d</td><td>&times;</td><td class="color-func">1</td></tr>
+            </table>
+            <p class="color-good" style="font-weight: bold; margin-top: 10px;">Every param just multiplied by a function of x ✓</p>
+        </div>
+
+        <div class="step-section">
+            <h3>Step 2: Identifiable?</h3>
+            <div class="why-box">
+                <h4>Yes - these are completely different function types</h4>
+                <p>x, sin(x), log(x), and 1 are linearly independent. You can't build a straight line out of sines and logs. They're fundamentally different shapes.</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <div class="slider-row"><label>a:</label><input type="range" min="-3" max="3" step="0.1" value="1" oninput="drawCurveB()"><span class="val">1</span></div>
+            <div class="slider-row"><label>b:</label><input type="range" min="-3" max="3" step="0.1" value="1.5" oninput="drawCurveB()"><span class="val">1.5</span></div>
+            <div class="slider-row"><label>c:</label><input type="range" min="-3" max="3" step="0.1" value="0.5" oninput="drawCurveB()"><span class="val">0.5</span></div>
+            <div class="slider-row"><label>d:</label><input type="range" min="-5" max="5" step="0.1" value="0" oninput="drawCurveB()"><span class="val">0</span></div>
+            <canvas id="canvasB" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict yes">
+            <strong>✓ Linear in params? YES. Identifiable? YES.</strong><br>
+            <span style="font-size: 0.85em;">Weird-looking curve, but the params are just multiplied. LR handles this.</span>
+        </div>
+    </div>
+
+    <!-- CURVE C -->
+    <div class="curve-panel" id="curve2">
+        <h2>c) Exponential</h2>
+        <div class="curve-formula">y = <span class="color-param">a</span> &middot; e<sup>(<span class="color-bad">b</span> &middot; x)</sup></div>
+
+        <div class="step-section">
+            <h3>Step 1: Try to decompose</h3>
+            <table class="decompose-table">
+                <tr><th>Term</th><th><span class="color-param">Parameter</span></th><th>&times;</th><th><span class="color-func">Function of x</span> ???</th></tr>
+                <tr><td>a · e<sup>bx</sup></td><td class="color-param">a</td><td>&times;</td><td class="color-bad">e<sup>bx</sup> ← b is INSIDE</td></tr>
+            </table>
+
+            <div class="why-box">
+                <h4>b is trapped inside the exponential</h4>
+                <p>e<sup><span class="color-bad">b</span>x</sup> is NOT a fixed function of x - it changes shape depending on b. So you can't write it as param &times; f(x).</p>
+                <p style="margin-top: 10px; color: #b0bec5;">"But what about log(y) = log(a) + bx?"</p>
+                <p style="margin-top: 5px;">That transforms <strong>y</strong>, which the problem says is not allowed (changes the noise model).</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <p style="color: #90a4ae; margin-bottom: 5px;">Watch how <span class="color-bad">b</span> changes the SHAPE, not just height:</p>
+            <div class="slider-row"><label>a:</label><input type="range" min="0.1" max="5" step="0.1" value="1" oninput="drawCurveC()"><span class="val">1</span></div>
+            <div class="slider-row"><label style="color:#ef5350">b:</label><input type="range" min="-2" max="2" step="0.1" value="0.5" oninput="drawCurveC()"><span class="val">0.5</span></div>
+            <canvas id="canvasC" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict no">
+            <strong>✗ NOT linear in parameters</strong><br>
+            <span style="font-size: 0.85em;">Parameter b is inside the exponential. Linear regression cannot estimate this.</span>
+        </div>
+    </div>
+
+    <!-- CURVE D -->
+    <div class="curve-panel" id="curve3">
+        <h2>d) Redundant Terms</h2>
+        <div class="curve-formula">y = <span class="color-param">a</span>x + <span class="color-param">b</span>x + <span class="color-param">c</span></div>
+
+        <div class="step-section">
+            <h3>Step 1: Decompose</h3>
+            <table class="decompose-table">
+                <tr><th>Term</th><th><span class="color-param">Parameter</span></th><th>&times;</th><th><span class="color-func">Function of x</span></th></tr>
+                <tr><td>ax</td><td class="color-param">a</td><td>&times;</td><td class="color-func">x</td></tr>
+                <tr><td>bx</td><td class="color-param">b</td><td>&times;</td><td class="color-bad">x ← same as above!</td></tr>
+                <tr><td>c</td><td class="color-param">c</td><td>&times;</td><td class="color-func">1</td></tr>
+            </table>
+            <p class="color-good" style="font-weight: bold; margin-top: 10px;">Linear in params? Yes technically...</p>
+        </div>
+
+        <div class="step-section">
+            <h3>Step 2: But the features are IDENTICAL</h3>
+            <div class="why-box">
+                <h4>ax + bx = (a+b)x → infinite solutions</h4>
+                <p>If the true slope is 3, then ALL of these work:</p>
+                <div class="formula-display" style="text-align: left;">
+a=3, b=0 → 3x + 0x = 3x ✓
+a=1, b=2 → 1x + 2x = 3x ✓
+a=0, b=3 → 0x + 3x = 3x ✓
+a=7, b=-4 → 7x + (-4)x = 3x ✓
+                </div>
+                <p style="margin-top: 10px;">You can never figure out a and b individually. Only their sum.</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <p style="color: #90a4ae; margin-bottom: 5px;">Move a and b around - if a+b stays the same, curve doesn't change:</p>
+            <div class="slider-row"><label>a:</label><input type="range" min="-5" max="8" step="0.1" value="3" oninput="drawCurveD()"><span class="val">3</span></div>
+            <div class="slider-row"><label>b:</label><input type="range" min="-5" max="8" step="0.1" value="0" oninput="drawCurveD()"><span class="val">0</span></div>
+            <div class="slider-row"><label>c:</label><input type="range" min="-5" max="5" step="0.1" value="1" oninput="drawCurveD()"><span class="val">1</span></div>
+            <div style="margin: 8px 0; font-family: Consolas; font-size: 1.1em;">
+                a + b = <span id="ab-sum" class="color-purple">3</span> (this is all that matters)
+            </div>
+            <canvas id="canvasD" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict partial">
+            <strong>Linear in params? YES. Identifiable? NO.</strong><br>
+            <span style="font-size: 0.85em;">Two features are identical → can't recover individual parameter values.</span>
+        </div>
+    </div>
+
+    <!-- CURVE E -->
+    <div class="curve-panel" id="curve4">
+        <h2>e) Trigonometric</h2>
+        <div class="curve-formula">y = <span class="color-param">a</span>sin(x) + <span class="color-param">b</span>sin²(x) + <span class="color-param">c</span>cos(2x) + <span class="color-param">d</span></div>
+
+        <div class="step-section">
+            <h3>Step 1: Decompose</h3>
+            <table class="decompose-table">
+                <tr><th>Term</th><th><span class="color-param">Parameter</span></th><th>&times;</th><th><span class="color-func">Function of x</span></th></tr>
+                <tr><td>a·sin(x)</td><td class="color-param">a</td><td>&times;</td><td class="color-func">sin(x)</td></tr>
+                <tr><td>b·sin²(x)</td><td class="color-param">b</td><td>&times;</td><td class="color-func">sin²(x)</td></tr>
+                <tr><td>c·cos(2x)</td><td class="color-param">c</td><td>&times;</td><td class="color-func">cos(2x)</td></tr>
+                <tr><td>d</td><td class="color-param">d</td><td>&times;</td><td class="color-func">1</td></tr>
+            </table>
+            <p class="color-good" style="font-weight: bold; margin-top: 10px;">Linear in params ✓ ... but wait</p>
+        </div>
+
+        <div class="step-section">
+            <h3>Step 2: Hidden dependency!</h3>
+            <div class="identity-box">
+                <h4>Trig Identity</h4>
+                <div class="formula-display">cos(2x) = 1 - 2sin²(x)</div>
+                <p style="margin-top: 10px;">So <span class="color-func">cos(2x)</span> = <span class="color-func">1</span> &times; 1 + <span class="color-func">sin²(x)</span> &times; (-2)</p>
+                <p style="margin-top: 5px;">One feature is a combo of the other two!</p>
+            </div>
+
+            <div class="why-box">
+                <h4>Substitute it in:</h4>
+                <div class="formula-display" style="text-align: left;">
+y = a·sin(x) + b·sin²(x) + c·(1 - 2sin²(x)) + d
+y = a·sin(x) + (b - 2c)·sin²(x) + (c + d)
+                </div>
+                <p style="margin-top: 10px;">You can only recover <strong>a</strong>, <strong>(b - 2c)</strong>, and <strong>(c + d)</strong>. Not b, c, d individually.</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <p style="color: #90a4ae; margin-bottom: 5px;">Change b,c,d - curve stays same if (b-2c) and (c+d) stay constant:</p>
+            <div class="slider-row"><label>a:</label><input type="range" min="-3" max="3" step="0.1" value="1" oninput="drawCurveE()"><span class="val">1</span></div>
+            <div class="slider-row"><label>b:</label><input type="range" min="-5" max="5" step="0.1" value="2" oninput="drawCurveE()"><span class="val">2</span></div>
+            <div class="slider-row"><label>c:</label><input type="range" min="-5" max="5" step="0.1" value="1" oninput="drawCurveE()"><span class="val">1</span></div>
+            <div class="slider-row"><label>d:</label><input type="range" min="-5" max="5" step="0.1" value="0" oninput="drawCurveE()"><span class="val">0</span></div>
+            <div style="margin: 8px 0; font-family: Consolas; font-size: 0.95em;">
+                b - 2c = <span id="e-combo1" class="color-purple">0</span> &nbsp;&nbsp;
+                c + d = <span id="e-combo2" class="color-purple">1</span> &nbsp;&nbsp; (only these combos matter)
+            </div>
+            <canvas id="canvasE" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict partial">
+            <strong>Linear in params? YES. Identifiable? NO.</strong><br>
+            <span style="font-size: 0.85em;">cos(2x) = 1 - 2sin²(x) creates a hidden dependency between features.</span>
+        </div>
+    </div>
+
+    <!-- CURVE F -->
+    <div class="curve-panel" id="curve5">
+        <h2>f) Rational Function</h2>
+        <div class="curve-formula">y = (<span class="color-param">a</span>x + <span class="color-param">b</span>) / (<span class="color-param">c</span>x + <span class="color-param">d</span>)</div>
+
+        <div class="step-section">
+            <h3>Step 1: Try to decompose</h3>
+            <div class="why-box">
+                <h4>Two problems</h4>
+                <p><strong>1. Parameters in the denominator</strong></p>
+                <p style="color: #b0bec5; margin-left: 20px;">c and d are in the bottom of a fraction with x. You can't write this as param &times; f(x) because the params and x are tangled together.</p>
+
+                <p style="margin-top: 15px;"><strong>2. Not identifiable anyway</strong></p>
+                <p style="color: #b0bec5; margin-left: 20px;">Multiply top and bottom by any k:</p>
+                <div class="formula-display">(ax+b)/(cx+d) = (kax+kb)/(kcx+kd)</div>
+                <p style="color: #b0bec5; margin-left: 20px;">(2,4,1,3) and (4,8,2,6) give the exact same curve.</p>
+            </div>
+        </div>
+
+        <div class="graph-area">
+            <p style="color: #90a4ae; margin-bottom: 5px;">Try doubling all params - same curve:</p>
+            <div class="slider-row"><label>a:</label><input type="range" min="-5" max="5" step="0.1" value="2" oninput="drawCurveF()"><span class="val">2</span></div>
+            <div class="slider-row"><label>b:</label><input type="range" min="-5" max="5" step="0.1" value="1" oninput="drawCurveF()"><span class="val">1</span></div>
+            <div class="slider-row"><label>c:</label><input type="range" min="-5" max="5" step="0.1" value="1" oninput="drawCurveF()"><span class="val">1</span></div>
+            <div class="slider-row"><label>d:</label><input type="range" min="-5" max="5" step="0.1" value="2" oninput="drawCurveF()"><span class="val">2</span></div>
+            <canvas id="canvasF" width="500" height="250"></canvas>
+        </div>
+
+        <div class="verdict no">
+            <strong>✗ NOT linear in parameters, NOT identifiable</strong><br>
+            <span style="font-size: 0.85em;">Parameters are tangled in a fraction. Linear regression cannot handle this.</span>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="curve-panel" id="curve6">
+        <h2>Summary</h2>
+        <table class="summary-table">
+            <tr><th>Curve</th><th>Formula</th><th>Linear in params?</th><th>Identifiable?</th></tr>
+            <tr>
+                <td>a</td>
+                <td style="font-family: Consolas; text-align: left;">Σ aᵢxⁱ</td>
+                <td><span class="tag-yes">YES</span></td>
+                <td><span class="tag-yes">YES</span></td>
+            </tr>
+            <tr>
+                <td>b</td>
+                <td style="font-family: Consolas; text-align: left;">ax + b·sin(x) + c·log(x) + d</td>
+                <td><span class="tag-yes">YES</span></td>
+                <td><span class="tag-yes">YES</span></td>
+            </tr>
+            <tr>
+                <td>c</td>
+                <td style="font-family: Consolas; text-align: left;">a·e<sup>bx</sup></td>
+                <td><span class="tag-no">NO</span></td>
+                <td>N/A</td>
+            </tr>
+            <tr>
+                <td>d</td>
+                <td style="font-family: Consolas; text-align: left;">ax + bx + c</td>
+                <td><span class="tag-yes">YES</span></td>
+                <td><span class="tag-no">NO</span></td>
+            </tr>
+            <tr>
+                <td>e</td>
+                <td style="font-family: Consolas; text-align: left;">a·sin(x) + b·sin²(x) + c·cos(2x) + d</td>
+                <td><span class="tag-yes">YES</span></td>
+                <td><span class="tag-no">NO</span></td>
+            </tr>
+            <tr>
+                <td>f</td>
+                <td style="font-family: Consolas; text-align: left;">(ax+b)/(cx+d)</td>
+                <td><span class="tag-no">NO</span></td>
+                <td><span class="tag-no">NO</span></td>
+            </tr>
+        </table>
+
+        <div class="why-box">
+            <h4>Three ways it can fail</h4>
+            <ol style="margin-left: 20px; margin-top: 10px; color: #b0bec5;">
+                <li><strong>Parameter inside a function</strong> (c: b inside e<sup>bx</sup>) → not linear in params</li>
+                <li><strong>Parameters tangled together</strong> (f: a/c in a fraction) → not linear in params</li>
+                <li><strong>Redundant features</strong> (d: same column twice; e: trig identity) → not identifiable</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<script>
+function showCurve(idx) {
+    document.querySelectorAll('.curve-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.curve-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(`curve${idx}`).classList.add('active');
+    document.querySelectorAll('.curve-tab')[idx].classList.add('active');
+}
+
+function drawCurve(canvasId, fn, xMin, xMax, yMin, yMax) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+        ctx.beginPath(); ctx.moveTo(w*i/10, 0); ctx.lineTo(w*i/10, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, h*i/10); ctx.lineTo(w, h*i/10); ctx.stroke();
+    }
+
+    const x0px = w * (-xMin) / (xMax - xMin);
+    const y0px = h * (yMax) / (yMax - yMin);
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath(); ctx.moveTo(x0px, 0); ctx.lineTo(x0px, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, y0px); ctx.lineTo(w, y0px); ctx.stroke();
+
+    ctx.fillStyle = '#90a4ae';
+    ctx.font = '11px Consolas';
+    ctx.fillText(xMin.toFixed(0), 2, y0px - 5);
+    ctx.fillText(xMax.toFixed(0), w - 20, y0px - 5);
+
+    ctx.strokeStyle = '#4fc3f7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    for (let px = 0; px < w; px++) {
+        const x = xMin + (xMax - xMin) * px / w;
+        const y = fn(x);
+        if (isNaN(y) || !isFinite(y) || y < yMin - 50 || y > yMax + 50) { started = false; continue; }
+        const py = h - (y - yMin) / (yMax - yMin) * h;
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+}
+
+function getSliders(panelId) {
+    const panel = document.getElementById(panelId);
+    const sliders = panel.querySelectorAll('input[type="range"]');
+    const vals = [];
+    sliders.forEach(s => { const v = parseFloat(s.value); vals.push(v); s.nextElementSibling.textContent = v.toFixed(1); });
+    return vals;
+}
+
+function drawCurveA() { const [a0,a1,a2] = getSliders('curve0'); drawCurve('canvasA', x => a0+a1*x+a2*x*x, -5, 5, -5, 15); }
+function drawCurveB() { const [a,b,c,d] = getSliders('curve1'); drawCurve('canvasB', x => x>0 ? a*x+b*Math.sin(x)+c*Math.log(x)+d : NaN, 0.1, 8, -5, 15); }
+function drawCurveC() { const [a,b] = getSliders('curve2'); drawCurve('canvasC', x => a*Math.exp(b*x), -3, 4, -1, 10); }
+function drawCurveD() {
+    const [a,b,c] = getSliders('curve3');
+    document.getElementById('ab-sum').textContent = (a+b).toFixed(1);
+    drawCurve('canvasD', x => a*x+b*x+c, -5, 5, -15, 15);
+}
+function drawCurveE() {
+    const [a,b,c,d] = getSliders('curve4');
+    document.getElementById('e-combo1').textContent = (b-2*c).toFixed(1);
+    document.getElementById('e-combo2').textContent = (c+d).toFixed(1);
+    drawCurve('canvasE', x => a*Math.sin(x)+b*Math.sin(x)*Math.sin(x)+c*Math.cos(2*x)+d, -6, 6, -5, 5);
+}
+function drawCurveF() {
+    const [a,b,c,d] = getSliders('curve5');
+    drawCurve('canvasF', x => { const den=c*x+d; return Math.abs(den)<0.05 ? NaN : (a*x+b)/den; }, -5, 5, -10, 10);
+}
+
+drawCurveA(); drawCurveB(); drawCurveC(); drawCurveD(); drawCurveE(); drawCurveF();
+</script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+[00:00] Okay.
+[00:07] Great. All right. Welcome everybody. lecture four. Today we're going to talk about linear regression. Again, we're spending a lot of time on linear regression.
+[00:26] I hope that you're sick of linear regression by the time we've done this lecture, maybe you're sick of it already.
+[00:32] But that's maybe a good thing because linear regression is the most important topic in machine learning.
+[00:40] It's foundational for all further methods that we use.
+[00:46] So it's important that we understand all the concepts that I'm introducing in these first three, the first, you know, substantive three lectures that we've covered on linear regression.
+[00:58] It contains as a microcosm all of the lessons, like several of the most important lessons that we understand about machine learning in the context of much more sophisticated techniques.
+[01:11] So in the rest of the semester, we'll be talking about things like classifiers, which we'll talk about next support vector machines, neural networks, all sorts of probabilistic methods.
+[01:22] And many of the core insights that we're going to use are can be traced back to insights that we can already see and understand using the much simpler framework of linear regression.
+[01:37] So that's why we're spending so much time on a relatively simple topic, which maybe seems like it's, or hopefully I convinced you a little bit last class that it's maybe not as inflexible as it seems, because we don't just learn things.
+[01:48] You don't just learn lines, you can take any functional form.
+[01:55] And as long as the variables beta or linear, you can learn it with linear regression. So it's more flexible than you think.
+[02:03] First of all, and it also has all of these important features that are relevant. Yeah, so if you have a question, just unmute. Oh, you can't see the slides. Wait.
+[02:18] Can you see it now?
+[02:20] Yeah, we can see them.
+[02:22] Can you see them before or
+[02:25] you just like that bar. Yeah, there's a good bar. Okay. Well, now you can see that. Okay.
+[02:31] Right. Okay. Thanks. So, right. So linear regression. So just again, recapping one more time.
+[02:42] I have a bunch of points X. So here I'm sort of treating the one dimensional case. We've talked about this several times already.
+[02:51] And my goal is from some measured point or some sampled point X to try to understand what is the response Y. And hang on.
+[03:03] Let me see if I can. Okay.
+[03:09] There we go.
+[03:11] And I start with a bunch of labeled pairs inputs X outputs Y. And my goal is to minimize a certain specific cost function. Right. So that's the residual sum of squares where I just take the true output Y that I've observed.
+[03:28] And I subtract the functional form dependent on the X inputs. I square that residual. And.
+[03:38] And then I just add that up over all of the data. And my goal is to minimize this cost function. Okay. And then we're trying to learn these coefficients in the one dimensional case.
+[03:50] There's a really simple closed form solution that we discussed. We talked about how there's the covariance.
+[04:00] And the numerator here and the variance.
+[04:04] In the denominator. And if I take the ratio of those two, it gives me the regression slope.
+[04:10] And then once I know the regression slope or an estimate of that regression slope, right. Hat means estimate.
+[04:17] Then I can plug that back in in terms of the averages. So this is just this bar means average. And I can solve for the offset.
+[04:27] And so this is learning the coefficients or fitting the model or estimating the parameters of a regression model.
+[04:35] And we can of course do this in D dimensions. So in D dimensions. So here depicted in two dimensions plus one for Y.
+[04:47] I have X one and X two plus an offset here one. And then I'm trying to fit in this example of plane, which minimizes the sum of the vertical distances.
+[05:03] So between these red points and the plane, right. Okay. And if I have a bunch of these data points, right. So I have a set of points here.
+[05:18] Then I can bundle them all into a matrix and I get a matrix equation.
+[05:23] And we talked about solving this matrix equation. We said explicitly how we could do that. The solution to this equation is via the so called hat matrix.
+[05:34] So this your remember is the hat matrix. So I just take X transpose and multiply it by X transpose X inverse and then multiply again by X.
+[05:45] Multiply that by Y to get Y hat.
+[05:50] And then.
+[05:53] Yeah, so the beta vector relates the observed X to the predicted Y. So once I have beta hat, right. I can just plug that in here as well. And X times beta hack gives me Y.
+[06:05] Okay. And we talked about briefly, we talked about what the entries of this hat matrix mean. We gave a couple interpretations for it. We gave this geometric interpretation last time.
+[06:16] And we mentioned how the the the IJ entry is the rate of which the I fitted value changes as we vary the jth observation.
+[06:26] So I want to be a little bit more specific about that this time and introduce two concepts influence and regression.
+[06:34] So these are two words that are mentioned in your assignment.
+[06:40] So leverage measures how far a data points predictor values are from the average.
+[06:48] Maybe I should have put this bullet point first, but it indicates the potential to influence a fitted model.
+[06:54] However, it's not always the case that that potential is realized.
+[06:58] High leverage points are outliers in the predictor space. Okay. These are like unusual X values.
+[07:07] And so we measure them there on the diagonal, right. These are the diagonal entries of this hat matrix.
+[07:14] And they are like the potential to influence the fitted model. Okay.
+[07:19] So an outlier in X space might mean I took a bunch of data along the line here.
+[07:24] But then I have another point way out here, but it's still along the line. Right. That's that has potential to influence, but it fits the pattern.
+[07:32] Okay. Did that make sense? Like let me let me draw that again. I have a bunch of points along. This is the X axis here.
+[07:39] This is the Y axis. And I fit a line to this. Let's draw the line in red.
+[07:46] Those points fit really well along the pattern. I might have an outlier in X space.
+[07:51] So that has high leverage, but it fits the pattern really well. So it's not influencing the fit model very much.
+[07:58] Now what happens if I move that same point down to here. Is it's going to have a high influence?
+[08:06] That's the other key variable. This measures how much a point actually affects the fitted model.
+[08:11] Because once I move this point down to here, the line of best fit is going to be significantly affected by that.
+[08:17] It's going to draw it in a different color. It's going to look, I don't know, something more like that. Who knows. Right.
+[08:24] And so it helps you detect outliers by studying influence and leverage. Okay.
+[08:32] So influence measures how much a point actually affects the fitted model as opposed to the potential.
+[08:39] Influential points substantially change the regression coefficient if removed. Right.
+[08:45] Now you have to be careful. Remember our discussion on the second lecture about outliers.
+[08:50] You need to be careful what an outlier is. Right. You may have thought I gave an example.
+[08:55] Zero passengers seems like in a taxi cab might seem like it's an outlier, but I gave you a very specific concrete example.
+[09:03] That my wife had to transport something with zero passengers. He had to transport antivenom from one hospital to another.
+[09:12] So that was a real. So you have to think very carefully when you exclude outliers from real data 289 passengers.
+[09:19] That's probably a legitimate outlier. You should probably delete that from your data set.
+[09:23] But you don't just get rid of outliers because you don't like them.
+[09:29] You have to think very carefully when you do this. Okay. So high influence points.
+[09:35] Can they substantially change the regression coefficients if removed.
+[09:40] And you know, that could be because they are mistakes and should not be in the data or it's because there's a more complex phenomena and you need to think harder.
+[09:48] There's no. No, there's no one answer that's correct all the time.
+[09:53] I'm not going to define these on this slide. You can look them up. If you want to learn more about these or use them in your homework.
+[10:00] To be a little bit more quantitative. You can measure influence by things called difference in fits or there's something called cook's distance.
+[10:08] So you can you can read about those things on Wikipedia.
+[10:13] But the basic thing that I want to say here is that high leverage does not imply high influence.
+[10:18] And I gave an example of that here on this slide.
+[10:22] It does not imply it in general. Okay. The other way is true. High influence does have high leverage.
+[10:29] A high leverage point following the pattern will not pull the regression line much.
+[10:34] Question.
+[10:38] So leverage is basically diagonal points in the hat matrix. Right.
+[10:45] And if you have some points that are extreme outliers in X.
+[10:56] They could either align with a pattern or not align with a pattern. Right.
+[11:02] And oh, sorry. Yeah. The other way the other way doesn't always work as well. But well, it depends a little bit. I should be more careful.
+[11:12] Sorry. There's a question online as well. I'll get to you in a second.
+[11:16] Yeah. Leverage means that the X value is an outlier. Like you have an extreme value of X relative to a bunch of other values.
+[11:23] Okay.
+[11:25] So how is leverage different from the trace? Because it's just you would you measure it by a diagonal element.
+[11:32] The trace is the sum of the diagonal elements. So the trace is like an aggregate quantity.
+[11:39] Whereas leverage tells you about a specific point.
+[11:43] Maybe relative to the trace. Right. So the trace is like averaging all the diagonal elements.
+[11:48] If you took the trace of the hat matrix.
+[11:54] The leverage. So the eigenvalues is a little bit different because so the question is his leverage similar to an eigenvalue.
+[12:08] Not unless the hat matrix is diagonal. So the eigenvalues of a matrix of especially of a matrix, which is symmetric like the hat matrix.
+[12:17] So the eigenvalues of this while I'm giving you one of the solutions to one of the homework problems.
+[12:22] If I tell you what the eigenvalues are of this hat matrix. But if you write this matrix in a basis in which it's diagonal.
+[12:30] Then those entries on the diagonal are then the eigenvalues.
+[12:35] So somehow leverage and influence tell you about the relative.
+[12:43] The geometry of correlation in this space. And.
+[12:51] Yeah, that's maybe about as precise as I can be with that going off topic.
+[12:55] So yeah, it's definitely distinct from eigenvalues in most cases.
+[13:01] Okay. Okay. So that's a recap of what we already understand about linear regression.
+[13:09] Introducing two more terms for you to think a little bit about for when you're doing your homework.
+[13:16] I want to talk a little bit more. So we talked a little bit already about overfitting.
+[13:21] And I want to talk more about that today. And I also want to talk more about how we can build confidence in our estimates.
+[13:29] So we talked about the following paradigm.
+[13:32] Where we talked about this notion of a test set. Right. And so basically the idea that we have already talked about.
+[13:39] Was that you take a large set of data. So we saw this in the New York City taxi cab data.
+[13:45] We split it into what was it?
+[13:47] 800,000 plus 200,000. I think was the split that we used for the training set and the test set. Right.
+[13:55] And so you can figure you can you can run whatever you want at whatever features you want.
+[14:00] Do the fanciest fit that you like on the training data, but you evaluate performance on the test set. Right.
+[14:06] So more abstractly you might split and have a fraction. Let's call it T of your data.
+[14:12] And a one minus T fraction of your data for testing. Right. That's this depiction right here.
+[14:18] You train on the testing set report performance on the held out data.
+[14:23] So this there's nothing wrong with this, but there are some issues that appear in practice.
+[14:30] It is a single test and train experiment the way we've sort of formulated it.
+[14:34] So the hold out estimate of the error rate. It could be misleading in a couple of reasons like maybe the way you ordered this.
+[14:42] Like if you did something naive like let's say the columns are or the rows sorry of your data set are sorted in some way.
+[14:50] Right. Like suppose they were sorted. Then maybe the test set is very not representative compared to the training set or vice versa. Right.
+[14:59] Like you could imagine a data set with like a spreadsheet that's sorted in some way.
+[15:04] Yeah. Okay. Let me give a really concrete example.
+[15:10] You have something which is like alphabetized by last name. And you're looking at like you're trying to correlate geography on your.
+[15:19] And then you do some sort of training and then you evaluate on the test set and you get the wrong answer why.
+[15:24] Because all the people with whose last name starts with Z are overwhelmingly.
+[15:29] Okay. There's a few like Western last names like Zimmerman or something.
+[15:33] But it's like they're going to be East Asian names like John or something like this.
+[15:37] They're over represented in that part of the alphabet. So like your your your sunk.
+[15:42] You're going to make wrong conclusions because of that.
+[15:46] So so if you have an unfortunate split between your training and test data. Right.
+[15:52] Or maybe because just the way somebody it's also not even necessarily the case that you would be able to guard against this. Right.
+[15:59] Let's say I scrub names because I want to anonymize it. But I don't tell you that it had been sorted.
+[16:04] Well, now you're your sunk as well for reasons that you don't don't even understand when you're analyzing the data.
+[16:11] Okay. So these types of splits they sound you know with a with a million data points.
+[16:16] It sounds well, how can you get unlucky with with a million data points. There are still definite mechanisms where you can get unlucky with these sorts of things.
+[16:26] Okay. So yeah, the other there's a few other failure mechanisms that occur in practice with this paradigm.
+[16:34] People tune the algorithm until the test set performance looks good. So you say why didn't look at it.
+[16:40] But I'm going to sort of iterate the algorithm or maybe the split.
+[16:44] And I'm going to keep trying until the test set performance metric looks good.
+[16:49] So this is closer. There are some other closely related things. They're not quite the same as this.
+[16:55] There's something called p hacking. I know at least some of you in this course are have like a social science background.
+[17:00] P hacking is where you sort of have some hypothesis.
+[17:03] And then you gather a bunch of data to test that hypothesis and then realize that something else looks statistically significant.
+[17:10] So you write a paper about that. This is very bad practice because you're positively selecting for things that might be just noise.
+[17:17] Right. The other thing you can do is you might say, oh, I've been measuring performance according to the following metric.
+[17:22] And then you might say, oh, it looks a lot better if I use this other metric.
+[17:26] Well, you can't just choose the metrics that you use on the test set and then keep choosing them until it looks good.
+[17:32] So all of these are things that are sort of hackable in this paradigm.
+[17:37] All of these things are cheating for the fundamental reason that like you're you're leaking information about the test.
+[17:43] So it's not actually testing your performance.
+[17:46] Okay. So there are slightly more sophisticated ways that we can use to guard this.
+[17:53] And I'll give you two different ways of increasing sophistication.
+[17:58] The first one is to have three sets training validation and test.
+[18:03] Okay. So the test now really is a test.
+[18:07] Okay. We have to I mean, it's supposed to really be a test here.
+[18:12] But inevitably, you know, people cannot resist the urge to crack open the test set.
+[18:21] Okay. So you have to resist that urge.
+[18:24] So now you you can try to scratch that itch of taking a peak by including an extra an extra set of validation set.
+[18:34] And then you allow yourself to peak at the validation set.
+[18:37] Okay. But you still have a holdout test set.
+[18:40] Okay. So now this allows you we all have this human urge to like peak at the performance.
+[18:45] You're allowed to do that now on the validation.
+[18:48] But this this helps you get the moral strength and fortitude to avoid looking at the test because you can sort of cheat on this validation set a little bit.
+[18:58] But you're not cheating.
+[18:59] So what you can do is you tune the system.
+[19:01] So you train you do whatever training you want.
+[19:04] And then you're allowed to look at the performance on the validation set.
+[19:08] Okay.
+[19:09] And so you might tune the performance to make sure that it's generalizing on the validation set.
+[19:14] So you might say, okay, I trained.
+[19:16] And now I evaluate my performance metrics on the validation set.
+[19:20] And that's going to help me choose things like parameters.
+[19:23] We talked about lasso and Ridge regression.
+[19:26] So I have these regularization parameters.
+[19:28] This thing lambda that we talked about last class.
+[19:31] Right. I might use that validation set to help me make sure that I have an accurate choice for my regression.
+[19:37] And sorry, my regularization parameter.
+[19:40] Okay, great. But I'm still only going to report performance on the test set.
+[19:44] Okay.
+[19:45] So that's that's the rule. Right.
+[19:47] So over my dead body are not allowed to see the test set.
+[19:51] And you know, we are we used a data set already from cagle.com.
+[19:57] You know, what they do is they give you.
+[20:00] They don't let you see the test set.
+[20:02] They let you run on the test set, but they don't give you the test set.
+[20:05] They don't give you access. Right.
+[20:06] So they genuinely hide this test set from you.
+[20:10] Okay.
+[20:11] So this is the first approach that you can use.
+[20:14] And the even more sophisticated one is called cross validation.
+[20:17] Okay.
+[20:18] So to get even greater confidence, you might divide the data set into equal sized parts.
+[20:24] And these are called folds.
+[20:26] Okay.
+[20:28] And then you use one fold as a test set.
+[20:31] And the remaining as a training set.
+[20:34] And then you cycle through them.
+[20:36] I'll have a diagram on the next slide.
+[20:38] And what you can do is you can use you can compute your performance,
+[20:41] performance measure for each individual fold.
+[20:45] And then aggregate statistics across all of the folds.
+[20:48] So for example, you might have a statistic like the mean of the error or the variance of the error or some other sort of notion of error that you're interested in.
+[20:57] And so let me draw a diagram of what this looks like.
+[21:01] So this is a diagram of K fold cross validation, see the cross validation.
+[21:07] Okay.
+[21:08] So you might pick K to be like five or ten or some small number.
+[21:12] You can pick K to be as large as n.
+[21:16] And when the number of folds is exactly equal to the number of instances, this is called leave one out.
+[21:21] Okay.
+[21:22] Leave one out.
+[21:23] And then you can also see that you're mostly related notion that you'll sometimes see a word jackknife, jackknife estimator.
+[21:31] This is sometimes used in the literature as well if you see this phrase.
+[21:36] But the basic idea is so I take my data set.
+[21:38] This is my data set.
+[21:39] I've split it into all these little chunks.
+[21:42] And I have a training set and then a test set.
+[21:44] So I'm going to train on this evaluate the evaluate on the test.
+[21:48] Train on this in this.
+[21:50] Then evaluate on this test and so on.
+[21:52] And when I do this, I get performance metrics or error measures, e1, e2, e3, and so on.
+[21:57] I can average all of those.
+[21:59] Right.
+[22:00] And so what is the point of doing this?
+[22:03] Well, it sort of it eliminates one possible failure mode, which is this mode where or it reduces, I should say, it doesn't eliminate.
+[22:12] But it reduces a failure mode that we saw, which was maybe you have an unlucky split.
+[22:17] Right. I don't even want to say an unlucky because usually it's because there's some kind of correlation in the data.
+[22:23] Like in this name example that I just gave, right.
+[22:25] If you scrub the names for privacy and then you just use them in that order, you're going to have an unlucky split.
+[22:32] So this gives everybody a chance to be in the test set.
+[22:36] Right.
+[22:38] But it sort of averages over things in a way that smooths over certain fluctuations from bad cases and bad splits.
+[22:47] Okay.
+[22:48] So this is cross validation.
+[22:50] And this is how you implement it.
+[22:51] Again, these are things like you go into scikit learn.
+[22:54] You can you can add cross validation in as part of your model.
+[22:57] And you can do this directly.
+[22:59] You don't need to you don't need to be able to code the splitting into the folds.
+[23:04] I mean, you don't have to code all the internals of this.
+[23:07] This is done as a routine in scikit learn.
+[23:10] Okay.
+[23:11] So that's cross validation.
+[23:12] And this is the.
+[23:14] So those are the sort of three paradigms.
+[23:16] There's like a test validation and sorry, excuse me, training validation and test.
+[23:22] There's training and test training validation and test and then cross validation is maybe sort of the highest version of this.
+[23:31] Okay. Any questions about this?
+[23:33] Yeah.
+[23:34] So if you think of the test set, it's like sort of like cheating and you kind of like change your model to fit the test set.
+[23:43] Why would you do that if like when your model not working me as soon as you use it on something real.
+[23:49] If you then got new data coming in and you've over fit, then it would stop working.
+[23:54] But the point of the test set is.
+[23:58] I have a lot more to say about this in the lecture.
+[24:00] The point of the test set is to like make sure that your performance remains good when you leave the training set.
+[24:05] Otherwise, you've like over trained basically or over fit.
+[24:09] What cross validation is doing is it's trying to use the other thing is with these like split sample techniques.
+[24:18] In machine learning, you know, you tend to have things like a million data points or you know many, many more than that potentially.
+[24:25] So splitting your sample isn't so detrimental.
+[24:29] What cross validation tries to do is it tries to get the benefits of having a test set while still using all of the data as part of the training.
+[24:38] Right.
+[24:39] So, you know, if I cut things in half, I've got half the statistical resolving power for my training.
+[24:46] Right. And that's kind of bad.
+[24:47] If you're looking at these social science experiments where they have like n equals 100 or something.
+[24:52] It can be very hard to get enough precision to get a reliable conclusion.
+[24:56] And so you want to try to use more sophisticated statistical techniques to use all of the data that you have while avoiding over fitting at the same time.
+[25:05] So it's this is really it's an art. There's no right answer.
+[25:10] That really I can't emphasize enough how important it is to like use your head.
+[25:14] Think like try to figure out what's going wrong or what's going on.
+[25:21] Try not to fool yourself and you are the easiest person to fool.
+[25:27] Yeah.
+[25:28] Okay.
+[25:30] I'll say more about this soon.
+[25:33] So what sort of criteria should we use when we're measuring performance?
+[25:37] So specific.
+[25:38] So this depends on.
+[25:42] This depends on what you're doing, right.
+[25:45] But for linear regression, there are some commonly accepted metrics for the performance of of a regression.
+[25:54] So we talked about RSS. Right. RSS is the residual sum of squares.
+[26:00] So I just have the predicted wise that I get from my model minus the true wise and I sum those up.
+[26:09] And then there's something called the total sum of squares.
+[26:17] And this is just.
+[26:20] You don't even need a model to compute this. This is basically the total variance times times n basically for the model.
+[26:29] So I subtract the average of these y eyes and I sum the squares of that.
+[26:35] Okay.
+[26:36] So this is called the total sum of squares.
+[26:39] And then there's the mean squared error, which is usually what you want to be working with because it's just the residual sum of squares, but divided by the number of data points.
+[26:52] So this is nice because it's kind of normalizing if you add more data.
+[26:57] This, if your fit is kind of.
+[27:02] Well, you know, this, this will generally grow with n, right.
+[27:07] Whereas this might stay constant with n or something. So it's a bit more of like a natural quantity in that regard.
+[27:15] Okay. So mean squared error is one criterion for evaluating linear regression performance.
+[27:23] There are two others. There's something called the explained sum of squares.
+[27:27] And the explain sum of squares is just TSS minus RSS.
+[27:34] Okay. So from those formulas that we had on the last slide, it's just Y, I minus Y bar squared minus Y, I minus Y hat squared.
+[27:50] Yeah. So like trying to visualize the photos in squares, is that some of you are not going to line in cross at the mean point.
+[27:57] And then it was like, RSS is not the line thing in cross the graph.
+[28:01] What, what's it a line in what are the variables?
+[28:04] So, for example, you can see how RSS rate us in distance between both the digger sheet line and the dot on the fly exactly.
+[28:13] So sum of squares is this thing is if I take, let me try to draw a picture.
+[28:23] So here's X, here's Y, here are a bunch of data.
+[28:31] Right. And so the best fit line through these data is like that.
+[28:37] I then go in and I measure this distance, this distance, and so on.
+[28:48] Right.
+[28:51] Those are, oh, sorry, that's sorry.
+[28:54] What am I doing?
+[28:57] Yeah, that's how I define the line. Let me just try, I give up. I'm just going to draw a new line.
+[29:03] Okay, so same, same data.
+[29:07] I just average. Right. So I take the average of them. I'll draw it in red.
+[29:15] That's Y bar, that's the average. Okay.
+[29:19] So now I do this distance.
+[29:26] Okay. And I sum up the squares of all of those distances.
+[29:30] This is total sum of squares. So where is it? And this also shows you.
+[29:37] So this is like TSS and the sum of the blue points here is RSS.
+[29:44] So basically I understand my RSS, where you feel it sort of same performance of the model lies total in squares.
+[29:54] So total sum of squares is useful because it provides some notion of the measure of the variance across Y.
+[30:03] Yeah, I don't know if there's a better reason than that.
+[30:10] Yeah, I think this explains sum of squares.
+[30:15] Yeah, so you can prove, I mean, actually this picture is almost a proof.
+[30:20] Somebody who wants to is welcome to try to prove, but ESS, you can prove is a non-negative number.
+[30:28] It's greater than or equal to zero. And this picture is all very, very nearly a proof.
+[30:32] Right. Like the whole definition of this best fit line is the one that minimizes the sum of squares.
+[30:37] And so if I rotate this thing to be flat, it can only go up. Right.
+[30:41] The sum of the squares of those lengths can only go up. Right. So that's why TSS is larger than RSS.
+[30:47] You can prove that formally pretty easily if you want.
+[30:50] More common is something called the coefficient of determination or R squared.
+[30:55] You will like see these social science papers where they're like R squared equals this. Right.
+[31:00] And they report these like p values and R squared values. It could economics too.
+[31:05] They're always like R squared is this. And that's supposed to like convince you that this is correct.
+[31:12] Or something like this. Right. And so the definition of R squared is very simple.
+[31:18] Instead of like a difference, it's the it's this difference. But then in units of TSS.
+[31:28] Like this. Okay. So it's like the ratio of these things instead of the difference.
+[31:33] And then you take one minus that because it seems to be.
+[31:39] It's maybe a little bit more natural. So this is some number between zero and one.
+[31:44] And it intuitively is how well does the regression model explain the data higher is better.
+[31:49] Right. So that's why everybody brags about oh my R squared is you know, 0.93 or whatever.
+[31:54] I don't know if you ever see that in like social sciences, but.
+[31:58] Okay. So that's the R squared. So these are performance metrics that you can use to evaluate the quality of a regression on a test set.
+[32:08] Okay. Are there any questions about that because I'm going to switch topics a little bit.
+[32:17] All clear?
+[32:26] The higher it's the better. If you just guess in the media, it's sort of saying like how much of the variance of the data does this regression explain?
+[32:39] Yeah.
+[32:42] And you know, if if you have data like it's worth generating some data and looking at what a low or a high value of R squared looks like.
+[32:54] So an R squared on something like this would be very nearly one.
+[33:00] Whereas something with a lot of spread.
+[33:05] Or sorry.
+[33:07] Is that right? Wait a second.
+[33:10] Yeah. Like sorry. It's it has to do with the slope too. Right.
+[33:14] So there's some response to the model as well. Right. Basically.
+[33:22] If you can explain a lot of the variance in the data from the linear regression and R squared is large.
+[33:29] Okay.
+[33:32] So the okay. I want to switch gears now.
+[33:37] I guess we have 40 minutes. Good. I want to talk about a different way to learn linear regressors.
+[33:45] And this is not the way. I mean, we've already seen a nice way. We've seen a couple ways actually.
+[33:52] We saw you can explicitly learn these things by computing this hat matrix and like computing this inverse or the pseudo inverse of this matrix.
+[34:01] X in order to solve this regression problem. And we saw that there's other techniques like successive orthogonalization that let us solve it without an explicit matrix inverse.
+[34:13] So what I'm going to talk about now is a different way to do it, which you would not do in practice.
+[34:17] If you're doing genuine linear regression, but it will be extremely important.
+[34:22] Throughout the rest of the course, when we don't have simple estimators for solving problems that have closed form solutions.
+[34:29] Okay. And this is the famous gradient descent.
+[34:34] Okay.
+[34:36] So let's consider a simple linear model. I'll call it, I'll call the regression parameters a and b.
+[34:43] And let's say we're given some data. And we're not told. So I happen to know in this case.
+[34:49] The true model is y equals 3x plus 2. And I'm going to give you some data.
+[34:56] I give you a three data point zero two one five and three eleven. Okay.
+[35:02] So what is the error function? So we have to compute the error function.
+[35:07] The error function is the residual sum of squares. Right. So let's call that e. And it's going to be.
+[35:16] So let's look back. I have. I have data point zero and two one five three eleven. Okay.
+[35:23] So one of them was two, right, minus.
+[35:29] So our model is y equals a x plus b. Right. So x was zero. It was zero two.
+[35:37] So x is zero. And I'm just going to get a b here. So that's the first data point. That's the data point zero two.
+[35:44] Right. What was the second data point one five? So for the data point one five.
+[35:50] I'm going to get five. That's the y coordinate minus one times a minus.
+[36:00] B is b is just there. So I'll get.
+[36:07] This squared. And then what was the last data point? It was like eleven.
+[36:14] No, sorry. It was three eleven. Right. So it'll be eleven minus three a plus b squared.
+[36:28] Okay. If you multiply this out, but you can do, you get some big thing.
+[36:44] I have a minus 36 b plus one fifty. Okay. So yeah, you do some messy algebra. You get something which is quadratic in a and b. Okay.
+[36:55] Like I said, we're not this. This is not the way we're going to do this. And I don't expect you to do this by hand.
+[37:02] On your homework, but you should be able to understand by working out examples by hand how this works. Okay. So this is the error function that we seek to minimize.
+[37:10] So what does it look like? So this is a plot that I made in Mathematica of what it looks like.
+[37:17] So maybe I should have labeled my axes. Sorry. I think this is a. I don't remember which is which. Maybe this is a and this is b.
+[37:25] I don't remember. This is the error function. Maybe I got that backwards.
+[37:31] This is a contour plot. I'm going to guess that this is a and b. But I might have guessed incorrectly.
+[37:37] It's not super important. The point is it looks. It looks like a bowl. Okay. It looks like a parabola.
+[37:44] If you want to generate these yourself and you don't have a copy of Mathematica, I think you can get a student license for Mathematica through Virginia Tech.
+[37:51] If you want to download and install it. If you don't want to be bothered with all that, you can just go online and use Wolfram Alpha dot com. And just type in.
+[38:01] So instead of a and b, I use the letters x and y here just because then it knows that I'm plotting things along an x and y axis.
+[38:08] But conceptually, these are a and b. So yeah, there's just like an interface. And when you type this in, it will give you nearly identical plots to these two plots, just as part of the output from Wolfram Alpha.
+[38:22] So just type that and hit enter. So it couldn't be easier. Okay.
+[38:28] Right. So we know what this function looks like. Geometrically, what are we trying to do? We're trying to find the minimum point in this Bayesian of attraction. Right.
+[38:40] And so what we're going to do is gradient descent. We're going to follow the gradient to get to smaller and smaller values.
+[38:48] And the way it works is really simple. We just pick an initial value. Doesn't really matter what you pick for more sophisticated examples. It starts to matter.
+[38:58] What your initial value is, but let's not worry about that for now. You start with some initial value. Let's pick a equals zero and b equals zero.
+[39:08] Okay. And then we're going to enter a loop. We're going to compute some predictions, evaluate the error function on those predictions, and then adjust the values to reduce the error by some small amount.
+[39:30] I'm going to use a term on one of the next slides. Learning rate. Okay. This is like a jargon term and machine learning. I'm going to pick a learning rate. What is learning rate? It's just, it just means a step size in a gradient. That's all it needs. Okay.
+[39:50] So I'm going to adjust the values to slightly reduce the error. So I'm going to follow the gradient by some small amount to get to some lower value. And then I'm going to close the loop and I'm going to keep doing this. Okay. When do I exit? Okay. I exit when one of two things happens either I maybe go for some fixed amount of iterations. Maybe I run out of time.
+[40:11] Or I wait until the gradient stops changing. Right. If I if if moving along that gradient, if I cease to decrease that I'm at a local minimum and there's nowhere else to go. There's no lower point. So I should stop.
+[40:25] Okay. So those are the two natural stopping criteria, max iterations or small delta, small change in height of the cost function that we're using. In this case, this error function.
+[40:39] Okay. So those are the stopping criteria. So this is an algorithm, which is both local and greedy. So it is sort of heavily restricted compared to the most general most powerful algorithm you might imagine.
+[40:54] It's just making it's just taking a specific point and it's just kind of following local steps, taking the best choice at each point. But it is surprisingly powerful. Okay.
+[41:05] So let's go through this example of like how you would do this in just a little bit more detail. So are there any questions about that that loop the gradient descent loop?
+[41:18] Okay. So we organize our data. So we have the true sorry we have the x inputs, the true values y. We don't know these in advance.
+[41:29] But we have our initial predicted values and we can compute the error function. Okay.
+[41:34] So we can compute a closed form for the error. So I should have copied this from the last slide. It's like 10 a squared 8 a b.
+[41:50] So that's a lot of data. Well, I'll just scroll back hang on.
+[41:55] Minus 76 a plus 3 b squared minus 36 b plus 150. Okay.
+[42:07] So we have the closed form solution for the error. So how do we compute the gradient? We take partial derivatives. Okay.
+[42:15] So we're going to differentiate with respect to a. Oh, you got more people coming in.
+[42:25] A little late. So I differentiate. I'm going to get 20 a plus 8 b minus 76 and the others are independent of a.
+[42:36] I differentiate the error function with respect to b. I get 8 a plus 6 b minus 36. Okay.
+[42:49] So that's the gradient of my error function. It's got it's a vector of size two because there's two parameters that I'm differentiating.
+[42:59] So now what do I do? Now I have to I know the gradient now. I now have to adjust my unknowns by this this learning rate. Okay. So I'm going to call the learning rate alpha. All right.
+[43:15] So now I'm going to cheat here and I'm going to I'm going to rescale my error function everywhere.
+[43:27] Well, okay. I'm realizing now I did this a little bit wrong. Well, it's not wrong, but there's an internal a slight internal inconsistency and how I've organized my slides.
+[43:38] So this is the residual sum of squares. And I'm about to use the mean squared error because it's often better to use the mean squared error.
+[43:52] Because then you don't have like an explicit independence with your learning rate.
+[43:57] So I'm going to do the remaining calculations that I do. I'm going to replace E RSS. I'm going to get rid of that and I'm going to use mean squared error when I do the calculation on the next slide.
+[44:11] So we're going to adjust these points slightly. So what do I do in code? I have an update step where I take a and I replace it by a minus the learning rate times the gradient along that direction.
+[44:29] And since I'm using mean squared error, I might need like a one over N here. Or maybe I'll even say MSE here to be more explicit.
+[44:47] But in general, this is just some cost function. I claim in this bullet point that it's better to use cost functions that are somehow normalized so that if you add more data, the cost function doesn't grow because you might have to then adjust your learning rate.
+[45:03] Okay, that's the reason you're doing that. Now, there's one other subtlety on this slide that I want to highlight, which is that we adjust them in the order of decreasing slope.
+[45:15] Okay, so we're going to adjust these parameters and evolve and then change them and then we can evaluate these functions in the order of decreasing slope.
+[45:26] Okay, we are not solving for a b in one go. Okay, we're doing it sequentially.
+[45:34] So now I calculate the new a b values. Okay, so let's do that. So the partial derivative of the mean squared error with respect to a is going to be.
+[45:48] So what did we say it was at a equals zero and b equals zero. It's just minus 76 is the residual sum of squares from this slide.
+[46:01] Right, so if I take the mean, I divide by three. So it's going to be minus 76 over three.
+[46:15] Right, and similarly, if I do the same thing for b.
+[46:19] I'm going to get minus 36, sorry for the switching the fast switching. I get minus 36 over three. That's minus 12. Again, at the point that I'm currently at before moving to the new point.
+[46:43] Okay, so let's set a learning rate to be 0.01. Okay, this is a small number.
+[46:52] And now you see why it's important to scale things by end because otherwise if I were to add more data, I might have to change my learning rate.
+[47:00] So typically in the literature, I mean, it's true that people come up with like adaptive schemes to change the learning rate and things like this. But if you're just fixing the learning rate.
+[47:12] 0.01 is like a common baseline choice or 0.001 is another common choice. You can usually start out a little bit more aggressive.
+[47:23] A larger learning rate. That is.
+[47:26] And so now my updates are going to be a is going to go from zero. So it's from the initial a to a plus 0.01 times minus times minus 76 over three.
+[47:42] This is about 0.25. So the minus signs cancel and it's going to be positive.
+[47:48] 3, 3 and B is going to be B, which is initially zero minus the learning rate times minus 12.
+[47:57] So that's just exactly 0.12. Okay, so I update my a and B values and then I'm going to iterate. Okay, then I would just iterate. Okay.
+[48:07] Now you do not need a closed form for this. Okay, you can just calculate it inside your code. Right, like you have a closed form for the error function or let's say the normalized error function.
+[48:20] So you have the closed form. Why I minus a X i minus B squared. So like the partial derivatives are like minus two over n some over i X i Y i minus a X i minus B.
+[48:43] Right. And this one is just I get a minus two from a chain rule.
+[48:56] This reminds me, by the way, I opened a discussion thread on canvas.
+[49:01] There's a bunch of people in this course. This is like a pretty large enrollment in this course. There's a lot of people with a lot of different backgrounds, a lot of different prerequisites.
+[49:13] And I've had several people come up to me and say, oh, you know, I know this and I know that but I'm pretty weak on this other thing. Right, maybe the other thing is linear algebra or vector calculus or programming or something like this.
+[49:24] So I opened up a thread. So I gave you guys a reference. I gave you guys a reference.
+[49:34] A book a textbook called like mathematics for machine learning or something. That book is fantastic. But I wanted other people to, oh, there's a person with their.
+[49:47] Oh, yeah, I'll get to your question in a second.
+[49:50] Yeah, if other people have some other resources that they're using to like brush up on this background material. I know there's a ton of excellent YouTube videos. I personally don't watch them because I've already learned this material.
+[50:02] So I'm relying on you guys to maybe share what you guys are learning to brush up on this stuff. Please share like your favorite YouTube video, your favorite website, your favorite course lecture notes, whatever it is.
+[50:15] On the canvas discussion thread and I'll leave that open. It's pinned on canvas. So, so please everybody jump on there. If you're not following these derivatives and you forget the chain rule and all these things, go watch a YouTube video, refresher memory on how to do this stuff.
+[50:32] So why are we doing derivations to reach the error? Well, because you may want to actually explicitly compute a gradient. You often get the best performance in your code if you put in an explicit formula for a gradient.
+[50:45] So there are tools like automatic differentiation and things like this where you don't need to be able to compute an explicit gradient.
+[50:51] But there are computational overheads to that. If you have a function whose gradient you know explicitly, then you just have a simple function evaluation. These are often like hot interlopes inside these optimizations. They burn a lot of time.
+[51:07] I mean, the people doing people at open AI training chat GPT, they're using gradient descent to the extent possible. I'm sure that they are explicitly using gradients that they've already computed as opposed to automatic differentiation.
+[51:21] So they're also using that. But to the extent possible, you want that this is inside of an interloop that's going to be run many, many, many times. You do want to be able to compute gradients if you can.
+[51:34] It's not a dumb question at all. There are no dumb questions, especially in a course where there are no formal prerequisites and everybody wants to take it. So everybody comes from different backgrounds.
+[51:46] Right. So these partial derivatives. So we've calculated them. It's true that you know, you don't have to though. Scikit learn will do this for you. Okay. But it's an important skill.
+[51:57] Everybody graduate, everybody completing a graduate course of machine learning should be able to do this. I should say. So it's true. You can probably pass this course without doing it. I don't recommend that. It's like something you should be learning as part of this course. Okay.
+[52:16] Right. So then then we just repeat this and we're doing basically traversing the air or surface in a direction of decreasing slope. So we're taking like little little steps.
+[52:27] Like this. Okay. That's the idea. That's the idea. So why does this work? So geometrically, there's a clear reason why this works.
+[52:35] You can just look at it. Right. It's a paraboloid. Right. So it's a multi-dimensional parabola. And this is just because it's quadratic in the unknowns. Right. We chose an explicitly quadratic function to minimize.
+[52:52] And moreover, it's convex. Okay. And convex functions have a positive second derivative. So there's only I already talked about this last class.
+[52:59] There can only be one global minimum. It has only a single global minimum. This will not be true for more general functions that we're concerned about later in the course.
+[53:08] So there are some catches to this. I already said the learning rate has to be small enough. Okay. If you pick a massive learning rate, this isn't going to work.
+[53:19] It's also true that you know, you have to pick a learning rate, which is small enough in general for it to use gradient descent more generally. And more generally, these other things are not going to hold.
+[53:32] Like these these first three things. These three things, they're not going to hold in general except maybe around some local point, some local minimum.
+[53:44] Okay. So there's a notebook, which you can play with, uploaded on canvas.
+[53:51] Here's what a run of gradient descent looks like on this silly cost function that we have. It's not always this fast to converge on more complicated functions. But on this one, you know, we just start out.
+[54:05] When the mean squared error just drops really, really fast.
+[54:09] And you know, the way it's set up, it just prints the output after every 25 iterations or so and tells you how the error is decreasing. And so in this one, you know, you can play around with tuning it so that it stops after some fixed number of iterations, maybe 200 or 1000 or 10,000.
+[54:26] Or when the error functions, when the delta between successive error function calls stops changing by very much. So here, like it changed by a lot. So you want to keep going.
+[54:39] But here it's changing in the fourth decimal place. So maybe maybe that's small enough that you don't really care about those changes. So maybe you exit the optimization loop at that point, the descent loop.
+[54:50] So yeah, I already mentioned that. Okay. So you can see that more in the notebook. So that's gradient descent. That's a powerful tool for minimizing error functions beyond just linear regression.
+[55:02] When those other these assumptions, when these things don't hold, we can still use gradient descent, even though we don't have these beautiful things like a hat matrix or a closed form, what's called a direct solver or direct solution.
+[55:15] Or an exact solution, we can still use gradient descent. So this is a real workhorse. Before I move on to the last two topics, are there any other questions about gradient descent?
+[55:32] Okay.
+[55:34] The bias variance dilemma or sometimes called the bias variance trade off. So I've mentioned this several times already. So what is the bias variance trade off?
+[55:45] Basically every machine learning model can be placed on a spectrum where the variance is high at one end. Sorry, the bias is high at one end, but the variance is low.
+[55:57] And at the other end, the bias is low, but the variance is high. Okay. And so, you know, there are all kinds of models that live everywhere on this. It's a continuum.
+[56:07] Okay. So what does bias mean? So in statistics bias has a specific precise definition. It means that I have an estimate.
+[56:16] And that the estimator has some bias away from the mean. It means that like the expected value of that estimator is not equal to the mean over the population.
+[56:33] So that's a notion of bias. Okay.
+[56:37] But informally, what it means is that there's some assumption that you make before you even seen the data. Right. So you might say, well, I'm going to assume that this is linear. Well, if it's not linear, you're about to make an error because of a bias that you have in your modeling.
+[56:53] Okay.
+[56:55] If it's shaped, if it's, if the data, if you know, I'm modeling something linearly and it's shaped, or radically, you're going to make an error. Okay. So this would be a bias.
+[57:05] Okay.
+[57:06] So bias error is the error due to a choice of bias. Right. So I might make a prediction based on my bias assumption that this thing is really a line. And then I go to predict some value out here. I say, oh, yeah, what is it at this value? And I'm going to make some error.
+[57:23] Right. This is the bias error that I make.
+[57:29] So I often use bias and bias error interchangeably. So be careful.
+[57:35] So yeah, I just gave this assumption. We make this assumption. We make an assumption that say the data linear.
+[57:41] What is variance? Okay. Variance is what it sounds like. Right. So in statistics, again, this has a well-defined meaning. It's like I have some population. And it's the expected value of
+[57:55] over of the random variable minus its mean quantity squared averaged over the population.
+[58:04] And informally, you could say it's the model's sensitivity due to small changes in the data. Okay. So if I change the data, how much do things change? That's variance variance error is the error due to variance.
+[58:17] Sometimes people use variance and error variance, sorry, and variance error interchangeably. Again, you have to be a little careful.
+[58:25] An example of variance would be a model that learns too much from the given data. It even learns something from the noise. Okay. So this is the overfitting.
+[58:38] And I'll give examples of this on the next slide. Okay. So that's informally what bias and variance mean.
+[58:47] High bias versus high variance. If you have high bias intuitively, it means you're too simple. Your model is too simple.
+[58:57] You are not modeling features that maybe you should be modeling. High bias, especially if you have high bias error, it means you probably need a more complicated model to capture features of what's actually happening on this data set. Right. You may fail to capture important features.
+[59:12] This is sometimes called underfitting. Can I go back one slide for like 10 seconds, specifically on the variance? Yes. Yes, I can.
+[59:22] The slides are already on canvas, by the way, so you can go over under files and find the slides under lectures or slides or whatever as well. Okay. So that's variance.
+[59:33] On the other hand, high variance, it means that you've made your model too complex. It's too adaptable. You are overfitting. It's capturing too many vagaries in the data. This is overfitting. Okay. So I'm, I'm learning the noise instead of learning genuine patterns. Okay.
+[59:54] So we can explore trade-offs here by considering polynomial functions. Right. So here's a plot. There's a notebook, which you can download. It's already on canvas. So I might have some data set. These are the black points are the data. And I might try to fit these data using a line. Okay. So it's pretty clear that the trend. This is some like sign function or something.
+[60:22] I think it's like minus sign of X. You know, the, it is exactly sign of X. Sorry. So fitting this to a line. It's not working very well. Okay. Hi bias. The model is not complex enough. Right. That's, that's this end of the spectrum. Hi bias. Hi variance overfitting. So it actually looks like a pretty good fit. Right. But the problem is, you see, there's all these wiggles. Right.
+[60:52] If I were to take more data and extend this, this thing is going to, is going to stop fitting very well. I'm, I'm overfitting. So in here, I've got like a pretty good balance, a balanced bias variance trade off. And this is what you strive for. Okay.
+[61:08] So this is the picture that you should have in mind when you think about the bias variance trade off. And very shortly, I'm going to give this got significantly more complicated about, I don't know, maybe 10 years ago or something. So I'll say that there is some fine print coming very soon, which I'll talk about. But basically this, this picture was, it's in all the textbooks. It is still valid in many ways. But there are some subtleties.
+[61:37] If you're training, your training error goes down the more complex your model is. Why, you're just adding more and more fit parameters. You can only do better and better. Like you can only get a lower and lower training error. If you add more and more parameters, eventually you're going to fit everything. Right. We saw this with linear regression. If I have as many parameters. As I do data points, I get a perfect zero error regression fit. Great. The problem is that as I start to move forward, I'm going to do a lot of things.
+[62:06] That as I start to move to such high complexity models, if I then evaluated on a test set, the test performance error is going to get really large. Okay. So this is the picture you should have in mind. You can train, train, train, it always goes down. But at some point, your test error starts to go back up. This is the sweet spot. So this is where you want to operate. How do you find this point? Okay, there's no, there's no closed form formula that tells you, oh yeah, that's exactly the right number.
+[62:35] For parameters, you should stop there. Right. This is empirical science. There's not like a closed form solution for this on general data sets. Okay. For for actual linear regression problems, they come from like math, where you have a real unknown formula that you're trying to solve. Okay. Fine. Then I can tell you what that point is. But, but for empirical data sets. No, you need to think about what you're doing and try to estimate where you are on this curve. Okay. And find that sweet spot.
+[63:05] Okay. So it is an art. Here's another example that just shows the difference between, you know, here's an extreme bias of a zero degree polynomial. So just a constant versus fitting how many data points are there? Like, I don't know, like 20 or something with a 14 degree polynomial. And like, you know, you could see, if I were to add a couple more data points here, it's not going to look very good. Right. So, so the sweet spot is somewhere in the middle.
+[63:35] So, you can check out the notebook and play around with this to get a more intuitive guideline, a more intuitive feel of this bias variance trade off.
+[63:45] This is an extremely important conceptual fact about empirical science more generally and specifically about machine learning.
+[63:54] Okay. Any questions about bias variance trade off.
+[63:58] Crystal clear. All right.
+[64:02] So, this is the fine print. Okay. This is called double dissent. Okay. So here's a picture of double dissent. So a number of years ago, some people were training some neural network or something. I forget exactly what.
+[64:19] And they noticed the following on their test error. So they were adding model parameters and they were adding model parameters. And they were minimizing. They were training and training.
+[64:30] And they saw their test error go down.
+[64:33] And then it started to go up and okay, that's exactly what we expect from the plot on the last slide.
+[64:38] But then this slide start to go down again.
+[64:42] And they thought this is this is crazy, right? Like, what could, what could be causing.
+[64:48] And it's like adding even more parameters. I mean, just look at this. Right? This is saying, okay, I fit to a degree 14 polynomial.
+[65:00] And like it's pretty obvious that if I start adding, you know, if I, if I try to put one more data point out here, this polynomial is going to.
+[65:08] And then the relationship to, to where that data point is, it's going to be noise, right? I'm clearly overfitting.
+[65:13] So you're telling me if I go to a degree 30 or 50 polynomial, it's going to get any even better fit.
+[65:20] Like my, my test error is going to go down. Like, this seems crazy, right? It seems completely crazy.
+[65:26] So this is a big surprise.
+[65:30] There's a good intuitive explanation. So this is from far enough back that it was on, it is on what is now X.
+[65:42] I think many data science people have fled to blue sky, but, but you have to log into X if you want to see this.
+[65:51] See this thread. So she's a data scientist that I think she's maybe she's at Stanford or the University of Washington, I forget.
+[65:59] Famous, famous person. And she has a really intuitive explanation of what's going on in the double descent.
+[66:07] So, but I'll give you, I'll give you a take on it. Basically, for low degrees, let's think about polynomial fitting because I think this captures the F.
+[66:16] This captures the essence.
+[66:21] Our usual intuition, intuition applies when the degree is relatively low.
+[66:27] So there's some intermediate level of flexibility. And for high degrees. So as we approach, as we approach this point, then what's happening is the least square solution becomes unique right at this point.
+[66:41] There's no flexibility in the model. There's a single unique fit. And it's a pretty bad fit. Right. But as you add more parameters, what you wind up doing is inevitably you always have to use regularization.
+[66:54] So either you're doing Ridge regression or lasso or something a little bit more complicated. I mentioned these like elastic net things that have both an L2 and an L1 penalty at the same time.
+[67:04] So we'll do all kinds of very sophisticated things. So you're, you're selecting from a huge space of parameters that are, that are over parameterizing solutions.
+[67:17] When you choose one that is minimum norm, right, let's say Ridge regression.
+[67:23] So minimum norm fit with very high degrees is significantly less flexible than a generic low degree polynomial.
+[67:32] Okay. So I haven't defined for you the notion of flexibility rigorously because it's a little bit tricky to define this.
+[67:38] So I just want to give you some intuition. Right. Basically I have a huge space of parameters, but I'm enforcing some method to find a preferred solution out of all the many, many solutions in this high dimensional space.
+[67:52] So if I use the minimum norm, then it's substantially less flexible than what might have otherwise been. It's even less flexible than choosing as many linear regression parameters as there are unknowns. So it's less flexible than that.
+[68:10] Okay.
+[68:12] Let's see. There's another plot. I maybe should have included it. You can plot some notion of flexibility.
+[68:22] What you do is you say, oh, I've got my training error here. It always goes down. I've got my double descent where I use parameters.
+[68:30] And then I use some other measure of like flexibility, the flexibility of the model.
+[68:39] And if you do that, then you see, or you know, maybe I have the, maybe I have the minimum point, maybe the minimum point should be over here. I don't know.
+[68:49] But, but you see, you see something that jives with the old intuition from the original plot that I showed you. If you use this notion of flexibility instead of simply counting the parameters in your model.
+[69:01] Okay. So something more interesting is going on. This was first found in this famous paper. It's pretty readable by Belkin, Shu Ma and Mandel. And so you can see exactly right here. These are plots on the, on the y-axis are two different notions of loss, like a zero one loss function and a squared error loss function.
+[69:22] And the orange is their training data and the blue is their test data. Right. So, you know, this is what everybody believes is true all the time.
+[69:31] And then they showed this double descent picture. And people were really very surprised by this for a long time.
+[69:39] It's a very complex phenomenon. Right. So it's not, I wouldn't say that it's entirely understood. We do have this intuitive explanation now.
+[69:47] But it's an emergent phenomena that happens at multiple scales or, or at large system sizes similar to like what you see in physics where you have, you know, we understand the laws of physics, the atomic scale. And then there's like emergent scales.
+[70:03] Like, you know, you have chemistry is emergent from that from atomic physics. You have things like turbulence that emerges from the Navier Stokes equations, which are emergent presumably from the laws of quantum mechanics.
+[70:16] Right. So these sorts of things we don't really understand. We're studying these huge big data systems. It's a very complex phenomenon. And people are still coming up to this day with new explanations and new wrinkles in our existing understanding of these things.
+[70:31] So you should understand that this is a phenomenon that you may run into when you're doing machine learning. You should be aware of it. Otherwise, you will be blindsided by it. And you're going to go, oh my gosh.
+[70:41] What's going on double descent? You don't necessarily have to understand why it's happening in your system. But you should be aware that it is a thing that happens.
+[70:51] Okay. So there's a notebook where there's an example, an example involving these things called Chebyshev polynomials. So what are Chebyshev polynomials?
+[71:03] They're a special set of polynomials, which are orthogonal. So we know what vectors, what it means for two vectors to be orthogonal, right? Two vectors are orthogonal if their inner product is zero.
+[71:16] So two polynomials are orthogonal if they're integral from minus one to one DX. So I have a polynomial P of X and another polynomial Q of X.
+[71:29] And sometimes people put another function in here called a weight function or sometimes it's called a kernel.
+[71:36] We say they are orthogonal if they're integral over some interval. Chebyshev polynomials are defined specifically for the interval minus one to one.
+[71:45] If this is zero, okay? So this is a form of inner product. Why? Because it's linear in both arguments. Right? This is linear in X. This notation here with discrete vectors is linear in X and separately linear in Y.
+[72:00] This is linear in P. If I rescale P by A times P, I can just pull that A out front of the integral. If I rescale Q by B times Q, I can just pull that out in front.
+[72:11] So it's linear separately in P and Q separately. And this is the notion of inner product. So they're orthogonal polynomials. Chebyshev zero, Chebyshev one, Chebyshev two, three, four.
+[72:23] If you multiply them pairwise, you find like ti, TJ. If you integrate them, you get delta ij. You get like a delta function. So they're orthogonal. I think you might need a weight function in here.
+[72:39] But these are, this is an important class of polynomials that are used a lot in fitting and regression and lots of other tasks.
+[72:45] So the reason that, that they're in this notebook is because you can observe the double descent phenomenon using fitting with these Chebyshev polynomials.
+[72:56] So you can play around with it. This is a screenshot for it. I also managed to import a Jeff on this slide. I uploaded this also in Canvas. So in this picture, in this Jeff, you can see the green is the current error as I fit.
+[73:12] And I increase the degree, one, two, three, four, seven, eight, nine, ten, eleven, twelve. And so on. You see the green line tracking the error. So I go all the way up to 39, I think. Yeah, 39. So there are, um,
+[73:29] you can see the test data is an orange, the training data is in blue. The true function is just this blue curve with some noise added. And we're trying to fit this.
+[73:39] Now, as I go up, you see the green curve, the error, the test error blows up at this intermediate value, but then it drops back down again. So this is an example. This is just the inverse of those.
+[73:53] This is error instead of loss. So it's like one minus that.
+[73:57] So this is an explicit example in a notebook that you can play with that shows this double descent phenomenon. Okay, I think I'm out of time.
+[74:05] So linear regression might seem simple. I said this a few times, but it is central and encapsulates all the key foundational lessons in machine learning.
+[74:15] Like if you just like quit today, you know a huge amount about machine learning actually, you really do. If you were to like take away these first four lectures and apply the principles that you've learned, you, you have really learned a lot already.
+[74:32] Close form solution versus gradient descent or gradient chasing the bias variance dilemma. And then this kind of second order effect of double descent.
+[74:42] All of these things we're going to explore in more detail in more complicated models linear regression is used throughout.
+[74:49] It is a building block for more complex models. And we will return to all of these things as themes throughout the semester. Okay.
+[74:57] So that's it. Any questions? I hope everybody has started the homework assignment. Remember, you're not expected to start this like Monday night at what is it do Monday or Tuesday Monday, maybe Monday night. Yeah, please don't start this at Monday Monday night at like 5 p.m.
+[75:13] I'm not going to be checking my email. That's for sure.
+[75:17] I mean, I can't I have small kids at home. There's no way. So even if I wanted to be a very responsive teacher, it just isn't going to happen.
+[75:26] Any questions?
+[75:33] It depends. It depends. Well, because you don't always necessarily know how to compute what flexibility means. So oftentimes, and it's also true that for small data sets.
+[75:47] So this was initially discovered in like very large data sets where they have a huge number of parameters and they have to do this regularization.
+[75:57] I would not start with the assumption that I'll just add more parameters in my test set performance should improve that is not the right lesson to take away from double descent.
+[76:06] You should start like the baseline understanding should always be I should be aiming for a basic bias variance dilemma sort of thing where I avoid overfitting.
+[76:19] It may be the case that I can do even better if I exploit double descent, but you should not count on that.
+[76:27] Definitely like what one of the recurring themes in machine learning is you don't just like you know, you don't just dive in at the deep end.
+[76:36] Right. You don't just say I'm going to I'm going to I'm going to guess I know this is my data set. I know exactly what model to choose. I know to use this training method and these parameters and I'm going to nail it the first time.
+[76:47] This never happens. You build up things by adding layers of complexity. You do some sanity checks like is this am I overfitting yet.
+[76:55] Should I be doing it this way. Should I be doing it that way which features should I be adding was this an important feature. Maybe these are outliers. Maybe I should cluster this and treat that separately.
+[77:04] Like once you build a layered approach on a real world data set, then you might find that you benefit from this double descent phenomenon.
+[77:13] But you I would be shocked. If you just went right in and we're like, oh yeah, I was expecting double descent and I like nailed it the first time. I mean that.
+[77:24] I would be shocked if that happened on a real world data set.
+[77:28] I mean, maybe this happens if you're meta or something and like you just have like petabytes worth of data and it doesn't matter how many parameters you add.
+[77:37] I don't know. You should always expect to not see double descent before you see double descent and you should be aiming for that first to get enough of an understanding of your data.
+[77:48] Yeah. Other questions.
+[77:54] Okay, I will stop the recording. I will upload that now.

@@ -1,0 +1,406 @@
+[0.00 - 10.76]  Okay, so today I'm gonna go through like calculation problems in your quiz 2 and 3.
+[10.76 - 18.80]  So for the first like the question 11 in the quiz 2, the question A asking like how
+[18.80 - 24.24]  many nodes does the BFI expand before finding the goal nodes?
+[24.24 - 32.76]  And I see in your like Q2s, when you're answering the Q2, I see some students give the
+[32.76 - 37.56]  answer for the like the best case and someone gave the worst case.
+[37.56 - 43.32]  But in this question, like when we generally ask this question and without the best specifying
+[43.32 - 49.56]  like it is best case, word worst case, we normally mean like worst case.
+[49.56 - 58.56]  So in that case, you can just use the equation in the lecture which is summation of the
+[58.56 - 68.28]  like start with the first first step and then to the like the the depth of the of the
+[68.28 - 75.28]  goal node which is 4. So here is actually for. Let me.
+[83.28 - 93.28]  And then is the the branch, the number of branch and which and then power to the s.
+[93.28 - 103.28]  So this is the equation for the question A and that case it will equals to like B time B with the power zero
+[103.28 - 111.28]  and then to cloud one and then to 2, 2, the power 4.
+[111.28 - 120.28]  And this case you have the B equals to 3 so it will be like zero 1 plus 3 plus 9.
+[120.28 - 123.28]  And then you get the answer is 1 to 1.
+[126.28 - 132.28]  A war there is the like the short cut for this one. Me. You may insert this.
+[133.28 - 140.28]  And then if you want to do like the like the quick calculation, it kind of equals to like.
+[141.28 - 158.28]  So the top is this minus one and the bottom is B minus one.
+[158.28 - 163.28]  So if you want to like do that quickly, you can also use this equation.
+[164.28 - 169.28]  This is answer for what's right.
+[172.28 - 178.28]  The quick one is not on our notes.
+[178.28 - 182.28]  Sorry, what the quick the quick.
+[182.28 - 184.28]  This one.
+[184.28 - 187.28]  This formula is not in our notes. Right.
+[188.28 - 191.28]  I'm not actually sure.
+[191.28 - 193.28]  You can use that.
+[193.28 - 195.28]  This equation is correct.
+[195.28 - 199.28]  Sorry, I didn't read the lecture notes.
+[199.28 - 210.28]  I don't think it should have been the slides, but for what it's worth, it's like what we call the closed form solution for any summation that follows that pattern.
+[210.28 - 214.28]  I know that doesn't help much, but that's where that comes from.
+[215.28 - 222.28]  Yeah, you can not remember that. You can just do like with the general way.
+[222.28 - 232.28]  So for the question B, I think many of people, I think many of you like got the confusion with the question B.
+[232.28 - 243.28]  So this one is actually similar to the first one is asking the how many notes that the DFS like expand in the worst case to finding the goal.
+[243.28 - 252.28]  So this one is we just need to change this as to them, which is the number the maximum number of the death.
+[252.28 - 258.28]  So here we got the I'm equal to six and then this is to that.
+[258.28 - 269.28]  So it's kind of similar similar way to do this. And if you like plug everything in this, this is 1093.
+[269.28 - 277.28]  And I think in the quiz some some students thought this is kind of equal to like big old.
+[277.28 - 295.28]  I think I saw like many as refer this and I know this one is kind of in your election knows, but this is confusion because the big always actually asking the time complexity, but the question is asking like how many knows.
+[295.28 - 305.28]  So in that case for this question B, you're going to use this equation. So don't forget the destination things.
+[305.28 - 310.28]  So I did have a question on this one.
+[310.28 - 330.28]  If we know that the goal node appears at depth for when we actually subtract two off of the total of one night of one thousand and 93 because you know you will hit the goal before those final two nodes in the worst case.
+[330.28 - 334.28]  Yeah, this one. This one's very confusion.
+[334.28 - 343.28]  Because in the in the like AI contacts when when you're so because in this one, we have like six steps.
+[343.28 - 355.28]  But in in the reality when you got like real large M, you're going to ignore the rest of the nodes.
+[355.28 - 365.28]  Okay, so you see you were you are interested in the worst case time complexity as opposed to like the specific number for the given.
+[365.28 - 375.28]  Yeah, but you see, but in this one, yeah, but still this is not really accurate because you can word a node after that.
+[375.28 - 381.28]  Yeah, so this yeah, this is very confusion, but just use this formula for that.
+[381.28 - 388.28]  So worst cases is basically saying that you don't find the goal and you go through every node.
+[388.28 - 390.28]  Yes, yes.
+[390.28 - 398.28]  Yeah, if you find the knows, of course, you got the like the depth for and you ignore the rest of them.
+[398.28 - 411.28]  This is just asking the worst case. So it now asking like the worst case finding the goal.
+[411.28 - 416.28]  Is that clear?
+[416.28 - 425.28]  Yeah, so this yeah, this question is also very confusion.
+[425.28 - 429.28]  I understand the principle at least so thank you.
+[429.28 - 433.28]  Yeah.
+[433.28 - 438.28]  And so the like, let me just go.
+[438.28 - 442.28]  So.
+[442.28 - 446.28]  Okay, so this one is asking the effective that.
+[446.28 - 451.28]  So the effective that's is basically asking like the like how many depths.
+[451.28 - 456.28]  It's like the depth in for the like cheapest cheapest solution.
+[456.28 - 465.28]  So here you see you have the optimal solution cost is 18 and the minimum step cost is three.
+[465.28 - 473.28]  So in that case, if you assume that if you want to stay up with the ultimate solution is the cheapest solution.
+[473.28 - 478.28]  So we can assume like the each step cost is the minimum cost.
+[478.28 - 487.28]  So here that's why we got this this equation for like.
+[487.28 - 495.28]  This is the that's why we use this equation. So it's just 18 might divide it by six.
+[495.28 - 505.28]  So it's six.
+[505.28 - 511.28]  And then for for the question B. Yeah, this one is asking the worst case time complexity.
+[511.28 - 516.28]  So in this case, we're using the big goal.
+[516.28 - 521.28]  And the big goal for this is the B.
+[521.28 - 528.28]  So this part is also actually the the effective depth.
+[528.28 - 534.28]  The effective depth here.
+[534.28 - 540.28]  So this actually goes to the.
+[540.28 - 554.28]  Here is the C star and also the.
+[554.28 - 557.28]  And this one goes to like.
+[557.28 - 563.28]  So B with power six.
+[563.28 - 574.28]  So it's five so big goes to five.
+[574.28 - 578.28]  Okay.
+[578.28 - 585.28]  So any questions for this one.
+[585.28 - 590.28]  Okay.
+[590.28 - 599.28]  Yeah, I think I remember correct for this. So this question. So this one is easy for the question A. We just do.
+[599.28 - 604.28]  I thought the F and it goes to the key and.
+[604.28 - 608.28]  And also the power stick.
+[608.28 - 617.28]  So we can calculate for each each note.
+[617.28 - 623.28]  And then for B, we know the a star is band the note based on the value of the F.
+[623.28 - 626.28]  I function. So here.
+[626.28 - 629.28]  We got the.
+[629.28 - 632.28]  Ab is 10.
+[632.28 - 634.28]  And F B.
+[634.28 - 638.28]  So I will.
+[638.28 - 643.28]  So in that case, we go to the C first.
+[643.28 - 645.28]  And then today.
+[645.28 - 653.28]  And then to the V.
+[653.28 - 658.28]  No question for this one.
+[658.28 - 664.28]  And for the next question.
+[664.28 - 671.28]  So this one is actually is asking the true cost for each node.
+[671.28 - 676.28]  So here we start with the node G.
+[676.28 - 681.28]  And because the node G is the goal node.
+[681.28 - 685.28]  So the whole thing is zero to the cost is zero.
+[685.28 - 688.28]  And then we go.
+[688.28 - 691.28]  We have the node R and T.
+[691.28 - 695.28]  So where it are.
+[695.28 - 698.28]  We have the two.
+[698.28 - 704.28]  And T.
+[704.28 - 708.28]  It's the four.
+[708.28 - 712.28]  And then we have the node P and Q.
+[712.28 - 715.28]  And that case, let's start with the P.
+[715.28 - 722.28]  So we have two ways to from go from the P to the G.
+[722.28 - 725.28]  Why is the.
+[725.28 - 728.28]  So why is the.
+[728.28 - 738.28]  P R and G.
+[738.28 - 753.28]  So this while we kind of have the.
+[753.28 - 760.28]  Four plus.
+[760.28 - 767.28]  So this is four plus two space.
+[767.28 - 771.28]  And then we can have.
+[771.28 - 777.28]  We can have that to.
+[777.28 - 783.28]  To T.
+[783.28 - 785.28]  And then to the G.
+[785.28 - 792.28]  So in this one, we have one plus.
+[792.28 - 794.28]  The cost for T.
+[794.28 - 799.28]  So it's one plus.
+[799.28 - 802.28]  This one.
+[802.28 - 807.28]  And for the true cost, you're going to have the minimum.
+[807.28 - 810.28]  The minimum of this shoe.
+[810.28 - 815.28]  So it's mean six and five.
+[815.28 - 820.28]  So this means you got to this.
+[820.28 - 830.28]  And have the benefit for the house to be.
+[830.28 - 833.28]  And then we have the.
+[833.28 - 836.28]  For the Q, we also have to you.
+[836.28 - 839.28]  So why is the Q.
+[839.28 - 843.28]  You.
+[843.28 - 848.28]  So this one is the three plus.
+[848.28 - 858.28]  So this one is.
+[858.28 - 862.28]  And then.
+[862.28 - 870.28]  The other one is the Q to.
+[870.28 - 874.28]  So it's the five plus.
+[874.28 - 877.28]  The heart stick for R.
+[877.28 - 880.28]  So this one is five.
+[880.28 - 883.28]  So this one is also seven.
+[883.28 - 887.28]  So in that case, we can.
+[887.28 - 893.28]  Yeah, this heart stick for node Q is just seven.
+[893.28 - 900.28]  And then the last node we have is the star node.
+[900.28 - 904.28]  So in that case, we can go.
+[904.28 - 908.28]  So here we can go to P.
+[908.28 - 915.28]  I do ask to P.
+[915.28 - 923.28]  And.
+[923.28 - 926.28]  Here we just do.
+[926.28 - 929.28]  This is three.
+[929.28 - 933.28]  Three plus.
+[933.28 - 943.28]  And then we go also have the.
+[943.28 - 946.28]  S.
+[946.28 - 951.28]  Q.
+[951.28 - 953.28]  And then.
+[953.28 - 957.28]  Oh, actually, you don't need to like hop this part.
+[957.28 - 958.28]  You can just do like.
+[958.28 - 960.28]  You can just do this.
+[960.28 - 962.28]  Just do this.
+[962.28 - 969.28]  So in that case, you can just choose the horse piece or you don't need to like list all the path.
+[969.28 - 972.28]  So this one.
+[972.28 - 973.28]  So this is similar.
+[973.28 - 976.28]  Just go with the like the.
+[976.28 - 981.28]  The fast, you know, the best past to the Q.
+[981.28 - 984.28]  And then you do.
+[984.28 - 988.28]  You do two plus.
+[988.28 - 998.28]  So this is two plus seven is not.
+[998.28 - 1003.28]  So in that case, we have this.
+[1003.28 - 1009.28]  This is.
+[1009.28 - 1015.28]  And then for the question fee.
+[1015.28 - 1030.28]  And then we have the question that we know the largest municipal horse take down is greater equal to zero as smaller or equal to this true cost.
+[1030.28 - 1036.28]  So in that case, we can simply choose this.
+[1036.28 - 1038.28]  This three.
+[1038.28 - 1048.28]  And then.
+[1048.28 - 1060.28]  Here.
+[1060.28 - 1062.28]  And.
+[1062.28 - 1072.28]  And then for the question 15.
+[1072.28 - 1088.28]  So this for this one is actually not the calculation problem, but yeah, so.
+[1088.28 - 1103.28]  So question asking like should a start terminate at this point, which is not because we need to like the like the go node decute from the queue and then we can terminate because we.
+[1103.28 - 1113.28]  Still don't know whether the path from the current node to the go node is the shortest pass.
+[1113.28 - 1122.28]  So anyone have any like other questions from the quiz to.
+[1122.28 - 1129.28]  Okay, let's go to the goods three.
+[1129.28 - 1133.28]  So.
+[1133.28 - 1145.28]  So question is just actually just math with we just need to put a revalue in the equation so we can get answer.
+[1145.28 - 1148.28]  So.
+[1148.28 - 1151.28]  We got H1 equals to.
+[1151.28 - 1156.28]  So we have this two point, which is 1165.
+[1156.28 - 1160.28]  So here we put in the.
+[1160.28 - 1166.28]  So here we have the.
+[1166.28 - 1169.28]  Six.
+[1169.28 - 1173.28]  Six minus one.
+[1173.28 - 1177.28]  And fast.
+[1177.28 - 1179.28]  Five minus.
+[1179.28 - 1187.28]  And then divided by.
+[1187.28 - 1190.28]  So this wise.
+[1190.28 - 1199.28]  So this is.
+[1199.28 - 1209.28]  Then for the age to we have.
+[1209.28 - 1214.28]  And of course, I don't forgot how to use this.
+[1214.28 - 1222.28]  So this one is also just part so this is also part number in that so this is.
+[1222.28 - 1233.28]  Like 2.6.
+[1233.28 - 1237.28]  And the last one is.
+[1237.28 - 1239.28]  Each three.
+[1239.28 - 1242.28]  So this is the minimum.
+[1242.28 - 1244.28]  Four and five.
+[1244.28 - 1246.28]  And then divided by two.
+[1246.28 - 1248.28]  So we have five right.
+[1248.28 - 1250.28]  Which is 2.5.
+[1250.28 - 1252.28]  And it's asking to round up.
+[1252.28 - 1260.28]  So.
+[1260.28 - 1266.28]  So it's asking.
+[1266.28 - 1269.28]  So it asking the strongest.
+[1269.28 - 1271.28]  A middle of a horse.
+[1271.28 - 1274.28]  So which means it should be like tighter.
+[1274.28 - 1276.28]  To the lower round.
+[1276.28 - 1280.28]  So in that case, we do the.
+[1280.28 - 1283.28]  We do the.
+[1283.28 - 1285.28]  H.
+[1285.28 - 1289.28]  And it goes to the maximum value of this.
+[1289.28 - 1292.28]  Each one is to.
+[1292.28 - 1295.28]  So because they are all three.
+[1295.28 - 1301.28]  So this one is just.
+[1301.28 - 1308.28]  Any question for this question.
+[1308.28 - 1312.28]  So then for the question 12.
+[1312.28 - 1318.28]  The question is asking whether the node a is horse take the.
+[1318.28 - 1320.28]  At the miserable.
+[1320.28 - 1330.28]  So for this one, we first need to calculate that we need to first check check whether the.
+[1330.28 - 1336.28]  This value is.
+[1336.28 - 1343.28]  So we have to.
+[1343.28 - 1354.28]  So here we go.
+[1354.28 - 1357.28]  The H.
+[1357.28 - 1359.28]  A.
+[1359.28 - 1362.28]  And we know the true cost is six.
+[1362.28 - 1370.28]  So yes, this is.
+[1370.28 - 1374.28]  But it's a.
+[1374.28 - 1380.28]  And then for the question being it asking whether this is also consistent.
+[1380.28 - 1387.28]  So for this, we need to first check whether.
+[1387.28 - 1393.28]  So whether this is not less or equal to.
+[1393.28 - 1396.28]  The cost.
+[1396.28 - 1399.28]  For the path a to see.
+[1399.28 - 1403.28]  And then plus this.
+[1403.28 - 1409.28]  Check this.
+[1409.28 - 1415.28]  So in that case, we got the cost from a to see.
+[1415.28 - 1422.28]  And then the hard stick of the.
+[1422.28 - 1429.28]  So now we know.
+[1429.28 - 1431.28]  Why is not.
+[1431.28 - 1438.28]  Smaller.
+[1438.28 - 1440.28]  So no, this is not.
+[1440.28 - 1445.28]  Consistent.
+[1445.28 - 1451.28]  Question for this one.
+[1451.28 - 1455.28]  And then we go to the next question.
+[1455.28 - 1463.28]  So this one is asking the probability of it, accepting the worst, the worst move.
+[1463.28 - 1470.28]  So we're going to first calculate the value for this worst.
+[1470.28 - 1473.28]  Which we got.
+[1473.28 - 1477.28]  Seven.
+[1477.28 - 1483.28]  And minus is.
+[1483.28 - 1489.28]  So the current move minus the previous move because seven minus ten.
+[1489.28 - 1492.28]  This is minus three.
+[1492.28 - 1498.28]  And then we have the equation, which.
+[1498.28 - 1504.28]  The probability equals to.
+[1504.28 - 1508.28]  The exponential function.
+[1508.28 - 1513.28]  And then we got.
+[1513.28 - 1517.28]  This.
+[1517.28 - 1520.28]  And then we got.
+[1520.28 - 1527.28]  And then we got.
+[1527.28 - 1531.28]  And then it's divided by.
+[1531.28 - 1535.28]  Divided by the temperature.
+[1535.28 - 1540.28]  So based on this equation, we got.
+[1540.28 - 1543.28]  So this part is.
+[1543.28 - 1548.28]  So this one is.
+[1548.28 - 1551.28]  So this one is.
+[1551.28 - 1558.28]  So this one is.
+[1558.28 - 1562.28]  For the question.
+[1562.28 - 1568.28]  So this asking how this probability change as the temperature goes to zero.
+[1568.28 - 1575.28]  So this means in this equation.
+[1575.28 - 1580.28]  So this equation.
+[1580.28 - 1584.28]  So this part is saying I just use minus three.
+[1584.28 - 1588.28]  So when this is zero.
+[1588.28 - 1594.28]  Which means this part is kind of go to the minus infinity.
+[1594.28 - 1598.28]  And if you kind of know the graph of the.
+[1598.28 - 1603.28]  Let me just use this.
+[1603.28 - 1610.28]  So if you know this.
+[1610.28 - 1611.28]  Okay.
+[1611.28 - 1615.28]  So in this case, if you know the graph of this function.
+[1615.28 - 1623.28]  When the ax goes to the minus infinity, we know the y equals to zero.
+[1623.28 - 1629.28]  So this means in that case, the probability.
+[1629.28 - 1632.28]  The probability is zero.
+[1632.28 - 1638.28]  And this means the worst, the worst moves are almost never accepted.
+[1638.28 - 1640.28]  Okay.
+[1640.28 - 1644.28]  Question for this one.
+[1644.28 - 1645.28]  Okay.
+[1645.28 - 1652.28]  And then for next question, the question is asking the expected number of failures before the first success.
+[1652.28 - 1658.28]  So I think this one has the equation.
+[1658.28 - 1663.28]  So this is.
+[1663.28 - 1667.28]  One minus the problem.
+[1667.28 - 1672.28]  And divided by the probability of the success.
+[1672.28 - 1678.28]  And in this case, you have.
+[1678.28 - 1682.28]  And the success probability is 0.2.
+[1682.28 - 1686.28]  So it's one minus 0.2.
+[1686.28 - 1689.28]  And then divided by the question.
+[1689.28 - 1695.28]  So this is four.
+[1695.28 - 1701.28]  And then the question is asking this fact in number of total rents.
+[1701.28 - 1705.28]  So this is also has the equation.
+[1705.28 - 1708.28]  Which is one divided by P.
+[1708.28 - 1717.28]  And this case is five.
+[1717.28 - 1721.28]  Question for this one.
+[1721.28 - 1724.28]  So the intuition there is this is just the.
+[1724.28 - 1726.28]  Lots of basic probability rate.
+[1726.28 - 1730.28]  We don't necessarily have to memorize those formulas.
+[1730.28 - 1733.28]  Yeah, as long as you know the statistics.
+[1733.28 - 1740.28]  Yeah, okay.
+[1740.28 - 1742.28]  The last question.
+[1742.28 - 1745.28]  This one is also of it's also math.
+[1745.28 - 1749.28]  So they'll need to remember anything.
+[1749.28 - 1754.28]  So for this one.
+[1754.28 - 1766.28]  Okay, we know the derivative of this one.
+[1766.28 - 1771.28]  So this to.
+[1771.28 - 1776.28]  And the derivative of the X minus four is just one.
+[1776.28 - 1783.28]  So.
+[1783.28 - 1792.28]  So this is just to.
+[1792.28 - 1796.28]  So that's the answer for the question.
+[1796.28 - 1801.28]  And then it's asking find the value of acts where the gradient is zero.
+[1801.28 - 1807.28]  So here we just do.
+[1807.28 - 1817.28]  And then you have the X equals.
+[1817.28 - 1823.28]  Okay, any question for this.
+[1823.28 - 1827.28]  Okay, I think that's all for the calculation problems.
+[1827.28 - 1835.28]  Do you have any question for this also or any other questions.
+[1835.28 - 1843.28]  So we have to refresh up when derivatives or it's going to be a simple one like this.
+[1843.28 - 1845.28]  For the derivative.
+[1845.28 - 1849.28]  So what.
+[1849.28 - 1854.28]  For the derivative question like the last one.
+[1854.28 - 1859.28]  Okay.
+[1859.28 - 1862.28]  I mean, this one.
+[1862.28 - 1865.28]  Yeah.
+[1865.28 - 1868.28]  So.
+[1868.28 - 1870.28]  We need to refresh up on derivative.
+[1870.28 - 1874.28]  So is it going to be as simple as this one mostly?
+[1874.28 - 1880.28]  I think it will be as simple as this one.
+[1880.28 - 1887.28]  Yeah, it won't be that difficult.
+[1887.28 - 1890.28]  Yeah.
+[1890.28 - 1897.28]  Unless somebody else has a question about the math, I actually had a question from quiz one, but I was hoping for.
+[1897.28 - 1901.28]  Like a mathematical example of the answer.
+[1901.28 - 1903.28]  Which one which one?
+[1903.28 - 1904.28]  Which one?
+[1904.28 - 1910.28]  It was quiz one question 18.
+[1910.28 - 1911.28]  18.
+[1911.28 - 1916.28]  Okay, let me find.
+[1916.28 - 1924.28]  So this back, why is this back to the sort of this more, more of a decision?
+[1924.28 - 1927.28]  Okay, so.
+[1927.28 - 1930.28]  This one's.
+[1930.28 - 1934.28]  Let me think about an example.
+[1934.28 - 1938.28]  So which part of the answer we don't understand?
+[1938.28 - 1942.28]  I think.
+[1942.28 - 1948.28]  If I think an example with some numerical values assigned to like how you would.
+[1948.28 - 1958.28]  And you know, just a toy example, how you would determine a utility function as opposed to determining the probability of success.
+[1958.28 - 1962.28]  What is the difference there?
+[1962.28 - 1966.28]  Okay, let me try to think of the example.
+[1966.28 - 1969.28]  So.
+[1969.28 - 1976.28]  I think.
+[1976.28 - 1982.28]  I think.
+[1982.28 - 1984.28]  I think.
+[1984.28 - 1990.28]  How about the car crash example?
+[1990.28 - 1993.28]  Let me.
+[1993.28 - 1996.28]  So for the AI system in need to.
+[1996.28 - 2003.28]  So for the AI system, it need to make the decision of two action.
+[2003.28 - 2008.28]  So we say there is action one and action two.
+[2008.28 - 2012.28]  And for the first one, it will get.
+[2012.28 - 2016.28]  We say it will make you like completely safe.
+[2016.28 - 2021.28]  We say it got like a hundred points.
+[2021.28 - 2028.28]  And for the second one, it will make you like.
+[2028.28 - 2034.28]  Not badly injured, but like some damage for the car.
+[2034.28 - 2040.28]  So like so in that case, we only gave like 30 points.
+[2040.28 - 2044.28]  But to but to kind of complete these two actions.
+[2044.28 - 2049.28]  For the first one, we will only get like.
+[2049.28 - 2054.28]  Maybe like really like this chance to success.
+[2054.28 - 2061.28]  And for this one, we got like 99%.
+[2061.28 - 2064.28]  So that.
+[2064.28 - 2073.28]  So for the for the expected utility, you're going to do the point plot the point times the probability.
+[2073.28 - 2085.28]  But if you only see the point you got for the action, but ignore the probability, you may only got like 30%.
+[2085.28 - 2091.28]  Next 30 points.
+[2091.28 - 2092.28]  I see.
+[2092.28 - 2102.28]  So like in this example, taking action, if you attempt action one, you only have that really small chance of success.
+[2102.28 - 2105.28]  If you succeed, it's really good.
+[2105.28 - 2106.28]  Yes.
+[2106.28 - 2120.28]  And then action two, you're very likely to succeed if you attempt action to, but you don't get much reward from it.
+[2120.28 - 2127.28]  So the expected value, the expected utility is the product of the points times the probability.
+[2127.28 - 2130.28]  Yes, and also you need to think about the failure.
+[2130.28 - 2138.28]  So, okay, so it's not like you, if you fail, fail for an action, why you call like 30% if you.
+[2138.28 - 2144.28]  So if we say if you fail on this, you make out like zero points.
+[2144.28 - 2145.28]  Okay.
+[2145.28 - 2151.28]  But for this one, yeah, if you succeed on out, you make out like average.
+[2151.28 - 2152.28]  Gotcha.
+[2152.28 - 2155.28]  So this is the expected value formula.
+[2155.28 - 2162.28]  Like the is like the kind of the value times the probability.
+[2162.28 - 2163.28]  Okay, I understand now.
+[2163.28 - 2164.28]  Thank you.
+[2164.28 - 2169.28]  Yeah.
+[2169.28 - 2172.28]  Any other questions?
+[2172.28 - 2178.28]  Is there anything in chat?
+[2178.28 - 2183.28]  Yes, I will, I will also post this document if you want.
+[2183.28 - 2193.28]  And I also record this session.
+[2193.28 - 2194.28]  Okay.
+[2194.28 - 2199.28]  If there is no other questions, we can stop here.
+[2199.28 - 2200.28]  Thank you, DM.
+[2200.28 - 2201.28]  Thank you so much.
+[2201.28 - 2204.28]  Hey, good luck for you again.
+[2204.28 - 2205.28]  Thanks so much.
+[2205.28 - 2206.28]  Appreciate it.
+[2206.28 - 2207.28]  Thank you.
+[2207.28 - 2208.28]  Bye.

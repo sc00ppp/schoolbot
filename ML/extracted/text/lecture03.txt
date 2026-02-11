@@ -1,0 +1,387 @@
+
+--- Page 1 ---
+Lecture 3: Linear Regression II
+CS 5805: Machine Learning
+Steven Flammia
+January 27, 2026
+
+
+--- Page 2 ---
+Recap linear regression
+x
+y
+x1
+y1
+x2
+y2
+x3
+y3
+...
+...
+xn
+?
+RSS =
+n
+X
+i=1
+(yi −(β0 + β1xi))2
+y = β0 + β1x
+
+
+--- Page 3 ---
+Learning the coefficients
+Also called:
+• fitting the model
+• estimating the parameters
+y = β0 + β1x
+First find
+ˆβ1 = sxy
+s2x
+Then find
+ˆβ0 = ¯y −ˆβ1 ¯x
+
+
+--- Page 4 ---
+Linear regression
+• If we have d dimensions, we will
+have (d + 1) coefficients
+y =
+h
+1
+x1
+x2
+· · ·
+xd
+i
+
+
+β0
+β1
+...
+βd
+
+
+y = Xβ
+
+
+--- Page 5 ---
+Linear regression
+Defining the error function
+y = Xβ
+e = y −Xβ
+n
+X
+i=1
+e2
+i = eTe
+
+
+--- Page 6 ---
+Linear regression, optimal solution
+∂
+∂β eTe = 0
+∂
+∂β
+h
+yTy −2βTX Ty + βTX TXβ
+i
+= 0
+−2X Ty + 2X TX ˆβ = 0
+X TX ˆβ = X Ty
+ˆβ = (X TX)−1X Ty
+
+
+--- Page 7 ---
+Linear regression solution and hat matrix
+Recall our original form. Substituting our estimate into the above:
+y = Xβ
+ˆy = X(X TX)−1X Ty
+• The “hat” matrix H = X(X TX)−1X T.
+• Depends only on x, not on y
+• applied on y and gives y its “hat”
+• What do the entries of H mean?
+• Hij is the rate at which the ith fitted value changes as we vary the jth
+observation
+
+
+--- Page 8 ---
+Geometric interpretation
+We are choosing parameters such that
+the residual vector is orthogonal to the
+subspace spanned by the vectors in X:
+−X Ty + X TX ˆβ = 0
+X T 
+y −X ˆβ
+
+= 0
+X ⊥
+
+y −X ˆβ
+
+X ⊥(y −ˆy)
+(image from ESL by Hasie et al.)
+
+
+--- Page 9 ---
+Unstated assumptions
+Invertibility of X TX
+• Why does this matter?
+• When would X TX not be invertible?
+Example situation
+• Two features could be exactly the same!
+• or differ by a factor of 2
+• or generally a linear combination.
+• Leads to rank deficiency
+• Parameters are not uniquely determined.
+Usually have to resort to other criteria to fix a desired, optimal, set of parameters
+
+
+--- Page 10 ---
+Functional forms supported by linear regression
+• What types of models can be learned by linear regression?
+• What does linear regression mean? IMPORTANT!
+• It means linear in unknowns, NOT linear in functional form
+
+
+--- Page 11 ---
+Learnable vs. Unlearnable via Linear regression
+y = xβ1
+y = β0 + β1x
+y = β0 + β1x1 + β2x2
+y = β0 + β1x + β2x2
+y = β0 + β1 cos(x) + β2 sin(x)
+y = β0 + β1β2x1 + exp(−β1/β2)x2
+No! It’s nonlinear in parameters β.
+
+
+--- Page 12 ---
+Encoding non-numeric features
+How do you encode features that are Boolean? (i.e., True/False)
+• Can use 0-1 encoding!
+• Linear regression estimates the conditional mean response
+How do you encode features that are categorical or symbolic? (e.g., calendar month)
+• One-hot encoding
+Jan = (1,0,0,. . . ,0), Feb = (0,1,0,. . . ,0), . . . , Dec = (0,0,. . . ,0,1)
+• Interpolated encoding
+Jan = (sin(2π1/12), cos(2π1/12)), Feb = (sin(2π2/12), cos(2π2/12)), . . .
+Can even encode higher harmonics this way.
+• “Correct” answer depends on goals (interpretability, efficiency, etc.)
+
+
+--- Page 13 ---
+Recap
+Recall the general form and solution
+y =
+h
+1
+x1
+x2
+· · ·
+xd
+i
+
+
+β0
+β1
+...
+βd
+
+
+y = Xβ
+ˆβ = (X TX)−1X Ty
+Question: What happens when there is only one unknown?
+
+
+--- Page 14 ---
+Single-predictor case
+With only one unknown (slope) the math simplifies a lot
+y =
+h
+x
+i h
+β
+i
+(single predictor case)
+In this single predictor case, X is a row-vector, so ˆβ becomes
+ˆβ = (xTx)−1xTy
+⇓
+ˆβ = xTy
+xTx = ⟨x, y⟩
+⟨x, x⟩
+
+
+--- Page 15 ---
+Orthogonal predictors
+Multiple predictor case
+• If (vector) inputs x1, x2, . . . , are orthogonal:
+i.e.,
+⟨xj, xk⟩= 0, ∀j ̸= k
+then
+ˆβj = ⟨xj, y⟩
+⟨xj, xj⟩
+• Moral of the story: when inputs are orthogonal, they have no effect on each other’s
+parameter estimates!
+
+
+--- Page 16 ---
+Engineering orthogonality
+Unfortunately, orthogonality never happens in real life data sets
+Lets make it happen! Assume we have two unknown parameters
+• Slope and intercept
+Gram-Schmidt Orthogonalization
+• Finds a new basis from the given axes
+
+
+--- Page 17 ---
+Gram-Schmidt Orthogonalization
+(image from ESL by Hastie et al.)
+
+
+--- Page 18 ---
+Regression by Successive Orthogonalization
+Algorithm 3.1 Regression by Successive Orthogonalization (Gram-Schmidt).
+1. Initialize z0 = x0 = 1.
+2. For j = 1, 2, . . . , p
+• Regress xj on z0, z1, . . . , zj−1 to produce coefficients
+ˆγℓj = ⟨zℓ, xj⟩
+⟨zℓ, zℓ⟩,
+ℓ= 0, . . . , j −1
+and residual vector
+zj = xj −
+j−1
+X
+k=0
+ˆγkjzk.
+3. Regress y on the residual zp to give the estimate ˆβp.
+
+
+--- Page 19 ---
+Notebook
+[NYC Taxi Cab Dataset with successive orthogonalization]
+
+
+--- Page 20 ---
+Practical Regression
+Typical Goals:
+• Avoid overfitting
+• Improve interpretability
+Subset selection
+• Exhaustively search all subsets of given size
+• Forward stepwise selection (recursively include best features)
+• Backward stepwise selection (recursively remove worst features)
+
+
+--- Page 21 ---
+Example of subset selection
+
+
+--- Page 22 ---
+Shrinkage methods
+Provide a more fine-grained control over variables.
+Also called “regularization” techniques.
+Two important classes of methods:
+• Ridge regression (ℓ2-regularized regression, Tikhonov regularization)
+• LASSO (ℓ1-regularized regression, basis pursuit)
+
+
+--- Page 23 ---
+Ridge regression
+Shrinks regression coefficients by penalizing them for their size
+ˆβ = arg min
+β
+n
+X
+i=1
+
+yi −xT
+i β
+T 
+yi −xT
+i β
+
++ λ
+d
+X
+j=0
+β2
+j
+OR
+ˆβ = arg min
+β
+n
+X
+i=1
+
+yi −xT
+i β
+T 
+yi −xT
+i β
+
+s.t.
+d
+X
+j=0
+β2
+j ≤t
+
+
+--- Page 24 ---
+Another way to understand Ridge Regression
+As an adjustment to the diagonal of X TX before inversion
+RSS(λ) = (y −Xβ)T(y −Xβ) + λ βTβ
+ˆβridge = (X TX + λI)−1X Ty
+
+
+--- Page 25 ---
+LASSO
+Acronym: “Least absolute shrinkage and selection operator”.
+Like ridge regression except replace β2
+j
+−→
+|βj|.
+ˆβ = arg min
+β
+n
+X
+i=1
+
+yi −xT
+i β
+T 
+yi −xT
+i β
+
++ λ
+d
+X
+j=0
+|βj|
+OR
+ˆβ = arg min
+β
+n
+X
+i=1
+
+yi −xT
+i β
+T 
+yi −xT
+i β
+
+s.t.
+d
+X
+j=0
+|βj| ≤t
+
+
+--- Page 26 ---
+Why does the L1 norm lead to sparse solutions?
+[ridgelassoItayEvron.gif]
+
+
+--- Page 27 ---
+Checkout notebook
+• NYC Taxi Cab Dataset with ridge regression and lasso methods

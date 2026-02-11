@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A* Search - Interactive Simulation</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #1a1a3e, #2d1b4e); padding: 24px; text-align: center; border-bottom: 2px solid #4a3a6e; }
+.header h1 { font-size: 1.6em; color: #bb86fc; }
+.header p { color: #999; margin-top: 6px; }
+.tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; }
+.tab { padding: 14px 20px; cursor: pointer; color: #888; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 0.95em; }
+.tab:hover { color: #ccc; background: #1a1a2e; }
+.tab.active { color: #bb86fc; border-bottom-color: #bb86fc; background: #1a1a2e; }
+.content { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.card h3 { color: #bb86fc; margin-bottom: 12px; font-size: 1.2em; }
+.why-box { background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.why-box h4 { color: #66bb6a; margin-bottom: 8px; }
+.formula { background: #111; border: 1px solid #333; border-radius: 6px; padding: 12px; margin: 10px 0; font-family: 'Courier New', monospace; color: #ffb74d; text-align: center; font-size: 1.05em; }
+canvas { border: 1px solid #333; border-radius: 8px; background: #111; display: block; margin: 12px auto; }
+.highlight { color: #ffb74d; font-weight: bold; }
+.good { color: #66bb6a; }
+.bad { color: #ef5350; }
+
+/* Additional styles */
+table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+th, td { padding: 10px 14px; text-align: center; border: 1px solid #333; }
+th { background: #222; color: #bb86fc; font-weight: 600; }
+td { background: #1a1a2e; }
+input[type="text"], input[type="number"] {
+    background: #111; border: 1px solid #444; color: #e0e0e0; padding: 6px 10px;
+    border-radius: 4px; width: 70px; text-align: center; font-size: 0.95em;
+}
+input[type="text"] { width: 80px; }
+input:focus { border-color: #bb86fc; outline: none; }
+button {
+    background: linear-gradient(135deg, #4a3a6e, #6a4a9e); color: #fff; border: none;
+    padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 0.95em;
+    transition: all 0.2s; margin: 4px;
+}
+button:hover { background: linear-gradient(135deg, #5a4a7e, #7a5aae); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button.danger { background: linear-gradient(135deg, #6e3a3a, #9e4a4a); }
+button.danger:hover { background: linear-gradient(135deg, #7e4a4a, #ae5a5a); }
+select {
+    background: #111; border: 1px solid #444; color: #e0e0e0; padding: 8px 12px;
+    border-radius: 6px; font-size: 0.95em; cursor: pointer;
+}
+select:focus { border-color: #bb86fc; outline: none; }
+.expansion-order { font-size: 1.15em; margin: 16px 0; padding: 14px; background: #111; border-radius: 8px; border: 1px solid #333; }
+.expansion-order .node-badge {
+    display: inline-block; padding: 4px 14px; margin: 2px 4px; border-radius: 16px;
+    font-weight: bold; background: #2a2a4e; border: 1px solid #444;
+}
+.expansion-order .node-badge.first { background: #1a3a1a; border-color: #66bb6a; color: #66bb6a; }
+.expansion-order .arrow { color: #666; margin: 0 2px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.step-log { max-height: 250px; overflow-y: auto; margin-top: 12px; }
+.step-log table { font-size: 0.9em; }
+.queue-display { margin-top: 12px; }
+.queue-display table { font-size: 0.9em; }
+.warning-box { background: #2a1a1a; border: 2px solid #ef5350; border-radius: 8px; padding: 18px; margin: 16px 0; }
+.warning-box h4 { color: #ef5350; margin-bottom: 8px; font-size: 1.1em; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .three-col { grid-template-columns: 1fr; } }
+.algo-col { background: #1a1a2e; border: 1px solid #333; border-radius: 10px; padding: 16px; }
+.algo-col h4 { text-align: center; margin-bottom: 10px; font-size: 1.05em; }
+.algo-col canvas { width: 100%; }
+.summary-table td.good-cell { background: #1a2a1a; color: #66bb6a; font-weight: bold; }
+.summary-table td.bad-cell { background: #2a1a1a; color: #ef5350; font-weight: bold; }
+.dequeue-step { background: #1a1a2e; border: 1px solid #333; border-radius: 8px; padding: 16px; margin: 10px 0; transition: all 0.3s; }
+.dequeue-step.active-step { border-color: #bb86fc; background: #222240; }
+.dequeue-step.completed-step { border-color: #444; opacity: 0.7; }
+.dequeue-step h4 { color: #bb86fc; margin-bottom: 6px; }
+.dequeue-step .queue-state { font-family: 'Courier New', monospace; color: #ffb74d; margin: 4px 0; }
+.path-good { color: #66bb6a; font-weight: bold; font-size: 1.1em; }
+.path-bad { color: #ef5350; font-weight: bold; font-size: 1.1em; text-decoration: line-through; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>A* Search Algorithm</h1>
+    <p>Interactive simulation for understanding informed search strategies</p>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab(0)">f(n) Calculator</div>
+    <div class="tab" onclick="showTab(1)">A* Step-Through</div>
+    <div class="tab" onclick="showTab(2)">Dequeue vs Enqueue</div>
+    <div class="tab" onclick="showTab(3)">UCS vs Greedy vs A*</div>
+</div>
+
+<div class="content">
+
+<!-- ===================== TAB 1: f(n) Calculator ===================== -->
+<div class="section active" id="sec0">
+    <div class="card">
+        <h3>f(n) = g(n) + h(n) Calculator</h3>
+        <div class="formula">f(n) = g(n) + h(n)</div>
+        <p style="margin-bottom:14px; color:#aaa;">Edit the values below. The f(n) column and expansion order update automatically.</p>
+        <table id="fnTable">
+            <thead>
+                <tr><th>Node</th><th>g(n)</th><th>h(n)</th><th>f(n)</th></tr>
+            </thead>
+            <tbody id="fnBody"></tbody>
+        </table>
+        <div style="margin-top:12px;">
+            <button onclick="addRow()">+ Add Node</button>
+            <button class="danger" onclick="removeRow()">- Remove Last</button>
+            <button onclick="resetCalc()">Reset to Preset</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Expansion Order</h3>
+        <p style="color:#aaa; margin-bottom:8px;">Nodes sorted by f(n), lowest first. Ties broken alphabetically.</p>
+        <div class="expansion-order" id="expansionOrder"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does A* use f(n)?</h4>
+        <p>A* expands the node with the <span class="highlight">lowest f(n) = g(n) + h(n)</span>. Here, <strong>g(n)</strong> is the actual path cost from the start node, and <strong>h(n)</strong> is the heuristic estimate of the cost to reach the goal. By combining both, A* balances exploring cheap paths (like UCS) with heading toward the goal (like Greedy search), guaranteeing optimal solutions when the heuristic is admissible.</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 2: A* Step-Through ===================== -->
+<div class="section" id="sec1">
+    <div class="card">
+        <h3>A* Step-Through Visualization</h3>
+        <div class="controls">
+            <label style="color:#aaa;">Graph:</label>
+            <select id="graphSelect" onchange="switchGraph()">
+                <option value="lecture4">Lecture 4 Example (S,A,B,G)</option>
+                <option value="lecture4ext">Lecture 4 Extended (S,a,b,d,e,G)</option>
+            </select>
+            <button onclick="stepAStar()">Step</button>
+            <button onclick="resetAStar()">Reset</button>
+            <button id="autoBtn" onclick="toggleAutoRun()">Auto Run</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:16px;">
+            <div style="flex:1; min-width:400px;">
+                <canvas id="astarCanvas" width="700" height="500"></canvas>
+            </div>
+            <div style="flex:0 0 340px; min-width:280px;">
+                <h4 style="color:#bb86fc; margin-bottom:6px;">Priority Queue (Fringe)</h4>
+                <div class="queue-display" id="queueDisplay">
+                    <table id="queueTable">
+                        <thead><tr><th>Node</th><th>Path</th><th>g(n)</th><th>h(n)</th><th>f(n)</th></tr></thead>
+                        <tbody id="queueBody"></tbody>
+                    </table>
+                </div>
+                <div id="goalMessage" style="display:none; margin-top:12px; padding:14px; background:#1a3a1a; border:2px solid #66bb6a; border-radius:8px;">
+                    <strong style="color:#66bb6a; font-size:1.1em;">GOAL FOUND!</strong>
+                    <div id="goalPath" style="color:#66bb6a; margin-top:6px; font-size:1.05em;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Step Log</h3>
+        <div class="step-log" id="stepLogContainer">
+            <table id="stepLogTable">
+                <thead><tr><th>Step</th><th>Dequeued</th><th>Enqueued</th><th>Queue State</th></tr></thead>
+                <tbody id="stepLogBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== TAB 3: Dequeue vs Enqueue Rule ===================== -->
+<div class="section" id="sec2">
+    <div class="card">
+        <h3>When Does A* Terminate?</h3>
+        <p style="color:#aaa; margin-bottom:14px;">This example from Lecture 4 (slide 9) demonstrates why A* terminates when the goal is <span class="highlight">dequeued</span>, not when it is first enqueued.</p>
+        <div class="controls">
+            <button id="deqStepBtn" onclick="deqStep()">Next Step</button>
+            <button onclick="deqReset()">Reset</button>
+        </div>
+        <canvas id="deqCanvas" width="700" height="300"></canvas>
+        <div id="deqSteps"></div>
+    </div>
+
+    <div class="warning-box">
+        <h4>Critical Rule: Goal Test at DEQUEUE Time!</h4>
+        <p>A* terminates when the goal is <span class="highlight">dequeued</span> (removed from the priority queue), <strong>NOT</strong> when it's first enqueued (added to the queue). If we stopped at Step 3 when G was enqueued with f=5, we would get the <span class="bad">wrong, costlier path S&#8594;B&#8594;G (cost 5)</span> instead of the <span class="good">optimal path S&#8594;A&#8594;G (cost 4)</span>.</p>
+        <div style="margin-top:12px; font-size:1.1em;">
+            <span class="path-bad">S &#8594; B &#8594; G &nbsp; (cost = 5) &nbsp; WRONG</span><br>
+            <span class="path-good">S &#8594; A &#8594; G &nbsp; (cost = 4) &nbsp; OPTIMAL</span>
+        </div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this work?</h4>
+        <p>Because A* uses a priority queue sorted by f(n), the first time a goal node reaches the front of the queue, it is guaranteed to have the lowest f-value among all remaining paths. Any other path to the goal still in the queue must have f &ge; the dequeued goal's f, so the dequeued path is optimal (given an admissible heuristic).</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 4: UCS vs Greedy vs A* ===================== -->
+<div class="section" id="sec3">
+    <div class="card">
+        <h3>Algorithm Comparison: UCS vs Greedy vs A*</h3>
+        <p style="color:#aaa; margin-bottom:14px;">Watch all three algorithms run on the same graph. See how they differ in expansion order and results.</p>
+        <div class="controls">
+            <button onclick="runComparison()">Run All</button>
+            <button onclick="resetComparison()">Reset</button>
+        </div>
+        <div class="three-col">
+            <div class="algo-col">
+                <h4 style="color:#4fc3f7;">UCS (g only)</h4>
+                <canvas id="ucsCanvas" width="300" height="280"></canvas>
+                <div id="ucsInfo" style="font-size:0.88em; margin-top:8px;"></div>
+            </div>
+            <div class="algo-col">
+                <h4 style="color:#ffb74d;">Greedy (h only)</h4>
+                <canvas id="greedyCanvas" width="300" height="280"></canvas>
+                <div id="greedyInfo" style="font-size:0.88em; margin-top:8px;"></div>
+            </div>
+            <div class="algo-col">
+                <h4 style="color:#66bb6a;">A* (g + h)</h4>
+                <canvas id="astarCompCanvas" width="300" height="280"></canvas>
+                <div id="astarCompInfo" style="font-size:0.88em; margin-top:8px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Summary</h3>
+        <table class="summary-table" id="summaryTable">
+            <thead><tr><th>Algorithm</th><th>Priority</th><th>Nodes Expanded</th><th>Path Found</th><th>Path Cost</th><th>Optimal?</th></tr></thead>
+            <tbody id="summaryBody"></tbody>
+        </table>
+    </div>
+    <div class="why-box">
+        <h4>Why A* is the best of both worlds</h4>
+        <p><strong>UCS</strong> explores in all directions equally (circular contours), ignoring the goal's location. It finds optimal paths but may explore many unnecessary nodes. <strong>Greedy Best-First</strong> rushes straight toward the goal using only h(n), which is fast but can find suboptimal paths. <strong>A*</strong> combines both: it is goal-directed like Greedy but guarantees optimality like UCS, because f(n) = g(n) + h(n) balances actual cost with estimated remaining cost.</p>
+    </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ======================== TAB SWITCHING ========================
+function showTab(idx) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('sec' + idx).classList.add('active');
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+    if (idx === 1) { resetAStar(); }
+    if (idx === 2) { deqReset(); }
+    if (idx === 3) { resetComparison(); }
+}
+
+// ======================== TAB 1: f(n) Calculator ========================
+let calcRows = [];
+const presetRows = [
+    { name: 'A', g: 6, h: 4 },
+    { name: 'B', g: 5, h: 6 },
+    { name: 'C', g: 7, h: 2 }
+];
+
+function resetCalc() {
+    calcRows = presetRows.map(r => ({ ...r }));
+    renderCalc();
+}
+
+function addRow() {
+    const letters = 'DEFGHIJKLMNOPQRSTUVWXYZ';
+    const usedNames = new Set(calcRows.map(r => r.name));
+    let newName = '';
+    for (const ch of letters) { if (!usedNames.has(ch)) { newName = ch; break; } }
+    if (!newName) newName = 'N' + calcRows.length;
+    calcRows.push({ name: newName, g: 0, h: 0 });
+    renderCalc();
+}
+
+function removeRow() {
+    if (calcRows.length > 1) { calcRows.pop(); renderCalc(); }
+}
+
+function renderCalc() {
+    const tbody = document.getElementById('fnBody');
+    tbody.innerHTML = '';
+    calcRows.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        const f = (isNaN(row.g) || isNaN(row.h)) ? '?' : row.g + row.h;
+        tr.innerHTML = `
+            <td><input type="text" value="${row.name}" oninput="updateCalcName(${i}, this.value)" style="width:60px;"></td>
+            <td><input type="number" value="${row.g}" oninput="updateCalcG(${i}, this.value)" min="0"></td>
+            <td><input type="number" value="${row.h}" oninput="updateCalcH(${i}, this.value)" min="0"></td>
+            <td style="font-weight:bold; color:#ffb74d; font-size:1.1em;" id="fnVal${i}">${f}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    updateExpansionOrder();
+}
+
+function updateCalcName(i, val) { calcRows[i].name = val.trim() || '?'; updateExpansionOrder(); }
+function updateCalcG(i, val) { calcRows[i].g = val === '' ? NaN : parseInt(val); updateFn(i); updateExpansionOrder(); }
+function updateCalcH(i, val) { calcRows[i].h = val === '' ? NaN : parseInt(val); updateFn(i); updateExpansionOrder(); }
+function updateFn(i) {
+    const f = (isNaN(calcRows[i].g) || isNaN(calcRows[i].h)) ? '?' : calcRows[i].g + calcRows[i].h;
+    document.getElementById('fnVal' + i).textContent = f;
+}
+
+function updateExpansionOrder() {
+    const valid = calcRows.filter(r => !isNaN(r.g) && !isNaN(r.h)).map(r => ({ name: r.name, f: r.g + r.h }));
+    valid.sort((a, b) => a.f - b.f || a.name.localeCompare(b.name));
+    const container = document.getElementById('expansionOrder');
+    if (valid.length === 0) { container.innerHTML = '<span style="color:#666;">Enter valid values to see expansion order.</span>'; return; }
+    const minF = valid[0].f;
+    let html = '';
+    valid.forEach((node, i) => {
+        const isFirst = node.f === minF && i === 0;
+        html += `<span class="node-badge${isFirst ? ' first' : ''}">${node.name} (f=${node.f})</span>`;
+        if (i < valid.length - 1) html += '<span class="arrow">&#8594;</span>';
+    });
+    container.innerHTML = html;
+}
+
+resetCalc();
+
+// ======================== TAB 2: A* Step-Through ========================
+
+// Graph definitions
+const graphs = {
+    lecture4: {
+        nodes: {
+            S: { x: 100, y: 250, h: 3 },
+            A: { x: 350, y: 120, h: 2 },
+            B: { x: 350, y: 380, h: 1 },
+            G: { x: 600, y: 250, h: 0 }
+        },
+        edges: [
+            { from: 'S', to: 'A', cost: 2 },
+            { from: 'S', to: 'B', cost: 2 },
+            { from: 'A', to: 'G', cost: 2 },
+            { from: 'B', to: 'G', cost: 3 }
+        ],
+        start: 'S',
+        goal: 'G'
+    },
+    lecture4ext: {
+        nodes: {
+            S: { x: 80, y: 250, h: 5 },
+            a: { x: 220, y: 130, h: 3 },
+            b: { x: 370, y: 130, h: 2 },
+            d: { x: 220, y: 370, h: 4 },
+            e: { x: 500, y: 130, h: 1 },
+            G: { x: 600, y: 250, h: 0 }
+        },
+        edges: [
+            { from: 'S', to: 'a', cost: 1 },
+            { from: 'S', to: 'd', cost: 8 },
+            { from: 'a', to: 'b', cost: 1 },
+            { from: 'b', to: 'e', cost: 1 },
+            { from: 'e', to: 'G', cost: 1 },
+            { from: 'd', to: 'G', cost: 2 }
+        ],
+        start: 'S',
+        goal: 'G'
+    }
+};
+
+let currentGraph = 'lecture4';
+let astarState = null;
+let autoRunInterval = null;
+
+function switchGraph() {
+    currentGraph = document.getElementById('graphSelect').value;
+    resetAStar();
+}
+
+function getGraph() { return graphs[currentGraph]; }
+
+function resetAStar() {
+    stopAutoRun();
+    const g = getGraph();
+    astarState = {
+        queue: [{ node: g.start, path: [g.start], g: 0, h: g.nodes[g.start].h, f: g.nodes[g.start].h }],
+        expanded: new Set(),
+        currentNode: null,
+        newNodes: [],
+        stepCount: 0,
+        done: false,
+        goalPath: null,
+        log: []
+    };
+    document.getElementById('goalMessage').style.display = 'none';
+    document.getElementById('stepLogBody').innerHTML = '';
+    renderAStarQueue();
+    drawAStarGraph();
+}
+
+function stepAStar() {
+    if (!astarState || astarState.done) return;
+    const g = getGraph();
+    const st = astarState;
+
+    if (st.queue.length === 0) { st.done = true; stopAutoRun(); return; }
+
+    // Sort queue by f, then alphabetically
+    st.queue.sort((a, b) => a.f - b.f || a.node.localeCompare(b.node));
+
+    // Dequeue
+    const current = st.queue.shift();
+    st.currentNode = current.node;
+    st.newNodes = [];
+    st.stepCount++;
+
+    // Goal test at dequeue time
+    if (current.node === g.goal) {
+        st.done = true;
+        st.goalPath = current.path;
+        stopAutoRun();
+        document.getElementById('goalMessage').style.display = 'block';
+        document.getElementById('goalPath').innerHTML = `Path: <strong>${current.path.join(' &#8594; ')}</strong> &nbsp; (cost = ${current.g})`;
+        addStepLog(st.stepCount, current.node + ' (GOAL)', '-', queueStr(st.queue));
+        renderAStarQueue();
+        drawAStarGraph();
+        return;
+    }
+
+    // Skip if already expanded
+    if (st.expanded.has(current.node)) {
+        addStepLog(st.stepCount, current.node + ' (skip-dup)', '-', queueStr(st.queue));
+        renderAStarQueue();
+        drawAStarGraph();
+        return;
+    }
+
+    st.expanded.add(current.node);
+
+    // Expand successors
+    const enqueued = [];
+    for (const edge of g.edges) {
+        if (edge.from === current.node) {
+            const newG = current.g + edge.cost;
+            const newH = g.nodes[edge.to].h;
+            const entry = { node: edge.to, path: [...current.path, edge.to], g: newG, h: newH, f: newG + newH };
+            st.queue.push(entry);
+            st.newNodes.push(edge.to);
+            enqueued.push(edge.to + '(f=' + entry.f + ')');
+        }
+    }
+
+    st.queue.sort((a, b) => a.f - b.f || a.node.localeCompare(b.node));
+    addStepLog(st.stepCount, current.node, enqueued.join(', ') || '-', queueStr(st.queue));
+    renderAStarQueue();
+    drawAStarGraph();
+}
+
+function queueStr(q) {
+    return '[' + q.map(e => e.node + '(f=' + e.f + ')').join(', ') + ']';
+}
+
+function addStepLog(step, dequeued, enqueued, qState) {
+    const tbody = document.getElementById('stepLogBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${step}</td><td>${dequeued}</td><td>${enqueued}</td><td style="font-family:monospace; font-size:0.85em; color:#ffb74d;">${qState}</td>`;
+    tbody.appendChild(tr);
+    const container = document.getElementById('stepLogContainer');
+    container.scrollTop = container.scrollHeight;
+}
+
+function renderAStarQueue() {
+    const tbody = document.getElementById('queueBody');
+    tbody.innerHTML = '';
+    if (!astarState) return;
+    astarState.queue.forEach(e => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${e.node}</td><td style="font-size:0.85em;">${e.path.join('&#8594;')}</td><td>${e.g}</td><td>${e.h}</td><td style="color:#ffb74d; font-weight:bold;">${e.f}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+let autoRunning = false;
+function toggleAutoRun() {
+    if (autoRunning) { stopAutoRun(); }
+    else { autoRunning = true; document.getElementById('autoBtn').textContent = 'Stop'; autoRunInterval = setInterval(() => { if (astarState && astarState.done) { stopAutoRun(); return; } stepAStar(); }, 1200); }
+}
+function stopAutoRun() {
+    autoRunning = false;
+    if (autoRunInterval) { clearInterval(autoRunInterval); autoRunInterval = null; }
+    document.getElementById('autoBtn').textContent = 'Auto Run';
+}
+
+// ======================== Graph Drawing Utilities ========================
+function drawArrow(ctx, fromX, fromY, toX, toY, radius, color, lineWidth) {
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    const startX = fromX + radius * Math.cos(angle);
+    const startY = fromY + radius * Math.sin(angle);
+    const endX = toX - (radius + 6) * Math.cos(angle);
+    const endY = toY - (radius + 6) * Math.sin(angle);
+
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth || 2;
+    ctx.stroke();
+
+    // Arrowhead
+    const headLen = 12;
+    ctx.beginPath();
+    ctx.moveTo(endX, endY);
+    ctx.lineTo(endX - headLen * Math.cos(angle - 0.4), endY - headLen * Math.sin(angle - 0.4));
+    ctx.lineTo(endX - headLen * Math.cos(angle + 0.4), endY - headLen * Math.sin(angle + 0.4));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
+function drawEdgeLabel(ctx, fromX, fromY, toX, toY, label, offset) {
+    const mx = (fromX + toX) / 2;
+    const my = (fromY + toY) / 2;
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    const perpX = -Math.sin(angle) * (offset || 18);
+    const perpY = Math.cos(angle) * (offset || 18);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, mx + perpX, my + perpY);
+}
+
+function drawNode(ctx, x, y, label, color, r, hVal, showH) {
+    r = r || 25;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color || '#555';
+    ctx.fill();
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y);
+
+    if (showH !== false && hVal !== undefined) {
+        ctx.fillStyle = '#aaa';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText('h=' + hVal, x, y - r - 10);
+    }
+}
+
+function getNodeColor(nodeName, state, graph) {
+    if (state.goalPath && state.goalPath.includes(nodeName) && state.done) return '#66bb6a';
+    if (state.currentNode === nodeName && !state.done) return '#00bcd4';
+    if (state.newNodes && state.newNodes.includes(nodeName) && !state.expanded.has(nodeName)) return '#ff9800';
+    if (state.expanded.has(nodeName)) return '#4caf50';
+    if (nodeName === graph.goal) return '#9c27b0';
+    return '#555';
+}
+
+function drawAStarGraph() {
+    const canvas = document.getElementById('astarCanvas');
+    const ctx = canvas.getContext('2d');
+    const g = getGraph();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Legend
+    ctx.font = '12px Segoe UI';
+    const legend = [
+        { color: '#555', label: 'Undiscovered' },
+        { color: '#ff9800', label: 'In Fringe' },
+        { color: '#00bcd4', label: 'Expanding' },
+        { color: '#4caf50', label: 'Expanded' },
+        { color: '#9c27b0', label: 'Goal' }
+    ];
+    let lx = 16;
+    legend.forEach(l => {
+        ctx.beginPath();
+        ctx.arc(lx + 6, 20, 6, 0, Math.PI * 2);
+        ctx.fillStyle = l.color;
+        ctx.fill();
+        ctx.fillStyle = '#aaa';
+        ctx.textAlign = 'left';
+        ctx.fillText(l.label, lx + 16, 24);
+        lx += ctx.measureText(l.label).width + 34;
+    });
+
+    // Edges
+    for (const edge of g.edges) {
+        const from = g.nodes[edge.from];
+        const to = g.nodes[edge.to];
+        let edgeColor = '#555';
+        if (astarState && astarState.goalPath && astarState.done) {
+            const path = astarState.goalPath;
+            for (let i = 0; i < path.length - 1; i++) {
+                if (path[i] === edge.from && path[i + 1] === edge.to) { edgeColor = '#66bb6a'; break; }
+            }
+        }
+        drawArrow(ctx, from.x, from.y, to.x, to.y, 25, edgeColor, edgeColor === '#66bb6a' ? 3 : 2);
+        drawEdgeLabel(ctx, from.x, from.y, to.x, to.y, edge.cost);
+    }
+
+    // Nodes
+    for (const [name, nd] of Object.entries(g.nodes)) {
+        const color = astarState ? getNodeColor(name, astarState, g) : (name === g.goal ? '#9c27b0' : '#555');
+        drawNode(ctx, nd.x, nd.y, name, color, 25, nd.h);
+    }
+}
+
+// ======================== TAB 3: Dequeue vs Enqueue ========================
+const deqGraphData = {
+    nodes: { S: { x: 100, y: 150, h: 3 }, A: { x: 350, y: 60, h: 2 }, B: { x: 350, y: 240, h: 1 }, G: { x: 600, y: 150, h: 0 } },
+    edges: [
+        { from: 'S', to: 'A', cost: 2 },
+        { from: 'S', to: 'B', cost: 2 },
+        { from: 'A', to: 'G', cost: 2 },
+        { from: 'B', to: 'G', cost: 3 }
+    ]
+};
+
+let deqCurrentStep = -1;
+const deqStepsData = [
+    {
+        title: 'Step 1: Start',
+        desc: 'Initialize with start node S. f(S) = g(S) + h(S) = 0 + 3 = 3.',
+        queue: 'Queue = [(S, f=3)]',
+        expanded: [],
+        current: 'S',
+        fringe: ['S'],
+        highlightEdges: [],
+        pathHighlight: null
+    },
+    {
+        title: 'Step 2: Dequeue S, expand',
+        desc: 'Dequeue S (lowest f=3). Generate successors: A with g=2, h=2, f=4 and B with g=2, h=1, f=3.',
+        queue: 'Queue = [(B, f=3), (A, f=4)]',
+        expanded: ['S'],
+        current: 'S',
+        fringe: ['A', 'B'],
+        highlightEdges: [['S','A'], ['S','B']],
+        pathHighlight: null
+    },
+    {
+        title: 'Step 3: Dequeue B, expand',
+        desc: 'Dequeue B (lowest f=3). Generate successor: G with g=2+3=5, h=0, f=5. <span class="highlight">G is enqueued but NOT dequeued yet!</span>',
+        queue: 'Queue = [(A, f=4), (G via B, f=5)]',
+        expanded: ['S', 'B'],
+        current: 'B',
+        fringe: ['A', 'G'],
+        highlightEdges: [['B','G']],
+        pathHighlight: null
+    },
+    {
+        title: 'Step 4: Dequeue A, expand',
+        desc: 'Dequeue A (f=4 < 5). Generate successor: G with g=2+2=4, h=0, f=4. A <em>better</em> path to G!',
+        queue: 'Queue = [(G via A, f=4), (G via B, f=5)]',
+        expanded: ['S', 'B', 'A'],
+        current: 'A',
+        fringe: ['G'],
+        highlightEdges: [['A','G']],
+        pathHighlight: null
+    },
+    {
+        title: 'Step 5: Dequeue G (f=4) &mdash; DONE!',
+        desc: 'Dequeue G with f=4 (via S&#8594;A&#8594;G). <span class="good">This is optimal!</span> The other G entry (f=5, via S&#8594;B&#8594;G) is discarded.',
+        queue: 'Queue = [(G via B, f=5)] &mdash; search terminates',
+        expanded: ['S', 'B', 'A', 'G'],
+        current: 'G',
+        fringe: [],
+        highlightEdges: [],
+        pathHighlight: ['S', 'A', 'G']
+    }
+];
+
+function deqReset() {
+    deqCurrentStep = -1;
+    document.getElementById('deqSteps').innerHTML = '';
+    document.getElementById('deqStepBtn').disabled = false;
+    drawDeqGraph(-1);
+}
+
+function deqStep() {
+    deqCurrentStep++;
+    if (deqCurrentStep >= deqStepsData.length) {
+        document.getElementById('deqStepBtn').disabled = true;
+        return;
+    }
+    renderDeqSteps();
+    drawDeqGraph(deqCurrentStep);
+}
+
+function renderDeqSteps() {
+    const container = document.getElementById('deqSteps');
+    container.innerHTML = '';
+    for (let i = 0; i <= deqCurrentStep; i++) {
+        const s = deqStepsData[i];
+        const div = document.createElement('div');
+        div.className = 'dequeue-step' + (i === deqCurrentStep ? ' active-step' : ' completed-step');
+        div.innerHTML = `<h4>${s.title}</h4><p>${s.desc}</p><div class="queue-state">${s.queue}</div>`;
+        container.appendChild(div);
+    }
+}
+
+function drawDeqGraph(stepIdx) {
+    const canvas = document.getElementById('deqCanvas');
+    const ctx = canvas.getContext('2d');
+    const g = deqGraphData;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const step = stepIdx >= 0 ? deqStepsData[stepIdx] : null;
+
+    // Draw edges
+    for (const edge of g.edges) {
+        const from = g.nodes[edge.from];
+        const to = g.nodes[edge.to];
+        let color = '#555';
+        let lw = 2;
+        if (step && step.pathHighlight) {
+            const p = step.pathHighlight;
+            for (let i = 0; i < p.length - 1; i++) {
+                if (p[i] === edge.from && p[i + 1] === edge.to) { color = '#66bb6a'; lw = 3; break; }
+            }
+            // Show wrong path in red
+            if (edge.from === 'B' && edge.to === 'G') { color = '#ef5350'; lw = 3; }
+            if (edge.from === 'S' && edge.to === 'B' && step.pathHighlight.includes('A')) { color = '#ef5350'; lw = 2; }
+        }
+        if (step && step.highlightEdges) {
+            for (const he of step.highlightEdges) {
+                if (he[0] === edge.from && he[1] === edge.to) { color = '#ff9800'; lw = 2.5; }
+            }
+        }
+        drawArrow(ctx, from.x, from.y, to.x, to.y, 25, color, lw);
+        drawEdgeLabel(ctx, from.x, from.y, to.x, to.y, edge.cost);
+    }
+
+    // Draw nodes
+    for (const [name, nd] of Object.entries(g.nodes)) {
+        let color = '#555';
+        if (step) {
+            if (step.pathHighlight && step.pathHighlight.includes(name)) color = '#66bb6a';
+            else if (step.expanded.includes(name)) color = '#4caf50';
+            else if (step.fringe.includes(name)) color = '#ff9800';
+            if (name === step.current && !step.pathHighlight) color = '#00bcd4';
+        }
+        if (name === 'G' && (!step || !step.expanded.includes('G'))) {
+            if (!step || !step.fringe.includes('G')) color = '#9c27b0';
+            else color = '#ff9800';
+        }
+        drawNode(ctx, nd.x, nd.y, name, color, 25, nd.h);
+    }
+
+    // Path annotations on final step
+    if (step && step.pathHighlight) {
+        ctx.font = 'bold 14px Segoe UI';
+        ctx.textAlign = 'center';
+        // Good path label
+        ctx.fillStyle = '#66bb6a';
+        ctx.fillText('Optimal: cost=4', 350, 30);
+        // Bad path label
+        ctx.fillStyle = '#ef5350';
+        ctx.fillText('Suboptimal: cost=5', 350, 290);
+    }
+}
+
+// ======================== TAB 4: UCS vs Greedy vs A* ========================
+const compGraph = {
+    nodes: {
+        S: { x: 50, y: 140, h: 3 },
+        A: { x: 150, y: 55, h: 2 },
+        B: { x: 150, y: 225, h: 1 },
+        G: { x: 260, y: 140, h: 0 }
+    },
+    edges: [
+        { from: 'S', to: 'A', cost: 2 },
+        { from: 'S', to: 'B', cost: 2 },
+        { from: 'A', to: 'G', cost: 2 },
+        { from: 'B', to: 'G', cost: 3 }
+    ],
+    start: 'S',
+    goal: 'G'
+};
+
+let compResults = { ucs: null, greedy: null, astar: null };
+
+function runSearchAlgo(type) {
+    const g = compGraph;
+    let queue = [{ node: g.start, path: [g.start], g: 0, h: g.nodes[g.start].h }];
+    const expanded = new Set();
+    const expansionOrder = [];
+    let result = null;
+
+    while (queue.length > 0) {
+        // Sort based on algorithm
+        if (type === 'ucs') queue.sort((a, b) => a.g - b.g || a.node.localeCompare(b.node));
+        else if (type === 'greedy') queue.sort((a, b) => a.h - b.h || a.node.localeCompare(b.node));
+        else queue.sort((a, b) => (a.g + a.h) - (b.g + b.h) || a.node.localeCompare(b.node));
+
+        const current = queue.shift();
+        if (current.node === g.goal) {
+            result = { path: current.path, cost: current.g, expansionOrder: [...expansionOrder, current.node] };
+            break;
+        }
+        if (expanded.has(current.node)) continue;
+        expanded.add(current.node);
+        expansionOrder.push(current.node);
+
+        for (const edge of g.edges) {
+            if (edge.from === current.node && !expanded.has(edge.to)) {
+                queue.push({
+                    node: edge.to,
+                    path: [...current.path, edge.to],
+                    g: current.g + edge.cost,
+                    h: g.nodes[edge.to].h
+                });
+            }
+        }
+    }
+    return result;
+}
+
+function drawCompGraph(canvasId, result, highlightColor) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const g = compGraph;
+    // Scale canvas to its CSS size
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = 300;
+    canvas.height = 280;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const pathSet = new Set();
+    if (result) {
+        for (let i = 0; i < result.path.length - 1; i++) {
+            pathSet.add(result.path[i] + '->' + result.path[i + 1]);
+        }
+    }
+
+    // Edges
+    for (const edge of g.edges) {
+        const from = g.nodes[edge.from];
+        const to = g.nodes[edge.to];
+        const isOnPath = pathSet.has(edge.from + '->' + edge.to);
+        drawArrow(ctx, from.x, from.y, to.x, to.y, 22, isOnPath ? highlightColor : '#444', isOnPath ? 3 : 1.5);
+        drawEdgeLabel(ctx, from.x, from.y, to.x, to.y, edge.cost, 14);
+    }
+
+    // Nodes
+    const expandedSet = result ? new Set(result.expansionOrder) : new Set();
+    for (const [name, nd] of Object.entries(g.nodes)) {
+        let color = '#444';
+        if (result && result.path.includes(name)) color = highlightColor;
+        else if (expandedSet.has(name)) color = '#666';
+        drawNode(ctx, nd.x, nd.y, name, color, 22, nd.h, true);
+    }
+
+    // Expansion order label
+    if (result) {
+        ctx.fillStyle = '#aaa';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'left';
+        ctx.fillText('Order: ' + result.expansionOrder.join(' \u2192 '), 10, 275);
+    }
+}
+
+function resetComparison() {
+    compResults = { ucs: null, greedy: null, astar: null };
+    ['ucsCanvas', 'greedyCanvas', 'astarCompCanvas'].forEach(id => {
+        drawCompGraph(id, null, '#555');
+    });
+    document.getElementById('ucsInfo').innerHTML = '';
+    document.getElementById('greedyInfo').innerHTML = '';
+    document.getElementById('astarCompInfo').innerHTML = '';
+    document.getElementById('summaryBody').innerHTML = '';
+}
+
+function runComparison() {
+    compResults.ucs = runSearchAlgo('ucs');
+    compResults.greedy = runSearchAlgo('greedy');
+    compResults.astar = runSearchAlgo('astar');
+
+    drawCompGraph('ucsCanvas', compResults.ucs, '#4fc3f7');
+    drawCompGraph('greedyCanvas', compResults.greedy, '#ffb74d');
+    drawCompGraph('astarCompCanvas', compResults.astar, '#66bb6a');
+
+    // Info panels
+    function infoHTML(res, sortKey) {
+        if (!res) return '';
+        return `<p>Path: <strong>${res.path.join(' \u2192 ')}</strong></p><p>Cost: <strong>${res.cost}</strong></p><p>Expanded: ${res.expansionOrder.length} nodes</p>`;
+    }
+    document.getElementById('ucsInfo').innerHTML = infoHTML(compResults.ucs);
+    document.getElementById('greedyInfo').innerHTML = infoHTML(compResults.greedy);
+    document.getElementById('astarCompInfo').innerHTML = infoHTML(compResults.astar);
+
+    // Summary table
+    const tbody = document.getElementById('summaryBody');
+    tbody.innerHTML = '';
+    const algos = [
+        { name: 'UCS', key: 'ucs', priority: 'g(n) only', color: '#4fc3f7' },
+        { name: 'Greedy', key: 'greedy', priority: 'h(n) only', color: '#ffb74d' },
+        { name: 'A*', key: 'astar', priority: 'g(n) + h(n)', color: '#66bb6a' }
+    ];
+    const optimalCost = Math.min(compResults.ucs.cost, compResults.greedy.cost, compResults.astar.cost);
+    for (const a of algos) {
+        const r = compResults[a.key];
+        const isOptimal = r.cost === optimalCost;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="color:${a.color}; font-weight:bold;">${a.name}</td>
+            <td><code>${a.priority}</code></td>
+            <td>${r.expansionOrder.length}</td>
+            <td>${r.path.join(' \u2192 ')}</td>
+            <td>${r.cost}</td>
+            <td class="${isOptimal ? 'good-cell' : 'bad-cell'}">${isOptimal ? 'Yes' : 'No'}</td>
+        `;
+        tbody.appendChild(tr);
+    }
+}
+
+// ======================== Initial draws ========================
+window.addEventListener('load', () => {
+    resetAStar();
+    deqReset();
+    drawDeqGraph(-1);
+    resetComparison();
+});
+</script>
+</body>
+</html>

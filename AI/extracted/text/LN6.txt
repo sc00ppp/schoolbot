@@ -1,0 +1,578 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 6: Local Search & Meta Heuristics
+Spring 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully acknowledge their contributions.]
+
+
+--- Page 2 ---
+Outline: Local Search & Meta-Heuristics
+Hill Climbing & Its Variants
+Simulated Annealing
+Local Beam Search
+Particle Swarm Optimization
+Tabu Search
+Genetic Algorithms
+
+
+--- Page 3 ---
+What is Local Search?
+A basic technique for iterative improvement.
+Starts with a single candidate solution.
+Repeatedly moves to a neighboring solution if 
+it's better.
+Stops at local optimum.
+Examples:
+• hill climbing; steepest ascent; first-choice; gradient ascent/descent.
+
+
+--- Page 4 ---
+Local Search Algorithms
+In many optimization problems, path is 
+irrelevant; the goal state is the solution 
+Then state space = set of “complete” 
+configurations;
+find configuration satisfying constraints, e.g., 
+n-queens problem; or, find optimal 
+configuration, e.g., travelling salesperson 
+problem 
+In such cases, can use iterative improvement 
+algorithms: keep a single “current” state, try 
+to improve it 
+Constant space, suitable 
+for online as well as 
+offline search
+More or less 
+unavoidable if the 
+“state” is yourself (i.e., 
+learning) 
+
+
+--- Page 5 ---
+Hill Climbing (a.k.a. Greedy Local Search)
+• Idea: Start at a current state, look at its neighbors, and move 
+to the one with higher value (or lower cost if minimizing).
+• Analogy: Like climbing a hill in fog — at each step, just go 
+uphill.
+• Pros: Simple, uses little memory, often finds good solutions 
+quickly.
+• Cons: Can get stuck in:
+• Local maxima: A peak that is lower than the global 
+maximum.
+• Plateaus: Flat area where all neighbors have the same 
+value.
+• Ridges: Narrow peaks that require moving in a direction 
+that initially looks worse.
+
+
+--- Page 6 ---
+Steepest-Ascent Hill Climbing
+Instead of picking the first better neighbor, evaluate all neighbors
+and move to the one with the steepest improvement.
+• Pros: More systematic; less likely to wander aimlessly.
+• Cons: More computationally expensive per step (must check all 
+neighbors).
+• Example: In the N-Queens problem, this would mean generating 
+all neighbor configurations and choosing the one that reduces 
+the most conflicts.
+
+
+--- Page 7 ---
+Heuristic for n-Queens Problem
+Goal: Place 𝑛queens on an 𝑛× 𝑛chessboard so that no two queens 
+attack each other.
+A queen attacks another if they are on the same row, column, or diagonal.
+States: 𝑛queens on board, one per column
+Actions = move one queen within its column
+Heuristic value function ℎ= number of pairs of queens in conflict
+
+
+--- Page 8 ---
+First-Choice Hill Climbing
+• Instead of evaluating all neighbors, pick neighbors randomly until you find 
+one that’s better, then move there.
+• Pros:
+• Faster when the branching factor is very large (too many neighbors to evaluate 
+exhaustively).
+• Works well in large continuous or combinatorial spaces.
+• Cons:
+• Less systematic; may miss the best improving move.
+• Use case: Large constraint satisfaction problems where generating all 
+neighbors is too costly.
+
+
+--- Page 9 ---
+Hill Climbing Problem
+function HILL-CLIMBING(problem) returns a state
+current ← make-node(problem.initial-state) 
+loop do 
+neighbor ← a highest-valued successor of current
+if neighbor.value ≤ current.value then
+return current.state
+current ← neighbor
+“Like climbing Everest in thick fog with amnesia” 
+
+
+--- Page 10 ---
+Global and Local Maxima
+Random restarts
+find global optimum
+duh
+Random sideways moves
+Escape from shoulders
+Loop forever on flat 
+local maxima
+😕
+☺
+️
+Different possible solutions
+Best possible solutions
+Good but not enough solutions
+A plateau: no 
+neighbor is better, 
+so search can get 
+stuck.
+moving doesn’t 
+improve immediately
+The solution where the search is starting from
+
+
+--- Page 11 ---
+Hill Climbing: 8-Queens problem
+Note: Expected number of failures before the 
+first success (Geometric distribution) 
+1−𝑝
+𝑝
+If no sideways moves are allowed:
+Succeeds w/ prob. 𝑝= 0.14
+Average number of moves per trial:
+4 when succeeding, 3 when getting stuck
+Expected total # of moves needed to find a solution:
+3(1 −𝑝)/𝑝+ 4 = ~ 22 moves
+Allowing 100 sideways moves:
+Succeeds w/ prob. 𝑝= 0.94
+Average number of moves per trial:
+21 when succeeding, 65 when getting stuck
+Expected total # of moves needed to find a solution:
+65(1 −𝑝)/𝑝+ 21 = ~ 25 moves
+Moral: algorithms that 
+need too much tuning 
+are less practical!
+
+
+--- Page 12 ---
+Gradient Ascent / Descent
+Continuous analogue of hill climbing.
+• Instead of discrete neighbors, use the gradient (slope) of the function to decide the 
+direction of movement.
+• Gradient ascent: Move in the direction of the gradient (maximize function value).
+• Gradient descent: Move in the opposite direction (minimize function value).
+• Pros: Powerful for continuous optimization (machine learning uses gradient descent 
+everywhere).
+• Cons: Still prone to local optima, saddle points, or flat plateaus. Needs step size tuning 
+(too large overshoots, too small is slow).
+• Example: Training a neural network with backpropagation uses gradient descent to 
+minimize loss.
+We will revisit this in ML lectures!
+
+
+--- Page 13 ---
+Simulated Annealing
+Core idea:
+Occasionally allow worse moves, with probability based on the temperature.
+At high temperature, more bad moves are accepted to escape local minima.
+As temperature decreases, fewer bad moves are accepted.
+The temperature is reduced gradually according to a cooling schedule.
+Intuition: By balancing exploration (high temperature) and exploitation (low 
+temperature), simulated annealing can find better global solutions, though its 
+performance depends heavily on the chosen schedule.
+Glowing train wheel
+Inspired by the annealing process in metallurgy, where 
+metals are cooled slowly to reach a stable, low-energy 
+structure.
+
+
+--- Page 14 ---
+Simulated Annealing Algorithm
+function SIMULATED-ANNEALING(problem, schedule) returns a  state 
+current ← problem.initial-state 
+for t = 1 to ∞do
+T ←schedule(t)
+if T = 0 then return current
+next ← a randomly selected successor of current
+∆E ← next.value – current.value
+if ∆E > 0 then current ← next
+// when ∆E < 0 
+else current ← next only with probability e∆E/T  
+// (exploration: a bad move with a small prob.) 
+
+
+--- Page 15 ---
+Simulated Annealing: Theoretical Guarantee
+• At any fixed temperature 𝑇, simulated annealing behaves like a Markov 
+chain over the states.
+• The stationary distribution of this Markov chain follows the Boltzmann 
+distribution:
+𝑃𝑥∝𝑒𝐸(𝑥)/𝑇
+where 𝐸(𝑥) is the “energy” (or objective value if maximizing).
+• Interpretation: states with higher value 𝐸(𝑥) are exponentially more likely 
+to be occupied.
+• If you let 𝑇go to 0 slowly enough (“cooling schedule”), the process 
+converges to the optimal state (global maximum).
+
+
+--- Page 16 ---
+Simulated Annealing: Proof Sketch (1/2)
+1. Consider two adjacent states 𝒙and 𝒚:
+Suppose 𝐸(𝑦) > 𝐸(𝑥), meaning 𝑦is a better state.
+2. Transitions allowed both ways:
+Assume you can move from 𝑥→𝑦and from 𝑦→𝑥. 
+Also assume each state has the same number of 
+possible moves (outdegree 𝐷).
+3. Stationary distribution condition (detailed 
+balance):
+At equilibrium, the probability flow from 𝑥→𝑦must 
+equal the flow from 𝑦→𝑥:
+𝑃(𝑥) ⋅𝑃(𝑥→𝑦) = 𝑃(𝑦) ⋅𝑃(𝑦→𝑥).
+
+
+--- Page 17 ---
+Simulated Annealing: Proof Sketch (2/2)
+4. Plug in acceptance probabilities:
+•
+Moving to a better state is always accepted.
+•
+Moving to a worse state is accepted with probability 
+exp((𝐸(𝑦) −𝐸(𝑥))/𝑇)
+This yields the ratio:  
+𝑃𝑥
+𝑃𝑦= exp(
+𝐸𝑦−𝐸𝑥
+𝑇
+)
+5. Conclusion: So indeed 𝑃𝑥∝𝑒𝐸(𝑥)/𝑇. At higher temperature 
+(𝑇), distribution is spread out (exploration). As 𝑇decreases, the 
+probability mass concentrates on the highest-energy (best) state.
+x
+y
+
+
+--- Page 18 ---
+Simulated Annealing
+Is convergence guarantee useful?
+In theory: SA converges to the global optimum if cooled 
+slowly enough.
+In practice: “Slow enough” can mean exponentially slow.
+Reality check:
+Escaping a local optimum may require a long sequence 
+of bad moves — very unlikely.
+Random-restart hill climbing also converges (with 
+enough restarts).
+Practical impact:
+Despite limitations, SA and its variants are widely used in VLSI (Very Large Scale 
+Integration) layout and other large optimization problems.
+
+
+--- Page 19 ---
+Local Search Beam
+• Basic Idea:
+• Start with 𝐾random states.
+• At each step:
+• Generate all successors from the 𝐾states.
+• Keep the best 𝑲as the new current states.
+• Stochastic Beam Search:
+• Instead of always keeping the top 𝐾, pick 𝐾states at random but 
+weighted by quality.
+• Keeps diversity while still favoring better states → reduces risk of 
+premature convergence.
+
+
+--- Page 20 ---
+Beam Search Example (𝐾= 4)
+8
+8
+7
+6
+7
+9
+8
+7
+9
+9
+6
+7
+9
+9
+9
+8
+7
+9
+10
+3
+8
+10
+5
+9
+10
+10
+9
+9
+Pick top 4 nodes in 
+every round
+
+
+--- Page 21 ---
+Local Beam Search
+Insights
+• Unlike independent hill climbers, beam search allows weaker states to 
+be replaced by better states discovered elsewhere — so the group of 𝐾
+states “communicates” by always pooling and choosing the best.
+• With small 𝑲: risk of missing good regions (less exploration).
+• With larger 𝑲: more exploration but higher cost.
+Takeaway
+• Beam search works by keeping the best 𝑲states at each step.
+• This example with 𝐾= 4 shows how the search progressively moves 
+toward higher-value solutions (10s), discarding weaker branches.
+
+
+--- Page 22 ---
+Local Beam Search
+How it differs from 𝑲independent searches:
+Independent hill climbers don’t interact — each can get stuck 
+on its own.
+In beam search, the 𝐾states share progress: weaker states are 
+replaced by stronger ones found elsewhere.
+Analogy:
+“One explorer finds greener grass → the whole group moves 
+there.”
+Connection to Evolution:
+Like “natural selection” and “survival of the fittest”: a 
+population of candidates evolves, with better ones more likely 
+to survive and guide the search.
+Charles Darwin (1809-1882)
+
+
+--- Page 23 ---
+Local Search in Continuous Space
+Place 3 airports in Romania to minimize the sum of 
+squared distances from each city to its nearest airport.
+Airport locations 
+𝒙= (𝑥1, 𝑦1), (𝑥2, 𝑦2), (𝑥3, 𝑦3)
+City locations (𝑥𝑐, 𝑦𝑐)
+𝐶𝑎= the set of cities assigned to airport 
+𝑎(closest to that airport).
+Objective: minimize
+𝑓𝒙= 𝑎𝑐𝐶𝑎𝑥𝑎−𝑥𝑐2 + 𝑦𝑎−𝑦𝑐2
+Since the search space is continuous, 
+perturb positions slightly and iteratively 
+improve placements.
+
+
+--- Page 24 ---
+Handling a Continuous State and Action Spaces
+Challenge: In continuous spaces, there are infinitely many neighbors — we 
+can’t enumerate them like in discrete search.
+Handling Continuous Spaces
+Discretize: Use a grid with step size 𝛿and apply discrete search methods.
+Random perturbations: Try small random changes.
+First-choice hill climbing: keep trying until improvement.
+Simulated annealing: sometimes accept worse moves.
+Gradients: If 𝑓(𝑥) is differentiable, compute ∇𝑓(𝑥) and follow gradient ascent/descent.
+Takeaway: Continuous spaces = grid it, perturb it, or differentiate it.
+
+
+--- Page 25 ---
+Finding Extrema (Minimum/Maximum) in Continuous Space
+Gradient Basics
+• The gradient vector ∇𝑓(𝑥) = (𝜕𝑓/𝜕𝑥₁, 𝜕𝑓/𝜕𝑦₁, 𝜕𝑓/𝜕𝑥₂, … )ᵀgives the 
+slope of the function in every dimension.
+• For the airport problem, the objective function is:
+𝑓𝑥= ෍
+𝑎
+෍
+𝑐∈𝐶𝑎
+( 𝑥𝑎−𝑥𝑐2 + 𝑦𝑎−𝑦𝑐2)
+which measures the total squared distance between cities and their 
+nearest airport.
+
+
+--- Page 26 ---
+Finding Extrema (Minimum/Maximum) in Continuous Space
+The derivative of 𝑓with respect to one airport’s x-coordinate is:
+​𝜕𝑓
+​𝜕𝑥1 = σ𝑐∈𝐶1 2 𝑥1 −𝑥𝑐
+This means: move the airport closer to the average of the cities assigned to it.
+At an extremum (minimum/maximum), the gradient must 
+vanish:
+∇𝑓(𝑥) = σ𝑐∈𝐶1 2 𝑥1 −𝑥𝑐= 0 →𝑥1 =
+σ𝑐∈𝐶1 𝑥𝑐
+𝐶1
+
+
+--- Page 27 ---
+Finding Extrema (Minimum/Maximum) in Continuous Space
+Closed-form solutions
+• Sometimes you can solve ∇𝑓(𝑥) = 0 analytically.
+• Example: the optimal 𝑥₁ is just the mean of all the city 𝑥-coordinates in 
+𝐶₁:
+𝑥1 =
+σ𝑐∈𝐶1 𝑥𝑐
+𝐶1
+This gives an exact formula instead of iterative search.
+When closed form isn’t possible
+• If solving ∇𝑓(𝑥) = 0 analytically is too hard:
+• Use gradient descent: 𝑥←𝑥−𝛼Δ𝑓(𝑥) where 𝛼= learning rate.
+
+
+--- Page 28 ---
+Finding Extrema in Continuous Space – Insights
+• Key Point: 
+• Continuous optimization problems can often be solved by finding where the gradient = 0.
+• Closed-form solutions:
+• Sometimes the optimum can be solved analytically (e.g., centroid in clustering).
+• When closed form isn’t possible:
+• Use iterative gradient-based methods such as gradient descent/ascent.
+• Modern variants (e.g., Adam, RMSProp) improve speed and stability.
+• Big Picture: This principle underlies most of modern optimization in machine learning
+— from training neural networks to tuning large-scale models.
+• Analogy:
+“Finding extrema is like hiking until the ground levels out — the slope (gradient) 
+becomes zero.”
+
+
+--- Page 29 ---
+What is a Meta-Heuristic?
+A meta-heuristic is a higher-level strategy designed to improve 
+upon local search by:
+Escaping local optima
+Exploring more globally
+Guiding the search process
+Examples:
+Simulated Annealing (adds randomness to avoid local traps)
+Genetic Algorithms (population-based with crossover & mutation)
+Tabu Search (uses memory to avoid cycles)
+Particle Swarm Optimization (PSO; inspired by social behavior)
+
+
+--- Page 30 ---
+Particle Swarm Optimization (PSO)
+Inspired by bird flocking and fish schooling
+A population of particles “fly” through the search space
+Birds flocking
+Each particle tracks:
+Position = the current candidate solution.
+Velocity = the direction and speed of movement in the search 
+space.
+Personal best = the best solution this particle has seen so far.
+Global best = the best solution found by the whole swarm.
+Particles adjust velocity based on:
+Their own experience
+The best experience in the swarm
+
+
+--- Page 31 ---
+PSO Update Equations (Conceptual)
+Velocity Update:
+𝑣ᵢ←𝑤· 𝑣ᵢ+ 𝑐₁ · 𝑟₁ · (𝑝ᵢ−𝑥ᵢ) + 𝑐₂ · 𝑟₂ · (𝑔−𝑥ᵢ)
+Position Update: 𝑥ᵢ←𝑥ᵢ+ 𝑣ᵢ
+where:
+𝑥ᵢ: current position
+𝑣ᵢ: velocity
+𝑝ᵢ: personal best
+𝑔: global best
+𝑟₁, 𝑟₂: random values in [0, 1]
+𝑤, 𝑐₁, 𝑐₂: inertia and learning factors
+Strength: PSO uses simple social learning to guide 
+the swarm effectively.
+Weakness: It can get stuck or converge too fast if 
+swarm diversity is lost.
+
+
+--- Page 32 ---
+Tabu Search
+• Memory-based search: Uses memory of past moves 
+to guide the search process.
+• Tabu list: Keeps track of recently visited solutions or 
+moves.
+• No cycling: Stops the search from revisiting the same 
+states again and again.
+• Escape local traps: Allows occasionally moving to 
+worse solutions to get out of local optima.
+• Aspiration rule: A tabu move can still be chosen if it leads to a better solution than any 
+found so far.
+• Applications: Well-suited for tough combinatorial problems (e.g., scheduling, routing).
+
+
+--- Page 33 ---
+Genetic Algorithms
+• A GA is an optimization method inspired by natural evolution, a type of 
+evolutionary algorithms (EAs).
+• It searches for good solutions by evolving a population of candidate 
+solutions over time.
+Key Components:
+• Population: A set of candidate solutions (like individuals in nature).
+• Fitness Function: A measure of how good each candidate solution is.
+• Selection: Preferentially choose better solutions to reproduce.
+• Crossover (Recombination): Combine parts of two solutions to form new ones.
+• Mutation: Random small changes to introduce diversity and avoid stagnation.
+
+
+--- Page 34 ---
+Genetic Algorithms
+Genetic algorithms mimic natural selection
+• At each step, resample 𝐾individuals based on their fitness (fitter individuals are 
+more likely to be chosen).
+• Generate new solutions through pairwise crossover, with mutation introduced to 
+maintain diversity.
+
+
+--- Page 35 ---
+Review: Comparison of Local Search and Meta-Heuristics
+Algorithm
+Core Idea
+Advantages
+Disadvantages
+Hill Climbing
+Iteratively move to the best 
+neighbor
+Simple, fast, low memory use
+Gets stuck in local optima; no 
+exploration
+Simulated Annealing
+Probabilistic moves based on 
+temperature
+Escapes local optima; global 
+convergence guarantee (theoretical)
+Slow convergence; sensitive to 
+cooling schedule
+Local Beam Search
+Multiple search paths with 
+shared information
+Better coverage; parallel exploration
+Can converge prematurely if 
+diversity is lost
+Genetic Algorithms
+Evolve population via 
+crossover & mutation
+Good global search; handles 
+complex spaces
+Parameter tuning required; 
+may stagnate
+Tabu Search
+Uses memory to avoid cycles
+Escapes local optima; handles 
+constraints well
+Memory management 
+complexity; risk of cycling 
+without aspiration
+Particle Swarm 
+Optimization (PSO)
+Population adjusts based on 
+local/global bests
+Easy to implement; effective in 
+continuous domains
+May converge prematurely; 
+lacks diversity control

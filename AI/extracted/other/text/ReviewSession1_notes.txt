@@ -1,0 +1,141 @@
+
+--- Page 1 ---
+Exam 1 Review Session 
+ 
+Q2 - Question 11 
+ 
+ 
+(a) 
+ 
+ 
+ 
+ (b) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Q2 - Question 12 
+
+
+--- Page 2 ---
+ 
+ 
+(a) 
+ 
+(b) 
+ 
+ 
+ 
+ 
+ 
+Q2 - Question 13 
+ 
+ 
+ 
+(a) 
+ 
+(b) 
+f(A) = 10, f(B) = 11, f(C) = 9 
+C→ A→ B 
+ 
+
+
+--- Page 3 ---
+ 
+ 
+Q2 - Question 14 
+ 
+(a) 
+h*(G) = 0 
+h*(R) = 2 
+h*(T) = 4 
+h*(P) = (P->R->G) = 4 + h*(R) = 4+2 = 6 
+​        = (P->T->G) = 1 + h*(T) = 1 + 4 = 5 
+h*(P) = min (6,5) = (P->T->G) = 1 + h*(T) = 1 + 4 = 5 
+h*(Q) = (Q->T->G) = 3 + h*(T) = 7 
+          =(Q->R->G) = 5 + h*(R) = 5+2 = 7 
+h*(Q) = min(7,7) = 7 
+
+
+--- Page 4 ---
+ 
+h*(S) = (S->h*(P)) = (3+h*(P)) = 3+5 = 8 
+h*(S) = (S->h*(Q)) = (2+h*(Q)) = 2+7 = 9 
+ 
+h*(S) = min(8,9) = 8 
+ 
+ 
+ 
+ 
+Q2 - Question 15 
+ 
+ 
+ 
+ 
+Q3 - Question 11 
+ 
+ 
+(a) 
+ 
+
+
+--- Page 5 ---
+ 
+ 
+(b)
+ 
+ 
+Q3 - Question 12 
+ 
+(a) 
+ 
+h(A) = 5 < 6, Yes. 
+(b) 
+ 
+c(A,C) = 2, h(C) =2 
+ 
+no 
+ 
+Q3 - Question 13 
+ 
+(a)​
+E(y) - E(x) = 7 - 10 = -3 
+ 
+(b)​
+When T-> 0, 
+ 
+ 
+ 
+ 
+Q3 - Question 14 
+
+
+--- Page 6 ---
+ 
+ 
+(a)​
+ 
+(b)​
+ 
+ 
+ 
+ 
+Q3 - Question 15 
+ 
+(a)​
+ 
+(b)​
+2(x - 4) = 0, x = 4 
+ 
+ 
+ 
+ 
+ 
+ 

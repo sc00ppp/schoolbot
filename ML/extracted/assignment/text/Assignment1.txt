@@ -1,0 +1,121 @@
+
+--- Page 1 ---
+Assignment 1: Linear Regression
+CS 5805: Machine Learning
+Due: Monday, February 9, 2026 at 11:59 PM
+Please refer to the syllabus for the details of the homework policy.
+1. (8 points) Recall the definition of the so-called hat matrix, H = X(X⊤X)−1X⊤. If X does not have
+full column rank, interpret the inverse as the Moore-Penrose pseudoinverse.
+a) Prove that H is symmetric.
+b) Prove that H is idempotent.
+c) What are the possible eigenvalues of H?
+d) Give an interpretation to the trace of the hat matrix.
+2. (12 points) Which of the following types of curves can be estimated accurately from a given dataset
+using linear regression methods? Here y is the dependent variable, and x is the independent variable.
+For each curve, answer whether (i) it can be written as y = ϕ(x)⊤β for a fixed feature map ϕ, and (ii)
+the parameters are identifiable (i.e., the columns of the resulting design matrix are linearly independent
+for the data distribution).
+To make this more precise, we need to clarify “estimate accurately”. This means that if we substitute
+values for the coefficients in the curves below, generate data, and learn a regression model from those
+data, the model will recover the values we used to generate the data in the first place. Technically, we
+assume a limit of a large number n of data points, and that any errors in the data have zero mean and
+a finite variance; we’re looking for a consistent estimator using linear regression. We further assume
+independent and identically distributed (i.i.d.) data y = f(x) + ε with zero conditional expectation
+(E[ε | x] = 0). Linear regression may include fixed feature transforms of x (e.g., sin x, log x) but not
+nonlinear optimization over parameters or transformations of y (as these change the noise model in
+general).
+a) y =
+k
+X
+i=0
+aixi
+b) y = ax + b sin(x) + c log(x) + d
+c) y = ae(bx)
+d) y = ax + bx + c
+e) y = a sin(x) + b sin2(x) + c cos(2x) + d
+f) y = ax + b
+cx + d
+3. (25 points) You are provided the following housing dataset where the goal is to predict price from size
+and neighborhood. It has 6 rows of training data and 3 rows of test data.
+1
+
+
+--- Page 2 ---
+Size (sq. ft)
+Neighborhood
+Price ($)
+1500
+Urban
+350,000
+2000
+Suburban
+400,000
+1800
+Rural
+300,000
+2200
+Urban
+450,000
+1700
+Suburban
+370,000
+2000
+Rural
+320,000
+1900
+Urban
+420,000 (test data)
+1600
+Suburban
+360,000 (test data)
+2100
+Rural
+330,000 (test data)
+Because neighborhood is a qualitative variable, we will be creative and encode it using three binary
+features called “is_urban”, “is_suburban”, and “is_rural”. Thus, the dataset now has 4 features and
+one dependent variable (price). The first row, for instance, will have a 1 for “is_urban” and 0 for both
+“is_suburban” and “is_rural”. The second row, because it is suburban, will have a 1 for “is_suburban”
+and 0 for the other two features.
+Build a linear regression model yourself using the matrix operations discussed in class and apply it
+to make predictions for new homes. What do you observe? If you encounter any issues, how can you
+address them? (Hint: look at the hat matrix).
+Also build a regressor using scikit-learn’s regression model and make predictions for the same test data.
+Do your answers match the scikit-learn model’s answers? Compare predictions to the provided test
+labels and discuss any discrepancy. Do both sets of answers match the ground truth from the test data?
+Why or why not?
+4. (20 points) Consider the food delivery time prediction problem and dataset described in https://www.
+kaggle.com/datasets/denkuznetz/food-delivery-time-prediction/data. This dataset has been down
+selected into training (700 instances) and test datasets (300 instances) for your convenience and supplied
+with this assignment. First, fit a regular linear model to these data. Next, compute the hat matrix
+from the training data and inspect its diagonal to identify the influence or leverage of individual data
+points. For each data point, also look at the residual. Explain what influence and residual together tell
+you about the role of individual data points in the overall regression model. Give specific examples to
+validate your conclusions.
+5. (35 points) For the same training and test dataset as the problem above, implement the following
+regression approaches, and compare and contrast the results.
+a) Regression by Successive Orthogonalization
+• Perform regression by successive orthogonalization to predict the delivery time using the
+provided features.
+• Report the coefficients for each predictor at each step.
+b) Lasso Regression
+• Perform Lasso regression to predict the delivery time. Use cross-validation to select the best
+regularization parameter.
+• Identify which features are eliminated or retained in the final model.
+c) Ridge Regression
+• Perform Ridge regression to predict the delivery time. Use cross-validation to select the best
+regularization parameter.
+• Compare the Ridge regression coefficients with those from Lasso and the successive orthogo-
+nalization model.
+d) Model Comparison
+2
+
+
+--- Page 3 ---
+• Use appropriate metrics (e.g., Mean Squared Error, R-squared, RSS) to evaluate the perfor-
+mance of all three models (successive orthogonalization, Lasso, and Ridge).
+• Based on the results, discuss which method performed best and why.
+Consider model
+interpretability, regularization effects, and predictive accuracy.
+Include sufficient plots, graphs, and commentary to support your observations. Upload your notebooks
+so that we can evaluate as necessary.
+3

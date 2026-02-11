@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q5: OLS vs Lasso vs Ridge</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #1a1a3e, #2d1b4e); padding: 24px; text-align: center; border-bottom: 2px solid #4a3a6e; }
+.header h1 { font-size: 1.6em; color: #bb86fc; }
+.header p { color: #999; margin-top: 6px; }
+.tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; }
+.tab { padding: 14px 20px; cursor: pointer; color: #888; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 0.95em; }
+.tab:hover { color: #ccc; background: #1a1a2e; }
+.tab.active { color: #bb86fc; border-bottom-color: #bb86fc; background: #1a1a2e; }
+.content { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.card h3 { color: #bb86fc; margin-bottom: 12px; font-size: 1.2em; }
+.why-box { background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.why-box h4 { color: #66bb6a; margin-bottom: 8px; }
+.info-box { background: #1a1a2e; border-left: 4px solid #bb86fc; padding: 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+.formula { background: #111; border: 1px solid #333; border-radius: 6px; padding: 12px; margin: 10px 0; font-family: 'Courier New', monospace; color: #ffb74d; text-align: center; font-size: 1.05em; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+th { background: #252545; color: #bb86fc; padding: 10px 8px; text-align: left; border-bottom: 2px solid #444; }
+td { padding: 8px; border-bottom: 1px solid #2a2a4a; }
+tr:hover td { background: #252545; }
+.highlight { color: #ffb74d; font-weight: bold; }
+.good { color: #66bb6a; }
+.bad { color: #ef5350; }
+.muted { color: #666; }
+canvas { border: 1px solid #333; border-radius: 8px; background: #111; display: block; margin: 12px auto; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.bar-row { display: flex; align-items: center; margin: 3px 0; gap: 6px; font-size: 0.85em; }
+.bar-label { width: 180px; text-align: right; }
+.bar-container { flex: 1; height: 18px; background: #111; border-radius: 3px; position: relative; display: flex; align-items: center; }
+.bar-fill { height: 100%; border-radius: 3px; opacity: 0.7; }
+.bar-val { width: 65px; font-family: monospace; font-size: 0.85em; }
+.method-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin-right: 6px; }
+.tag-ols { background: #1a3a1a; color: #66bb6a; border: 1px solid #2a5a2a; }
+.tag-lasso { background: #3a1a1a; color: #ef5350; border: 1px solid #5a2a2a; }
+.tag-ridge { background: #1a1a3a; color: #64b5f6; border: 1px solid #2a2a5a; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.slider-row label { width: 120px; font-size: 0.9em; }
+.slider-row input[type="range"] { flex: 1; }
+.slider-row .val { width: 70px; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Q5: Regression Approaches Comparison</h1>
+  <p>Successive Orthogonalization vs Lasso vs Ridge</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">1. Overview</div>
+  <div class="tab" onclick="showTab(1)">2. Orthogonalization</div>
+  <div class="tab" onclick="showTab(2)">3. Lasso (L1)</div>
+  <div class="tab" onclick="showTab(3)">4. Ridge (L2)</div>
+  <div class="tab" onclick="showTab(4)">5. Comparison</div>
+  <div class="tab" onclick="showTab(5)">6. Interactive</div>
+</div>
+
+<div class="content">
+
+<!-- TAB 1: OVERVIEW -->
+<div class="section active" id="sec0">
+  <div class="card">
+    <h3>Three Ways to Do Linear Regression</h3>
+    <p>Same data as Q4 (food delivery times). Same goal (predict delivery time). Three different approaches:</p>
+
+    <div class="grid-2" style="margin-top: 16px;">
+      <div class="card" style="margin-bottom: 0;">
+        <h3><span class="method-tag tag-ols">OLS</span> Successive Orthogonalization</h3>
+        <div class="formula">min ||y - X*beta||^2</div>
+        <p>Plain OLS, computed via Gram-Schmidt. No penalty. Uses all features. This is the baseline.</p>
+      </div>
+      <div class="card" style="margin-bottom: 0;">
+        <h3><span class="method-tag tag-lasso">LASSO</span> L1 Regularization</h3>
+        <div class="formula">min ||y - X*beta||^2 + alpha * |beta|</div>
+        <p>Adds L1 penalty. <strong>Kills weak features</strong> (sets them to exactly 0). Good for feature selection.</p>
+      </div>
+    </div>
+    <div style="max-width: 540px; margin: 20px auto 0;">
+      <div class="card" style="margin-bottom: 0;">
+        <h3><span class="method-tag tag-ridge">RIDGE</span> L2 Regularization</h3>
+        <div class="formula">min ||y - X*beta||^2 + alpha * ||beta||^2</div>
+        <p>Adds L2 penalty. <strong>Shrinks all features</strong> toward 0 but never exactly 0. Good for stability.</p>
+      </div>
+    </div>
+
+    <div class="why-box">
+      <h4>ELI5: Why Regularize?</h4>
+      <p>Imagine you're on a road trip and your GPS says "turn left at every opportunity." That's OLS - it finds the exact best route for the training data. But sometimes it takes weird detours that don't help.</p>
+      <p style="margin-top: 8px;"><strong>Lasso</strong> says: "Ignore minor turns. Only take turns that really help." (Feature elimination)</p>
+      <p style="margin-top: 8px;"><strong>Ridge</strong> says: "Take all turns, but less aggressively." (Coefficient shrinkage)</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: ORTHOGONALIZATION -->
+<div class="section" id="sec1">
+  <div class="card">
+    <h3>Regression by Successive Orthogonalization (Gram-Schmidt)</h3>
+
+    <div class="why-box">
+      <h4>ELI5: What is Orthogonalization?</h4>
+      <p>Imagine you're trying to figure out what matters for delivery time. You first look at <strong>distance</strong> alone. Then you ask: "After accounting for distance, does <strong>prep time</strong> add anything?" Then: "After accounting for distance AND prep time, does <strong>experience</strong> add anything?"</p>
+      <p style="margin-top: 8px;">Each step removes the overlap with previous features, leaving only the <strong>unique contribution</strong>.</p>
+    </div>
+
+    <div class="formula">
+      Step 1: z_0 = intercept (all 1s)<br>
+      Step 2: z_1 = x_1 - projection of x_1 onto z_0 (distance, removing mean)<br>
+      Step 3: z_2 = x_2 - projection onto {z_0, z_1} (prep time, removing distance effect)<br>
+      ... and so on for all 15 columns
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Coefficients at Each Step</h3>
+    <p>The "orthogonalized" coefficient shows what each feature contributes <em>after</em> removing the effect of all previous features:</p>
+    <table>
+      <tr><th>Step</th><th>Feature</th><th>Ortho Coef</th><th>Meaning</th></tr>
+      <tr><td>0</td><td>Intercept</td><td class="highlight">57.31</td><td>Average delivery time</td></tr>
+      <tr><td>1</td><td>Distance_km</td><td class="highlight">17.17</td><td>Huge effect - distance matters most</td></tr>
+      <tr><td>2</td><td>Prep_Time_min</td><td class="highlight">6.80</td><td>Significant after distance</td></tr>
+      <tr><td>3</td><td>Experience_yrs</td><td class="good">-1.84</td><td>More experience = faster</td></tr>
+      <tr><td>4</td><td>Weather_Foggy</td><td>1.42</td><td>Fog slows things down</td></tr>
+      <tr><td>5</td><td>Weather_Rainy</td><td>1.53</td><td>Rain slows things down</td></tr>
+      <tr><td>6</td><td>Weather_Snowy</td><td class="bad">2.63</td><td>Snow is worst weather</td></tr>
+      <tr><td>7</td><td>Weather_Windy</td><td>0.92</td><td>Minor effect</td></tr>
+      <tr><td>8</td><td>Traffic_Low</td><td class="good">-3.75</td><td>Low traffic = much faster</td></tr>
+      <tr><td>9</td><td>Traffic_Medium</td><td class="good">-3.45</td><td>Medium vs high saves time</td></tr>
+      <tr><td>10</td><td>Time_Evening</td><td>0.57</td><td>Small effect</td></tr>
+      <tr><td>11</td><td>Time_Morning</td><td class="muted">0.24</td><td>Tiny effect</td></tr>
+      <tr><td>12</td><td>Time_Night</td><td class="muted">-0.05</td><td>Basically zero</td></tr>
+      <tr><td>13</td><td>Vehicle_Car</td><td class="muted">0.28</td><td>Barely matters</td></tr>
+      <tr><td>14</td><td>Vehicle_Scooter</td><td class="muted">-0.52</td><td>Small effect</td></tr>
+    </table>
+
+    <div class="info-box">
+      <p><strong>Key insight:</strong> When converted back to the original basis, these coefficients are EXACTLY the same as OLS. Orthogonalization is just a different way to compute the same answer - it doesn't change the model, it just reveals the order of importance.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: LASSO -->
+<div class="section" id="sec2">
+  <div class="card">
+    <h3>Lasso Regression (L1 Penalty)</h3>
+
+    <div class="why-box">
+      <h4>ELI5: Lasso</h4>
+      <p>Lasso is like Marie Kondo for your regression. For each feature it asks: <strong>"Does this spark joy (predictive power)?"</strong> If not, it gets eliminated entirely. The coefficient goes to exactly 0.</p>
+      <p style="margin-top: 8px;">The penalty parameter alpha controls how aggressive the cleanup is. Higher alpha = more features eliminated.</p>
+    </div>
+
+    <div class="formula">Best alpha via 5-fold cross-validation: 0.1177</div>
+  </div>
+
+  <div class="card">
+    <h3>Feature Selection Results</h3>
+    <table>
+      <tr><th>Feature</th><th>OLS Coef</th><th>Lasso Coef</th><th>Status</th></tr>
+      <tr><td>Distance_km</td><td>16.83</td><td class="highlight">16.74</td><td class="good">RETAINED</td></tr>
+      <tr><td>Preparation_Time_min</td><td>6.91</td><td class="highlight">6.78</td><td class="good">RETAINED</td></tr>
+      <tr><td>Courier_Experience_yrs</td><td>-2.00</td><td>-1.88</td><td class="good">RETAINED</td></tr>
+      <tr><td>Weather_Foggy</td><td>2.33</td><td>2.12</td><td class="good">RETAINED</td></tr>
+      <tr><td>Weather_Rainy</td><td>2.07</td><td>1.87</td><td class="good">RETAINED</td></tr>
+      <tr><td>Weather_Snowy</td><td>2.92</td><td>2.74</td><td class="good">RETAINED</td></tr>
+      <tr><td>Weather_Windy</td><td>0.55</td><td>0.37</td><td class="good">RETAINED</td></tr>
+      <tr><td>Traffic_Level_Low</td><td>-6.06</td><td>-5.69</td><td class="good">RETAINED</td></tr>
+      <tr><td>Traffic_Level_Medium</td><td>-3.44</td><td>-3.11</td><td class="good">RETAINED</td></tr>
+      <tr><td>Time_of_Day_Evening</td><td>0.66</td><td>0.45</td><td class="good">RETAINED</td></tr>
+      <tr style="background: #2a1a1a;"><td>Time_of_Day_Morning</td><td>0.18</td><td class="bad">0.00</td><td class="bad">ELIMINATED</td></tr>
+      <tr><td>Time_of_Day_Night</td><td>-0.09</td><td>-0.03</td><td class="good">RETAINED</td></tr>
+      <tr><td>Vehicle_Type_Car</td><td>0.12</td><td>0.03</td><td class="good">RETAINED</td></tr>
+      <tr><td>Vehicle_Type_Scooter</td><td>-0.52</td><td>-0.45</td><td class="good">RETAINED</td></tr>
+    </table>
+
+    <div class="info-box">
+      <p><strong>Lasso eliminated 1 feature:</strong> Time_of_Day_Morning. Its OLS coefficient was only 0.18 (the second smallest), meaning morning deliveries are barely different from the baseline (afternoon). Lasso decided this feature isn't worth keeping.</p>
+    </div>
+
+    <div class="why-box">
+      <h4>Why Only 1 Feature Eliminated?</h4>
+      <p>With n=700 samples and only p=14 features, there's plenty of data relative to features (ratio 50:1). Most features genuinely contribute. Lasso shines more when you have many features relative to samples (like genomics with 20,000 genes and 100 patients).</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: RIDGE -->
+<div class="section" id="sec3">
+  <div class="card">
+    <h3>Ridge Regression (L2 Penalty)</h3>
+
+    <div class="why-box">
+      <h4>ELI5: Ridge</h4>
+      <p>Ridge is like turning down the volume on all features equally. Instead of eliminating features, it just makes every coefficient a little smaller. Think of it as: <strong>"Trust all features, but don't trust any of them too much."</strong></p>
+    </div>
+
+    <div class="formula">Best alpha via 5-fold cross-validation: 4.3288</div>
+  </div>
+
+  <div class="card">
+    <h3>Coefficient Shrinkage</h3>
+    <p>Every coefficient is slightly smaller than OLS, but none go to zero:</p>
+    <div id="ridge-bars"></div>
+  </div>
+
+  <div class="card">
+    <h3>OLS vs Ridge vs Lasso: Side by Side</h3>
+    <canvas id="coefCompare" width="700" height="400"></canvas>
+    <p style="color: #888; font-size: 0.85em; margin-top: 8px;">
+      <span style="color: #66bb6a;">Green = OLS</span> |
+      <span style="color: #ef5350;">Red = Lasso</span> |
+      <span style="color: #64b5f6;">Blue = Ridge</span>
+    </p>
+  </div>
+</div>
+
+<!-- TAB 5: COMPARISON -->
+<div class="section" id="sec4">
+  <div class="card">
+    <h3>Model Performance Comparison</h3>
+    <table>
+      <tr>
+        <th>Metric</th>
+        <th><span class="method-tag tag-ols">OLS</span></th>
+        <th><span class="method-tag tag-lasso">Lasso</span></th>
+        <th><span class="method-tag tag-ridge">Ridge</span></th>
+      </tr>
+      <tr><td>Train MSE</td><td>121.13</td><td>121.41</td><td>121.15</td></tr>
+      <tr><td>Test MSE</td><td>82.06</td><td class="highlight">81.28</td><td>81.97</td></tr>
+      <tr><td>Train R^2</td><td>0.7569</td><td>0.7563</td><td>0.7568</td></tr>
+      <tr><td>Test R^2</td><td>0.8204</td><td class="highlight">0.8221</td><td>0.8206</td></tr>
+      <tr><td>Train RMSE</td><td>11.01</td><td>11.02</td><td>11.01</td></tr>
+      <tr><td>Test RMSE</td><td>9.06</td><td class="highlight">9.02</td><td>9.05</td></tr>
+      <tr><td>Train RSS</td><td class="highlight">84,793</td><td>84,989</td><td>84,806</td></tr>
+      <tr><td>Test RSS</td><td>24,617</td><td class="highlight">24,385</td><td>24,592</td></tr>
+      <tr><td># Features Used</td><td>14</td><td>13</td><td>14</td></tr>
+    </table>
+
+    <div class="info-box">
+      <p><strong>Winner on test data: Lasso</strong> (barely). Test RMSE: Lasso 9.02 < Ridge 9.05 < OLS 9.06. But the differences are tiny (~0.04 min = 2.4 seconds). All three models are essentially equivalent on this dataset.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Why Are They So Similar?</h3>
+
+    <div class="why-box">
+      <h4>The n/p ratio explains everything</h4>
+      <p>We have <strong>n = 700 samples and p = 14 features</strong>. That's a ratio of 50:1. Regularization helps most when:</p>
+      <ul style="margin-top: 8px; padding-left: 20px;">
+        <li>n/p is small (like 2:1 or 5:1) - then OLS overfits badly</li>
+        <li>Features are correlated - then OLS coefficients are unstable</li>
+        <li>Many features are noise - then Lasso can cut them</li>
+      </ul>
+      <p style="margin-top: 8px;">None of these apply strongly here. With 50x more data than features, OLS already works well. Regularization provides marginal improvement at best.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="margin-bottom: 0;">
+        <h3>When Lasso Wins Big</h3>
+        <ul style="padding-left: 20px; color: #aaa;">
+          <li>Genomics: 20,000 genes, 100 patients</li>
+          <li>Text analysis: 50,000 word features, 1,000 documents</li>
+          <li>When most features are noise</li>
+        </ul>
+      </div>
+      <div class="card" style="margin-bottom: 0;">
+        <h3>When Ridge Wins Big</h3>
+        <ul style="padding-left: 20px; color: #aaa;">
+          <li>Highly correlated features (multicollinearity)</li>
+          <li>All features contribute but with noise</li>
+          <li>When you can't afford to drop any feature</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Summary Table</h3>
+    <table>
+      <tr><th>Property</th><th>OLS (Ortho)</th><th>Lasso</th><th>Ridge</th></tr>
+      <tr><td>Penalty</td><td>None</td><td>L1 (|beta|)</td><td>L2 (beta^2)</td></tr>
+      <tr><td>Feature selection?</td><td>No</td><td class="highlight">Yes</td><td>No</td></tr>
+      <tr><td>Coefficients</td><td>Unbiased</td><td>Biased (toward 0)</td><td>Biased (toward 0)</td></tr>
+      <tr><td>Variance</td><td>Highest</td><td>Lower</td><td>Lowest</td></tr>
+      <tr><td>Best when</td><td>n >> p</td><td>Many noise features</td><td>Correlated features</td></tr>
+      <tr><td>Interpretability</td><td>Medium</td><td class="highlight">Best (sparse)</td><td>Medium</td></tr>
+      <tr><td>This dataset</td><td>Good</td><td>Best (barely)</td><td>Good</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 6: INTERACTIVE -->
+<div class="section" id="sec5">
+  <div class="card">
+    <h3>Interactive: What Happens as Alpha Increases?</h3>
+    <p>Drag the slider to see how the regularization penalty affects Lasso and Ridge coefficients:</p>
+
+    <div class="slider-row">
+      <label>Lasso alpha:</label>
+      <input type="range" id="sl-lasso-alpha" min="-3" max="1.5" step="0.05" value="-0.93" oninput="updateAlphaDemo()">
+      <span class="val" id="sv-lasso-alpha">0.12</span>
+    </div>
+    <div class="slider-row">
+      <label>Ridge alpha:</label>
+      <input type="range" id="sl-ridge-alpha" min="-2" max="3" step="0.05" value="0.64" oninput="updateAlphaDemo()">
+      <span class="val" id="sv-ridge-alpha">4.33</span>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h4 style="color: #ef5350; margin-bottom: 8px;">Lasso Coefficients</h4>
+        <canvas id="lassoAlpha" width="340" height="350"></canvas>
+      </div>
+      <div>
+        <h4 style="color: #64b5f6; margin-bottom: 8px;">Ridge Coefficients</h4>
+        <canvas id="ridgeAlpha" width="340" height="350"></canvas>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <p><strong>Notice:</strong> As alpha increases, Lasso coefficients hit zero one by one (feature elimination). Ridge coefficients shrink smoothly but never reach zero. At alpha = 0, both match OLS.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Bias-Variance Tradeoff</h3>
+    <canvas id="biasVar" width="700" height="300"></canvas>
+    <div class="why-box">
+      <h4>The Core Idea</h4>
+      <p><strong>OLS (alpha=0):</strong> Zero bias, highest variance. Fits training data perfectly but may overfit.</p>
+      <p><strong>Too much regularization (alpha very large):</strong> High bias, low variance. Underfits - all coefficients near zero.</p>
+      <p><strong>Sweet spot (CV-selected alpha):</strong> Small bias increase, big variance decrease. Best test performance.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
+  if (idx === 3) { drawRidgeBars(); drawCoefCompare(); }
+  if (idx === 4) drawCoefCompare();
+  if (idx === 5) { updateAlphaDemo(); drawBiasVar(); }
+}
+
+// Data
+const features = ['Distance', 'Prep Time', 'Experience', 'Foggy', 'Rainy', 'Snowy', 'Windy',
+                   'Traffic Low', 'Traffic Med', 'Evening', 'Morning', 'Night', 'Car', 'Scooter'];
+const olsCoefs = [16.83, 6.91, -2.00, 2.33, 2.07, 2.92, 0.55, -6.06, -3.44, 0.66, 0.18, -0.09, 0.12, -0.52];
+const lassoCoefs = [16.74, 6.78, -1.88, 2.12, 1.87, 2.74, 0.37, -5.69, -3.11, 0.45, 0.00, -0.03, 0.03, -0.45];
+const ridgeCoefs = [16.73, 6.87, -1.99, 2.31, 2.05, 2.91, 0.54, -5.97, -3.36, 0.65, 0.18, -0.08, 0.12, -0.51];
+
+function drawRidgeBars() {
+  const container = document.getElementById('ridge-bars');
+  if (container.children.length > 0) return;
+  const maxAbs = Math.max(...olsCoefs.map(Math.abs));
+
+  features.forEach((f, i) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    const olsPct = (Math.abs(olsCoefs[i]) / maxAbs) * 100;
+    const ridgePct = (Math.abs(ridgeCoefs[i]) / maxAbs) * 100;
+    const shrink = ((Math.abs(olsCoefs[i]) - Math.abs(ridgeCoefs[i])) / Math.abs(olsCoefs[i]) * 100);
+    row.innerHTML = `
+      <div class="bar-label">${f}</div>
+      <div class="bar-container">
+        <div class="bar-fill" style="width:${olsPct}%; background:#66bb6a; position:absolute;"></div>
+        <div class="bar-fill" style="width:${ridgePct}%; background:#64b5f6; position:absolute;"></div>
+      </div>
+      <div class="bar-val" style="color: ${shrink > 5 ? '#ffb74d' : '#aaa'}">-${shrink.toFixed(1)}%</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function drawCoefCompare() {
+  const canvas = document.getElementById('coefCompare');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 100, r: 20, t: 20, b: 60 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const barGroup = plotW / features.length;
+  const barW = barGroup * 0.25;
+  const maxAbs = Math.max(...olsCoefs.map(Math.abs));
+
+  // Zero line
+  const zeroY = pad.t + plotH * (maxAbs / (2 * maxAbs));
+  const scale = plotH / (2 * maxAbs);
+
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + plotW, zeroY); ctx.stroke();
+
+  const colors = ['#66bb6a', '#ef5350', '#64b5f6'];
+  const allCoefs = [olsCoefs, lassoCoefs, ridgeCoefs];
+
+  features.forEach((f, i) => {
+    const groupX = pad.l + i * barGroup + barGroup * 0.1;
+    allCoefs.forEach((coefs, m) => {
+      const x = groupX + m * (barW + 2);
+      const h = Math.abs(coefs[i]) * scale;
+      const y = coefs[i] >= 0 ? zeroY - h : zeroY;
+
+      ctx.fillStyle = colors[m];
+      ctx.globalAlpha = 0.7;
+      ctx.fillRect(x, y, barW, h);
+      ctx.globalAlpha = 1;
+    });
+
+    // Label
+    ctx.save();
+    ctx.translate(groupX + barGroup * 0.3, pad.t + plotH + 10);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#aaa';
+    ctx.font = '10px sans-serif';
+    ctx.fillText(f, 0, 0);
+    ctx.restore();
+  });
+
+  // Y axis
+  ctx.strokeStyle = '#555';
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.stroke();
+  ctx.fillStyle = '#aaa';
+  ctx.font = '10px monospace';
+  for (let v = -15; v <= 15; v += 5) {
+    const y = zeroY - v * scale;
+    if (y >= pad.t && y <= pad.t + plotH) {
+      ctx.fillText(v.toString(), pad.l - 30, y + 4);
+      ctx.strokeStyle = '#222';
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + plotW, y); ctx.stroke();
+    }
+  }
+}
+
+// Interactive alpha demo
+function updateAlphaDemo() {
+  const lassoLogAlpha = parseFloat(document.getElementById('sl-lasso-alpha').value);
+  const ridgeLogAlpha = parseFloat(document.getElementById('sl-ridge-alpha').value);
+  const lassoAlpha = Math.pow(10, lassoLogAlpha);
+  const ridgeAlpha = Math.pow(10, ridgeLogAlpha);
+
+  document.getElementById('sv-lasso-alpha').textContent = lassoAlpha.toFixed(2);
+  document.getElementById('sv-ridge-alpha').textContent = ridgeAlpha.toFixed(2);
+
+  // Approximate Lasso: soft-threshold OLS coefficients
+  const lassoApprox = olsCoefs.map(c => {
+    const sign = c >= 0 ? 1 : -1;
+    const shrunk = Math.abs(c) - lassoAlpha * 0.5;
+    return shrunk > 0 ? sign * shrunk : 0;
+  });
+
+  // Approximate Ridge: shrink by factor 1/(1+alpha/n*scale)
+  const ridgeApprox = olsCoefs.map(c => c / (1 + ridgeAlpha * 0.01));
+
+  drawAlphaCanvas('lassoAlpha', lassoApprox, '#ef5350');
+  drawAlphaCanvas('ridgeAlpha', ridgeApprox, '#64b5f6');
+}
+
+function drawAlphaCanvas(canvasId, coefs, color) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 10, r: 50, t: 5, b: 5 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const barH = plotH / features.length;
+  const maxAbs = 18;
+
+  // Zero line
+  const zeroX = pad.l + plotW * 0.5;
+  ctx.strokeStyle = '#444';
+  ctx.beginPath(); ctx.moveTo(zeroX, pad.t); ctx.lineTo(zeroX, pad.t + plotH); ctx.stroke();
+
+  features.forEach((f, i) => {
+    const y = pad.t + i * barH + 2;
+    const w = (coefs[i] / maxAbs) * (plotW * 0.5);
+
+    // OLS ghost
+    const wOls = (olsCoefs[i] / maxAbs) * (plotW * 0.5);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(wOls >= 0 ? zeroX : zeroX + wOls, y, Math.abs(wOls), barH - 4);
+
+    // Current
+    if (Math.abs(coefs[i]) > 0.001) {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.8;
+      ctx.fillRect(w >= 0 ? zeroX : zeroX + w, y, Math.abs(w), barH - 4);
+      ctx.globalAlpha = 1;
+    }
+
+    // Label
+    ctx.fillStyle = Math.abs(coefs[i]) < 0.001 ? '#555' : '#ccc';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(f, pad.l + plotW + 45, y + barH * 0.6);
+    ctx.textAlign = 'left';
+  });
+}
+
+function drawBiasVar() {
+  const canvas = document.getElementById('biasVar');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 60, r: 30, t: 30, b: 50 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Curves
+  const N = 200;
+  function bias(x) { return 0.02 * x * x; }
+  function variance(x) { return 8 * Math.exp(-0.4 * x); }
+  function total(x) { return bias(x) + variance(x) + 2; }
+
+  const xMax = 10;
+  const yMax = 12;
+
+  function toX(v) { return pad.l + (v / xMax) * plotW; }
+  function toY(v) { return pad.t + plotH - (v / yMax) * plotH; }
+
+  // Draw curves
+  const curves = [
+    { fn: bias, color: '#ef5350', label: 'Bias^2' },
+    { fn: variance, color: '#64b5f6', label: 'Variance' },
+    { fn: total, color: '#ffb74d', label: 'Test Error' },
+  ];
+
+  curves.forEach(curve => {
+    ctx.strokeStyle = curve.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = (i / N) * xMax;
+      const px = toX(x);
+      const py = toY(curve.fn(x));
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  });
+
+  // Sweet spot
+  let minTotal = Infinity, bestX = 0;
+  for (let x = 0; x <= xMax; x += 0.01) {
+    if (total(x) < minTotal) { minTotal = total(x); bestX = x; }
+  }
+  ctx.strokeStyle = '#66bb6a';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(toX(bestX), pad.t); ctx.lineTo(toX(bestX), pad.t + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#66bb6a';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Optimal alpha', toX(bestX) + 5, pad.t + 15);
+  ctx.fillText('(CV selected)', toX(bestX) + 5, pad.t + 30);
+
+  // Labels
+  ctx.fillStyle = '#aaa';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('alpha (regularization strength)', W / 2 - 80, H - 10);
+
+  // OLS marker
+  ctx.fillStyle = '#66bb6a';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('OLS (alpha=0)', pad.l + 5, pad.t + 15);
+  ctx.fillText('No reg', pad.l + 5, pad.t + 28);
+
+  ctx.fillStyle = '#ef5350';
+  ctx.fillText('Heavy regularization', toX(8), pad.t + 15);
+
+  // Legend
+  curves.forEach((c, i) => {
+    ctx.fillStyle = c.color;
+    ctx.fillRect(W - 120, pad.t + 10 + i * 20, 12, 12);
+    ctx.fillStyle = '#ccc';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(c.label, W - 105, pad.t + 21 + i * 20);
+  });
+
+  // Axes
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH); ctx.lineTo(pad.l + plotW, pad.t + plotH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.stroke();
+}
+
+// Init
+drawCoefCompare();
+</script>
+</body>
+</html>

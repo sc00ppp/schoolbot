@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{enumitem}
+
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{Assignment 1: Linear Regression}
+\author{David Feira}
+\date{CS 5805: Machine Learning}
+
+\begin{document}
+\maketitle
+
+\section*{Problem 1 (8 points)}
+
+Recall the definition of the hat matrix, $H = X(X^\top X)^{-1}X^\top$.
+
+\subsection*{(a) Prove that $H$ is symmetric.}
+
+\begin{proof}
+We show $H^\top = H$.
+\begin{align*}
+H^\top &= \left( X(X^\top X)^{-1} X^\top \right)^\top \\
+&= \left(X^\top\right)^\top \left( (X^\top X)^{-1} \right)^\top X^\top && \text{(since $(ABC)^\top = C^\top B^\top A^\top$)} \\
+&= X \left( (X^\top X)^\top \right)^{-1} X^\top && \text{(since $(A^{-1})^\top = (A^\top)^{-1}$)} \\
+&= X (X^\top X)^{-1} X^\top && \text{(since $X^\top X$ is symmetric)} \\
+&= H
+\end{align*}
+Therefore, $H$ is symmetric.
+\end{proof}
+
+\subsection*{(b) Prove that $H$ is idempotent.}
+
+\begin{proof}
+We show $H^2 = H$.
+\begin{align*}
+H^2 &= H \cdot H \\
+&= \left[ X(X^\top X)^{-1} X^\top \right] \left[ X(X^\top X)^{-1} X^\top \right] \\
+&= X(X^\top X)^{-1} \underbrace{(X^\top X)(X^\top X)^{-1}}_{= I_p} X^\top \\
+&= X(X^\top X)^{-1} I_p \, X^\top \\
+&= X(X^\top X)^{-1} X^\top \\
+&= H
+\end{align*}
+Therefore, $H$ is idempotent.
+\end{proof}
+
+\subsection*{(c) What are the possible eigenvalues of $H$?}
+
+\begin{proof}
+Let $\lambda$ be an eigenvalue of $H$ with corresponding eigenvector $v \neq 0$, so $Hv = \lambda v$.
+
+Applying $H$ to both sides:
+\begin{align*}
+H(Hv) &= H(\lambda v) \\
+H^2 v &= \lambda (Hv) \\
+H^2 v &= \lambda^2 v
+\end{align*}
+
+Since $H$ is idempotent ($H^2 = H$), we also have $H^2 v = Hv = \lambda v$.
+
+Therefore:
+\[ \lambda^2 v = \lambda v \implies \lambda^2 = \lambda \implies \lambda(\lambda - 1) = 0 \]
+
+Thus, the only possible eigenvalues are $\boxed{\lambda = 0 \text{ or } \lambda = 1}$.
+\end{proof}
+
+\subsection*{(d) Give an interpretation to the trace of the hat matrix.}
+
+\begin{proof}
+Using the cyclic property of the trace ($\tr(AB) = \tr(BA)$):
+\begin{align*}
+\tr(H) &= \tr\left( X(X^\top X)^{-1} X^\top \right) \\
+&= \tr\left( (X^\top X)^{-1} X^\top X \right) && \text{(cyclic property)} \\
+&= \tr\left( (X^\top X)^{-1} (X^\top X) \right) \\
+&= \tr(I_p) \\
+&= p
+\end{align*}
+where $p$ is the number of columns of $X$.
+\end{proof}
+
+\textbf{Interpretation:} The trace of the hat matrix equals $p$,  which is the number of parameters, or degrees of freedom that the model uses.
+
+\newpage
+\section*{Problem 2 (12 points)}
+
+For each curve, we determine (i) whether it can be written as $y = \phi(x)^\top \beta$ for a fixed feature map $\phi$, and (ii) whether the parameters are identifiable.
+
+\subsection*{(a) $y = \sum_{i=0}^{k} a_i x^i$}
+
+\textbf{(i) Linear in parameters?} Yes. We can write $y = \phi(x)^\top \beta$ with:
+\[ \phi(x) = \begin{bmatrix} 1 \\ x \\ x^2 \\ \vdots \\ x^k \end{bmatrix}, \quad \beta = \begin{bmatrix} a_0 \\ a_1 \\ a_2 \\ \vdots \\ a_k \end{bmatrix} \]
+Each parameter $a_i$ is simply multiplied by a fixed function of $x$ (namely $x^i$).
+
+\textbf{(ii) Identifiable?} Yes. The design matrix column has full column rank.
+
+\subsection*{(b) $y = ax + b\sin(x) + c\log(x) + d$}
+
+\textbf{(i) Linear in parameters?} Yes. We have:
+\[ \phi(x) = \begin{bmatrix} x \\ \sin(x) \\ \log(x) \\ 1 \end{bmatrix}, \quad \beta = \begin{bmatrix} a \\ b \\ c \\ d \end{bmatrix} \]
+Each parameter multiplies a fixed function of $x$.
+
+\textbf{(ii) Identifiable?} Yes. The functions $x$, $\sin(x)$, $\log(x)$, and $1$ are linearly independent so the design matrix has full column rank.
+
+\subsection*{(c) $y = ae^{bx}$}
+
+\textbf{(i) Linear in parameters?} No. The parameter $b$ appears inside the exponential function. 
+
+
+\textbf{(ii) Identifiable?} Not applicable 
+
+\subsection*{(d) $y = ax + bx + c$}
+
+\textbf{(i) Linear in parameters?} Yes. We can write:
+\[ \phi(x) = \begin{bmatrix} x \\ x \\ 1 \end{bmatrix}, \quad \beta = \begin{bmatrix} a \\ b \\ c \end{bmatrix} \]
+
+\textbf{(ii) Identifiable?} No. Since $ax + bx = (a+b)x$, the model simplifies to $y = (a+b)x + c$. The first two columns of the design matrix are identical, so $X$ does not have full column rank. 
+
+\subsection*{(e) $y = a\sin(x) + b\sin^2(x) + c\cos(2x) + d$}
+
+\textbf{(i) Linear in parameters?} Yes. Each parameter multiplies a fixed function of $x$.
+
+\textbf{(ii) Identifiable?} No. Using the trigonometric identity $\cos(2x) = 1 - 2\sin^2(x)$, we can substitute:
+\begin{align*}
+y &= a\sin(x) + b\sin^2(x) + c(1 - 2\sin^2(x)) + d \\
+  &= a\sin(x) + (b - 2c)\sin^2(x) + (c + d)
+\end{align*}
+This shows that the feature $\cos(2x)$ is a linear combination of $\sin^2(x)$ and $1$.
+
+\subsection*{(f) $y = \frac{ax + b}{cx + d}$}
+
+\textbf{(i) Linear in parameters?} No. The parameters $c$ and $d$ appear in the denominator together with $x$. This cannot be decomposed into the form $y = \phi(x)^\top \beta$ 
+
+\textbf{(ii) Identifiable?} Not applicable 
+
+
+\newpage
+\section*{Problem 3 (25 points)}
+
+We encode the \texttt{Neighborhood} variable using three binary features: \texttt{is\_urban}, \texttt{is\_suburban}, and \texttt{is\_rural}. Combined with the intercept and \texttt{Size}, this gives a design matrix $X$ with 6 rows (training) and 5 columns:
+
+\[
+X = \begin{bmatrix}
+1 & 1500 & 1 & 0 & 0 \\
+1 & 2000 & 0 & 1 & 0 \\
+1 & 1800 & 0 & 0 & 1 \\
+1 & 2200 & 1 & 0 & 0 \\
+1 & 1700 & 0 & 1 & 0 \\
+1 & 2000 & 0 & 0 & 1
+\end{bmatrix}, \quad
+y = \begin{bmatrix} 350000 \\ 400000 \\ 300000 \\ 450000 \\ 370000 \\ 320000 \end{bmatrix}
+\]
+
+Attempting to compute $\beta = (X^\top X)^{-1} X^\top y$ fails because $X^\top X$ is singular (not invertible). The reason: the intercept column (all 1s) is the exact sum of the three dummy columns:
+\[
+\texttt{is\_urban} + \texttt{is\_suburban} + \texttt{is\_rural} = 1 = \texttt{intercept}
+\]
+The columns of $X$ are linearly dependent, so $X$ does not have full column rank. This means the hat matrix $H = X(X^\top X)^{-1}X^\top$ cannot be computed using the standard inverse.
+
+This is the dummy variable trap — since each row has exactly one of the three neighborhood columns as 1, they always add up to the intercept column, so one of them is redundant. 
+
+We drop \texttt{is\_rural} (making rural the baseline category), giving a 6$\times$4 design matrix:
+\[
+X_{\text{fixed}} = \begin{bmatrix}
+1 & 1500 & 1 & 0 \\
+1 & 2000 & 0 & 1 \\
+1 & 1800 & 0 & 0 \\
+1 & 2200 & 1 & 0 \\
+1 & 1700 & 0 & 1 \\
+1 & 2000 & 0 & 0
+\end{bmatrix}
+\]
+
+Now $X^\top X$ is invertible, and we can solve for $\beta = (X^\top X)^{-1} X^\top y$.
+
+The resulting coefficients are $\beta_0 = 55645.16$, $\beta_1 = 133.87$, $\beta_2 = 96693.55$, $\beta_3 = 81693.55$. So a rural home starts at about \$55.6k base, each square foot adds \$134, and urban/suburban neighborhoods add about \$97k and \$82k respectively over rural.
+
+Using \texttt{sklearn.linear\_model.LinearRegression} with the same encoding (dropping one dummy), the coefficients and predictions match the manual solution exactly, confirming correctness.
+
+Predictions do not perfectly match the test labels.  With only 6 training points and 4 parameters, the model has limited degrees of freedom and cannot capture all variation. Real house prices depend on factors beyond size and neighborhood type.
+
+\newpage
+\section*{Problem 4 (20 points)}
+
+We fit a linear regression model to the food delivery time prediction dataset. The design matrix includes an intercept plus 14 features: 3 continuous (distance, preparation time, courier experience) and 11 binary indicators (one-hot encoded weather, traffic level, time of day, and vehicle type). This gives $p = 15$ parameters and $n = 700$ observations.
+
+The model achieves $R^2 = 0.757$ on training data (RMSE $= 11.01$ min) and $R^2 = 0.820$ on test data (RMSE $= 9.06$ min).
+
+The hat matrix is a $700 \times 700$ matrix. Its diagonal elements $h_{ii}$ give the \textbf{leverage} of each observation: how much point $i$ influences its own fitted value.
+
+Leverage measures how unusual a point's \emph{features} are compared to the rest of the data. Points far from the center of the feature space have higher leverage. Leverage only depends on $X$, not on the response $y$.
+
+The residuals have mean $\approx 0$ and standard deviation $11.01$ minutes. 23 points have $|r_i^*| > 2$ (potential outliers). The residuals are right-skewed: the model occasionally underpredicts delivery time by large amounts (up to $+67$ minutes) while the worst overprediction is only $-21$ minutes.
+
+A point with high leverage has unusual features and can pull the model toward it. But it only actually distorts the model if the residual is also large. Cook's distance combines both --- none of our points had a Cook's distance above 0.5, so the model is stable.
+
+\textbf{Example 1 (High leverage, small residual---Row 249):} This point has the highest leverage in the dataset ($h_{ii} = 0.0439$) but a tiny residual ($-1.88$ min). Its Cook's distance is only $0.0001$. It has an unusual feature combination but the model predicts it well, so it stabilizes rather than distorts the fit.
+
+\textbf{Example 2 (Low leverage, large residual---Row 391):} This point has below-average leverage ($h_{ii} = 0.0148$) but the largest residual ($+66.8$ min, predicted 74 min vs.\ actual 141 min). Despite the massive prediction error, its Cook's distance is moderate ($0.037$) because its typical features limit its pull on the regression line.
+
+\textbf{Example 3 (Most influential---Row 574):} The highest Cook's distance ($D = 0.051$) comes from moderate leverage ($h_{ii} = 0.025$) combined with a large residual ($+60.2$ min, predicted 51 min vs.\ actual 111 min).
+
+In this dataset, no points are truly influential (no Cook's distance exceeds 0.5). The model is stable. The main issue is 23 deliveries with unexplained large delays.
+
+\newpage
+\section*{Problem 5 (35 points)}
+
+We use the same food delivery dataset (700 training, 300 test instances) with 14 features to compare three regression approaches. All features are standardized before fitting.
+
+\subsection*{(a) Regression by Successive Orthogonalization}
+
+We apply the Gram-Schmidt procedure to orthogonalize the columns of $X$ (with intercept). At step $j$, we project column $x_j$ onto the space spanned by all previous orthogonalized columns $z_0, \ldots, z_{j-1}$, and take the residual $z_j$. The coefficient in the orthogonalized basis is:
+\[
+\tilde{\beta}_j = \frac{\langle z_j, y \rangle}{\langle z_j, z_j \rangle}
+\]
+
+The orthogonalized coefficients reveal the \emph{unique} contribution of each feature after accounting for all previous features. The most important features (by magnitude of $\tilde{\beta}_j$) are:
+\begin{itemize}
+    \item Distance ($17.17$)
+    \item Preparation time ($6.80$)
+    \item Traffic level low ($-3.75$) and medium ($-3.45$)
+    \item Weather snowy ($2.63$)
+\end{itemize}
+
+When converted back to the original basis, the coefficients match OLS exactly. Successive orthogonalization is simply a different computation of the same OLS solution---it reveals feature importance ordering but does not change the model.
+
+\subsection*{(b) Lasso Regression}
+
+Lasso minimizes $\|y - X\beta\|^2 + \alpha \|\beta\|_1$.
+
+Using 5-fold cross-validation, the optimal $\alpha = 0.118$. Lasso \textbf{eliminated 1 feature}: \texttt{Time\_of\_Day\_Morning} (OLS coefficient $0.18$, the weakest predictor). All other 13 features were retained with slightly shrunk coefficients.
+
+\subsection*{(c) Ridge Regression}
+
+Ridge minimizes $\|y - X\beta\|^2 + \alpha \|\beta\|_2^2$.
+
+Using 5-fold cross-validation, the optimal $\alpha = 4.33$. Ridge retained all 14 features with coefficients very close to OLS (typical shrinkage $< 2\%$).
+
+\subsection*{(d) Model Comparison}
+
+\begin{center}
+\begin{tabular}{l r r r r r r}
+\hline
+\textbf{Model} & \textbf{Train MSE} & \textbf{Test MSE} & \textbf{Train $R^2$} & \textbf{Test $R^2$} & \textbf{Train RMSE} & \textbf{Test RMSE} \\
+\hline
+OLS (Ortho) & 121.13 & 82.06 & 0.7569 & 0.8204 & 11.01 & 9.06 \\
+Lasso & 121.41 & 81.28 & 0.7563 & 0.8221 & 11.02 & 9.02 \\
+Ridge & 121.15 & 81.97 & 0.7568 & 0.8206 & 11.01 & 9.05 \\
+\hline
+\end{tabular}
+\end{center}
+
+All three models perform similarly --- test RMSE ranges from 9.02 (Lasso) to 9.06 (OLS), a difference of only 0.04 minutes. Lasso has the best test performance (Test $R^2 = 0.822$) by eliminating the one weak feature (\texttt{Time\_of\_Day\_Morning}).
+
+\end{document}

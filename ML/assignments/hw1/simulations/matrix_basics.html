@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Multiplication - Visual Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #90a4ae;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .panel h2 {
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .multiplication-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .matrix {
+            display: inline-block;
+            position: relative;
+        }
+
+        .matrix-bracket {
+            display: flex;
+            align-items: center;
+        }
+
+        .bracket {
+            font-size: 4em;
+            color: #4fc3f7;
+            font-weight: 100;
+            line-height: 1;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .matrix-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .matrix-cell.highlight-row {
+            background: rgba(255, 152, 0, 0.4);
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+        }
+
+        .matrix-cell.highlight-col {
+            background: rgba(76, 175, 80, 0.4);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .matrix-cell.highlight-result {
+            background: rgba(156, 39, 176, 0.5);
+            box-shadow: 0 0 15px rgba(156, 39, 176, 0.7);
+            transform: scale(1.1);
+        }
+
+        .operator {
+            font-size: 2em;
+            color: #90a4ae;
+        }
+
+        .calculation-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .calculation-box h3 {
+            color: #ffb74d;
+            margin-bottom: 15px;
+        }
+
+        .calc-steps {
+            font-family: 'Consolas', monospace;
+            font-size: 1.2em;
+            line-height: 2;
+        }
+
+        .calc-step {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .calc-step.active {
+            background: rgba(79, 195, 247, 0.2);
+        }
+
+        .highlight-orange { color: #ff9800; }
+        .highlight-green { color: #4caf50; }
+        .highlight-purple { color: #ba68c8; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .insight {
+            background: linear-gradient(135deg, rgba(79, 195, 247, 0.1), rgba(129, 199, 132, 0.1));
+            border-left: 4px solid #4fc3f7;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .step-indicator {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #90a4ae;
+        }
+
+        .step-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step-dot.active {
+            background: #4fc3f7;
+            transform: scale(1.3);
+        }
+
+        .step-dot.completed {
+            background: #81c784;
+        }
+
+        .rule-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px dashed rgba(255, 152, 0, 0.3);
+        }
+
+        .rule-box h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .dimension-display {
+            text-align: center;
+            font-family: monospace;
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+
+        .dim-highlight {
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+
+        .dim-rows { background: rgba(255, 152, 0, 0.3); }
+        .dim-cols { background: rgba(76, 175, 80, 0.3); }
+        .dim-match { background: rgba(156, 39, 176, 0.3); }
+
+        .analogy-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .analogy-box h3 {
+            color: #81c784;
+            margin-bottom: 15px;
+        }
+
+        .visual-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .arrow {
+            font-size: 1.5em;
+            color: #90a4ae;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 8px 8px 0 0;
+            color: #b0bec5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            background: rgba(79, 195, 247, 0.3);
+            color: #4fc3f7;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .example-small {
+            display: inline-grid;
+            gap: 2px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Matrix Multiplication: The Visual Guide</h1>
+        <p class="subtitle">No libraries, no shortcuts - just the actual math</p>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('basics')">1. The Basics</button>
+            <button class="nav-tab" onclick="showTab('interactive')">2. Interactive Demo</button>
+            <button class="nav-tab" onclick="showTab('regression')">3. For Regression</button>
+        </div>
+
+        <!-- TAB 1: BASICS -->
+        <div id="basics" class="tab-content active">
+            <div class="panel">
+                <h2>The One Rule You Need</h2>
+
+                <div class="rule-box">
+                    <h3>Row × Column = One Number</h3>
+                    <p style="color: #b0bec5; margin-top: 10px;">
+                        To get ONE cell in the result: take a <span class="highlight-orange">row from the left matrix</span>
+                        and a <span class="highlight-green">column from the right matrix</span>.
+                        Multiply matching positions, then add them all up.
+                    </p>
+                </div>
+
+                <div class="analogy-box">
+                    <h3>Real World Analogy</h3>
+                    <p style="color: #b0bec5;">You buy groceries:</p>
+                    <div class="visual-row" style="margin-top: 15px;">
+                        <div>
+                            <strong style="color: #ff9800;">Quantities:</strong><br>
+                            <span style="font-family: monospace;">[3 apples, 2 bananas, 1 orange]</span>
+                        </div>
+                        <span class="arrow">×</span>
+                        <div>
+                            <strong style="color: #4caf50;">Prices:</strong><br>
+                            <span style="font-family: monospace;">[$1, $0.50, $2]</span>
+                        </div>
+                        <span class="arrow">=</span>
+                        <div>
+                            <strong style="color: #ba68c8;">Total:</strong><br>
+                            <span style="font-family: monospace;">3×$1 + 2×$0.50 + 1×$2 = $6</span>
+                        </div>
+                    </div>
+                    <p style="color: #90a4ae; margin-top: 15px;">
+                        That's literally what matrix multiplication does - just with more rows and columns.
+                    </p>
+                </div>
+
+                <div class="calculation-box">
+                    <h3>Simplest Example: 1×3 times 3×1</h3>
+                    <div class="multiplication-demo">
+                        <div class="matrix">
+                            <div class="matrix-bracket">
+                                <span class="bracket">[</span>
+                                <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                                    <div class="matrix-cell highlight-row">3</div>
+                                    <div class="matrix-cell highlight-row">2</div>
+                                    <div class="matrix-cell highlight-row">1</div>
+                                </div>
+                                <span class="bracket">]</span>
+                            </div>
+                            <div style="text-align: center; color: #90a4ae; margin-top: 5px;">1 × 3</div>
+                        </div>
+
+                        <span class="operator">×</span>
+
+                        <div class="matrix">
+                            <div class="matrix-bracket">
+                                <span class="bracket">[</span>
+                                <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                                    <div class="matrix-cell highlight-col">1</div>
+                                    <div class="matrix-cell highlight-col">0.5</div>
+                                    <div class="matrix-cell highlight-col">2</div>
+                                </div>
+                                <span class="bracket">]</span>
+                            </div>
+                            <div style="text-align: center; color: #90a4ae; margin-top: 5px;">3 × 1</div>
+                        </div>
+
+                        <span class="operator">=</span>
+
+                        <div class="matrix">
+                            <div class="matrix-bracket">
+                                <span class="bracket">[</span>
+                                <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                                    <div class="matrix-cell highlight-result">6</div>
+                                </div>
+                                <span class="bracket">]</span>
+                            </div>
+                            <div style="text-align: center; color: #90a4ae; margin-top: 5px;">1 × 1</div>
+                        </div>
+                    </div>
+
+                    <div class="calc-steps">
+                        <span class="highlight-orange">3</span>×<span class="highlight-green">1</span> +
+                        <span class="highlight-orange">2</span>×<span class="highlight-green">0.5</span> +
+                        <span class="highlight-orange">1</span>×<span class="highlight-green">2</span> =
+                        3 + 1 + 2 = <span class="highlight-purple">6</span>
+                    </div>
+                </div>
+
+                <div class="rule-box">
+                    <h3>The Dimension Rule</h3>
+                    <div class="dimension-display">
+                        <span class="dim-highlight dim-rows">(m × <strong>n</strong>)</span> ×
+                        <span class="dim-highlight dim-cols">(<strong>n</strong> × p)</span> =
+                        <span class="dim-highlight dim-match">(m × p)</span>
+                    </div>
+                    <p style="color: #b0bec5; margin-top: 15px;">
+                        The <strong>inner dimensions must match</strong> (both are n).<br>
+                        The result has the <strong>outer dimensions</strong> (m rows, p columns).
+                    </p>
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 6px;">
+                        <p style="color: #ff9800;">Example: (2 × <strong>3</strong>) × (<strong>3</strong> × 4) = (2 × 4)</p>
+                        <p style="color: #ef5350; margin-top: 5px;">Can't do: (2 × <strong>3</strong>) × (<strong>4</strong> × 2) - the 3 and 4 don't match!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE -->
+        <div id="interactive" class="tab-content">
+            <div class="panel">
+                <h2>Step Through a 2×3 times 3×2 Multiplication</h2>
+
+                <div class="multiplication-demo">
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="matrix-cell" id="a00">1</div>
+                                <div class="matrix-cell" id="a01">2</div>
+                                <div class="matrix-cell" id="a02">3</div>
+                                <div class="matrix-cell" id="a10">4</div>
+                                <div class="matrix-cell" id="a11">5</div>
+                                <div class="matrix-cell" id="a12">6</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #ff9800; margin-top: 5px;">A (2×3)</div>
+                    </div>
+
+                    <span class="operator">×</span>
+
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: repeat(2, 1fr);">
+                                <div class="matrix-cell" id="b00">7</div>
+                                <div class="matrix-cell" id="b01">8</div>
+                                <div class="matrix-cell" id="b10">9</div>
+                                <div class="matrix-cell" id="b11">10</div>
+                                <div class="matrix-cell" id="b20">11</div>
+                                <div class="matrix-cell" id="b21">12</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #4caf50; margin-top: 5px;">B (3×2)</div>
+                    </div>
+
+                    <span class="operator">=</span>
+
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: repeat(2, 1fr);">
+                                <div class="matrix-cell" id="c00">?</div>
+                                <div class="matrix-cell" id="c01">?</div>
+                                <div class="matrix-cell" id="c10">?</div>
+                                <div class="matrix-cell" id="c11">?</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #ba68c8; margin-top: 5px;">C (2×2)</div>
+                    </div>
+                </div>
+
+                <div class="step-indicator">
+                    <span id="stepText">Click "Next Step" to begin</span>
+                    <div class="step-dots">
+                        <div class="step-dot" id="dot0"></div>
+                        <div class="step-dot" id="dot1"></div>
+                        <div class="step-dot" id="dot2"></div>
+                        <div class="step-dot" id="dot3"></div>
+                    </div>
+                </div>
+
+                <div class="calculation-box" id="calcBox">
+                    <h3>Calculation</h3>
+                    <div id="calcDisplay" class="calc-steps">
+                        Press "Next Step" to see how each result cell is calculated
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="resetDemo()">Reset</button>
+                    <button class="btn btn-primary" id="nextStepBtn" onclick="nextDemoStep()">Next Step →</button>
+                </div>
+
+                <div class="insight">
+                    <strong>Key insight:</strong> To fill in result[row][col], you use:
+                    <ul style="margin-left: 20px; margin-top: 10px; color: #b0bec5;">
+                        <li><span class="highlight-orange">Row #row from the LEFT matrix</span></li>
+                        <li><span class="highlight-green">Column #col from the RIGHT matrix</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: FOR REGRESSION -->
+        <div id="regression" class="tab-content">
+            <div class="panel">
+                <h2>How This Applies to Linear Regression</h2>
+
+                <p style="color: #b0bec5; margin-bottom: 20px;">
+                    Remember the formula: <code style="color: #4fc3f7;">predicted_price = β₀ + β₁ × size</code><br>
+                    In matrix form: <code style="color: #4fc3f7;">ŷ = X @ β</code>
+                </p>
+
+                <div class="multiplication-demo">
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: repeat(2, 1fr);">
+                                <div class="matrix-cell" style="background: rgba(255,152,0,0.2);">1</div>
+                                <div class="matrix-cell" style="background: rgba(255,152,0,0.2);">1000</div>
+                                <div class="matrix-cell">1</div>
+                                <div class="matrix-cell">1500</div>
+                                <div class="matrix-cell">1</div>
+                                <div class="matrix-cell">2000</div>
+                                <div class="matrix-cell">1</div>
+                                <div class="matrix-cell">1200</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #ff9800; margin-top: 5px;">
+                            X (4×2)<br>
+                            <span style="font-size: 0.8em; color: #90a4ae;">4 houses, 2 features</span>
+                        </div>
+                    </div>
+
+                    <span class="operator">×</span>
+
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                                <div class="matrix-cell" style="background: rgba(76,175,80,0.2);">50</div>
+                                <div class="matrix-cell" style="background: rgba(76,175,80,0.2);">0.15</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #4caf50; margin-top: 5px;">
+                            β (2×1)<br>
+                            <span style="font-size: 0.8em; color: #90a4ae;">intercept, slope</span>
+                        </div>
+                    </div>
+
+                    <span class="operator">=</span>
+
+                    <div class="matrix">
+                        <div class="matrix-bracket">
+                            <span class="bracket">[</span>
+                            <div class="matrix-grid" style="grid-template-columns: 1fr;">
+                                <div class="matrix-cell" style="background: rgba(156,39,176,0.2);">200</div>
+                                <div class="matrix-cell">275</div>
+                                <div class="matrix-cell">350</div>
+                                <div class="matrix-cell">230</div>
+                            </div>
+                            <span class="bracket">]</span>
+                        </div>
+                        <div style="text-align: center; color: #ba68c8; margin-top: 5px;">
+                            ŷ (4×1)<br>
+                            <span style="font-size: 0.8em; color: #90a4ae;">predicted prices</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calculation-box">
+                    <h3>For House 1 (first row):</h3>
+                    <div class="calc-steps">
+                        <span class="highlight-orange">[1, 1000]</span> × <span class="highlight-green">[50, 0.15]ᵀ</span><br><br>
+                        = <span class="highlight-orange">1</span> × <span class="highlight-green">50</span> + <span class="highlight-orange">1000</span> × <span class="highlight-green">0.15</span><br><br>
+                        = 50 + 150 = <span class="highlight-purple">200</span>
+                    </div>
+                </div>
+
+                <div class="insight">
+                    <strong>See it?</strong> The matrix multiplication is just doing:<br><br>
+                    <code style="color: #81c784; font-size: 1.1em;">
+                        predicted = 1×(intercept) + size×(slope)<br>
+                        predicted = β₀ + size × β₁
+                    </code><br><br>
+                    The "1" column exists so that β₀ gets added (1 × β₀ = β₀).
+                </div>
+
+                <div class="rule-box">
+                    <h3>Summary: What Each Matrix Means</h3>
+                    <table style="width: 100%; color: #b0bec5; margin-top: 10px;">
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 10px;"><strong style="color: #ff9800;">X</strong></td>
+                            <td style="padding: 10px;">Your data (inputs). Each row = one data point. Each column = one feature.</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 10px;"><strong style="color: #4caf50;">β</strong></td>
+                            <td style="padding: 10px;">The weights/coefficients. What you're solving for.</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 10px;"><strong style="color: #ba68c8;">ŷ = Xβ</strong></td>
+                            <td style="padding: 10px;">Predictions. One per data point.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px;"><strong style="color: #4fc3f7;">y</strong></td>
+                            <td style="padding: 10px;">Actual values. What you're trying to match.</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="controls" style="margin-top: 30px;">
+                    <a href="q1_hat_matrix.html" class="btn btn-primary" style="text-decoration: none;">
+                        ← Back to Main Simulation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let demoStep = -1;
+        const A = [[1,2,3], [4,5,6]];
+        const B = [[7,8], [9,10], [11,12]];
+        const C = [[null, null], [null, null]];
+        const steps = [
+            { row: 0, col: 0, result: 1*7 + 2*9 + 3*11 },
+            { row: 0, col: 1, result: 1*8 + 2*10 + 3*12 },
+            { row: 1, col: 0, result: 4*7 + 5*9 + 6*11 },
+            { row: 1, col: 1, result: 4*8 + 5*10 + 6*12 }
+        ];
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.matrix-cell').forEach(cell => {
+                cell.classList.remove('highlight-row', 'highlight-col', 'highlight-result');
+            });
+        }
+
+        function nextDemoStep() {
+            demoStep++;
+            if (demoStep >= steps.length) {
+                document.getElementById('stepText').textContent = 'Done! All cells calculated.';
+                document.getElementById('nextStepBtn').disabled = true;
+                return;
+            }
+
+            const step = steps[demoStep];
+            clearHighlights();
+
+            // Highlight row in A
+            for (let j = 0; j < 3; j++) {
+                document.getElementById(`a${step.row}${j}`).classList.add('highlight-row');
+            }
+
+            // Highlight column in B
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`b${i}${step.col}`).classList.add('highlight-col');
+            }
+
+            // Highlight and fill result
+            const resultCell = document.getElementById(`c${step.row}${step.col}`);
+            resultCell.classList.add('highlight-result');
+            resultCell.textContent = step.result;
+
+            // Update step indicator
+            document.getElementById('stepText').textContent =
+                `Calculating C[${step.row}][${step.col}]: Row ${step.row} of A × Column ${step.col} of B`;
+
+            // Update dots
+            document.querySelectorAll('.step-dot').forEach((dot, i) => {
+                dot.classList.remove('active', 'completed');
+                if (i < demoStep) dot.classList.add('completed');
+                if (i === demoStep) dot.classList.add('active');
+            });
+
+            // Show calculation
+            const aRow = A[step.row];
+            const bCol = [B[0][step.col], B[1][step.col], B[2][step.col]];
+
+            document.getElementById('calcDisplay').innerHTML = `
+                <div class="calc-step active">
+                    <span class="highlight-orange">Row ${step.row}: [${aRow.join(', ')}]</span> ·
+                    <span class="highlight-green">Col ${step.col}: [${bCol.join(', ')}]</span>
+                </div>
+                <div class="calc-step" style="margin-top: 15px;">
+                    = <span class="highlight-orange">${aRow[0]}</span>×<span class="highlight-green">${bCol[0]}</span> +
+                    <span class="highlight-orange">${aRow[1]}</span>×<span class="highlight-green">${bCol[1]}</span> +
+                    <span class="highlight-orange">${aRow[2]}</span>×<span class="highlight-green">${bCol[2]}</span>
+                </div>
+                <div class="calc-step" style="margin-top: 15px;">
+                    = ${aRow[0]*bCol[0]} + ${aRow[1]*bCol[1]} + ${aRow[2]*bCol[2]}
+                    = <span class="highlight-purple" style="font-size: 1.3em;">${step.result}</span>
+                </div>
+            `;
+        }
+
+        function resetDemo() {
+            demoStep = -1;
+            clearHighlights();
+            ['c00', 'c01', 'c10', 'c11'].forEach(id => {
+                document.getElementById(id).textContent = '?';
+            });
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                dot.classList.remove('active', 'completed');
+            });
+            document.getElementById('stepText').textContent = 'Click "Next Step" to begin';
+            document.getElementById('calcDisplay').textContent = 'Press "Next Step" to see how each result cell is calculated';
+            document.getElementById('nextStepBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>

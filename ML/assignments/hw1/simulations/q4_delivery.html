@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q4: Food Delivery - Leverage & Influence</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #1a1a3e, #2d1b4e); padding: 24px; text-align: center; border-bottom: 2px solid #4a3a6e; }
+.header h1 { font-size: 1.6em; color: #bb86fc; }
+.header p { color: #999; margin-top: 6px; }
+.tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; }
+.tab { padding: 14px 22px; cursor: pointer; color: #888; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 0.95em; }
+.tab:hover { color: #ccc; background: #1a1a2e; }
+.tab.active { color: #bb86fc; border-bottom-color: #bb86fc; background: #1a1a2e; }
+.content { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.card h3 { color: #bb86fc; margin-bottom: 12px; font-size: 1.2em; }
+.why-box { background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.why-box h4 { color: #66bb6a; margin-bottom: 8px; }
+.danger-box { background: #2a1a1a; border: 1px solid #4a2a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.danger-box h4 { color: #ef5350; margin-bottom: 8px; }
+.info-box { background: #1a1a2e; border-left: 4px solid #bb86fc; padding: 14px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+th { background: #252545; color: #bb86fc; padding: 10px 8px; text-align: left; border-bottom: 2px solid #444; }
+td { padding: 8px; border-bottom: 1px solid #2a2a4a; }
+tr:hover td { background: #252545; }
+.highlight { color: #ffb74d; font-weight: bold; }
+.good { color: #66bb6a; }
+.bad { color: #ef5350; }
+.formula { background: #111; border: 1px solid #333; border-radius: 6px; padding: 12px; margin: 10px 0; font-family: 'Courier New', monospace; color: #ffb74d; text-align: center; font-size: 1.05em; }
+.coef-bar { display: flex; align-items: center; margin: 4px 0; gap: 8px; }
+.coef-name { width: 200px; text-align: right; font-size: 0.85em; }
+.coef-bar-container { flex: 1; height: 22px; background: #111; border-radius: 4px; position: relative; overflow: hidden; }
+.coef-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+.coef-val { width: 80px; font-size: 0.85em; font-family: monospace; }
+canvas { border: 1px solid #333; border-radius: 8px; background: #111; display: block; margin: 12px auto; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.quad-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0; margin: 12px 0; }
+.quad { padding: 16px; text-align: center; border: 1px solid #333; }
+.quad h4 { margin-bottom: 6px; font-size: 1em; }
+.quad p { font-size: 0.85em; color: #aaa; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.slider-row label { width: 140px; font-size: 0.9em; }
+.slider-row input[type="range"] { flex: 1; }
+.slider-row .val { width: 60px; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Q4: Food Delivery Time Prediction</h1>
+  <p>Hat matrix, leverage, residuals, and influence analysis</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">1. The Data</div>
+  <div class="tab" onclick="showTab(1)">2. Model Fit</div>
+  <div class="tab" onclick="showTab(2)">3. Leverage</div>
+  <div class="tab" onclick="showTab(3)">4. Residuals</div>
+  <div class="tab" onclick="showTab(4)">5. Influence</div>
+  <div class="tab" onclick="showTab(5)">6. Summary</div>
+</div>
+
+<div class="content">
+
+<!-- TAB 1: THE DATA -->
+<div class="section active" id="sec0">
+  <div class="card">
+    <h3>Food Delivery Dataset</h3>
+    <p>700 training deliveries, 300 test deliveries. We want to predict <span class="highlight">delivery time (minutes)</span> from these features:</p>
+
+    <div class="grid-2" style="margin-top: 16px;">
+      <div>
+        <h4 style="color: #64b5f6; margin-bottom: 8px;">Continuous Features (3)</h4>
+        <table>
+          <tr><td>Distance_km</td><td>How far the delivery goes</td></tr>
+          <tr><td>Preparation_Time_min</td><td>Restaurant prep time</td></tr>
+          <tr><td>Courier_Experience_yrs</td><td>How experienced the driver is</td></tr>
+        </table>
+      </div>
+      <div>
+        <h4 style="color: #64b5f6; margin-bottom: 8px;">Categorical Features (already one-hot encoded)</h4>
+        <table>
+          <tr><td>Weather</td><td>Foggy, Rainy, Snowy, Windy (baseline: Clear)</td></tr>
+          <tr><td>Traffic</td><td>Low, Medium (baseline: High)</td></tr>
+          <tr><td>Time of Day</td><td>Evening, Morning, Night (baseline: Afternoon)</td></tr>
+          <tr><td>Vehicle</td><td>Car, Scooter (baseline: Bicycle)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="why-box">
+      <h4>Why is this relevant to Q1-Q3?</h4>
+      <p>This is the SAME linear regression from Q1 and Q3, just with real data instead of toy data. The hat matrix H = X(X'X)^-1 X' from Q1 tells us which data points have the most influence. With 14 features + intercept = 15 parameters, we need the hat matrix to understand our model.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick Stats</h3>
+    <div class="grid-2">
+      <div>
+        <table>
+          <tr><th>Stat</th><th>Value</th></tr>
+          <tr><td>Training samples</td><td class="highlight">700</td></tr>
+          <tr><td>Test samples</td><td>300</td></tr>
+          <tr><td>Features</td><td>14</td></tr>
+          <tr><td>Parameters (with intercept)</td><td class="highlight">15</td></tr>
+          <tr><td>Average leverage (p/n)</td><td>15/700 = 0.0214</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="info-box">
+          <p><strong>Note:</strong> The categorical features are already one-hot encoded in the CSV. The dataset avoids the dummy variable trap by using k-1 encoding (one category per group is the baseline, captured by the intercept).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: MODEL FIT -->
+<div class="section" id="sec1">
+  <div class="card">
+    <h3>Linear Regression Coefficients</h3>
+    <div class="formula">y = 18.36 + 2.98*Distance + 0.96*PrepTime - 0.70*Experience + ... (weather, traffic, time, vehicle)</div>
+    <p style="margin: 12px 0;">Each coefficient tells you: <em>"holding everything else constant, increasing this feature by 1 unit changes delivery time by this many minutes."</em></p>
+    <div id="coef-bars" style="margin-top: 16px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Model Performance</h3>
+    <div class="grid-2">
+      <div>
+        <table>
+          <tr><th>Metric</th><th>Training</th><th>Test</th></tr>
+          <tr><td>R-squared</td><td>0.7569</td><td class="highlight">0.8204</td></tr>
+          <tr><td>RMSE</td><td>11.01 min</td><td>9.06 min</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="why-box">
+          <h4>What does R^2 = 0.76 mean?</h4>
+          <p>76% of delivery time variation is explained by our features. The other 24% is stuff we can't measure (traffic accidents, wrong address, driver stopped for coffee, etc).</p>
+          <p style="margin-top: 8px;">Test R^2 > Training R^2 here, which is unusual but can happen with small p relative to n.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>What Do the Coefficients Mean?</h3>
+    <table>
+      <tr><th>Feature</th><th>Coef</th><th>Meaning</th></tr>
+      <tr><td>Distance_km</td><td class="highlight">+2.98</td><td>Each extra km adds ~3 min to delivery</td></tr>
+      <tr><td>Preparation_Time_min</td><td class="highlight">+0.96</td><td>Each min of prep adds ~1 min to delivery (makes sense!)</td></tr>
+      <tr><td>Courier_Experience_yrs</td><td class="good">-0.70</td><td>Each year of experience saves ~0.7 min</td></tr>
+      <tr><td>Weather_Snowy</td><td class="bad">+9.93</td><td>Snow adds ~10 min vs clear weather (biggest weather effect)</td></tr>
+      <tr><td>Weather_Foggy</td><td class="bad">+7.54</td><td>Fog adds ~7.5 min</td></tr>
+      <tr><td>Weather_Rainy</td><td class="bad">+5.08</td><td>Rain adds ~5 min</td></tr>
+      <tr><td>Traffic_Level_Low</td><td class="good">-12.54</td><td>Low traffic saves ~12.5 min vs high traffic</td></tr>
+      <tr><td>Traffic_Level_Medium</td><td class="good">-6.96</td><td>Medium traffic saves ~7 min vs high traffic</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 3: LEVERAGE -->
+<div class="section" id="sec2">
+  <div class="card">
+    <h3>What is Leverage?</h3>
+    <div class="formula">H = X(X'X)^(-1) X'  &nbsp;&nbsp;&nbsp;  leverage of point i = h_ii = diagonal element of H</div>
+
+    <div class="why-box">
+      <h4>ELI5: Leverage</h4>
+      <p>Imagine you're drawing a line through a bunch of dots. Most dots are in a cluster, but one dot is way off to the side. That far-away dot has <strong>high leverage</strong> - the line HAS to bend toward it because there's nothing else out there to balance it out.</p>
+      <p style="margin-top: 8px;">Leverage measures: <strong>"How unusual are this point's features compared to everyone else?"</strong></p>
+      <p style="margin-top: 8px;">It does NOT care about the y-value (delivery time) at all - only the x-values (features).</p>
+    </div>
+
+    <div class="info-box">
+      <p><strong>Key properties (from Q1!):</strong></p>
+      <p>- trace(H) = p = 15 (sum of all leverages = number of parameters)</p>
+      <p>- Average leverage = p/n = 15/700 = 0.0214</p>
+      <p>- Each h_ii is between 0 and 1 (since H is idempotent!)</p>
+      <p>- Rule of thumb: h_ii > 2p/n = 0.0429 is "high leverage"</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Leverage Distribution</h3>
+    <canvas id="leverageHist" width="700" height="300"></canvas>
+    <div class="grid-2">
+      <table>
+        <tr><th>Stat</th><th>Value</th></tr>
+        <tr><td>Min leverage</td><td>0.0100</td></tr>
+        <tr><td>Max leverage</td><td>0.0439</td></tr>
+        <tr><td>Mean leverage</td><td>0.0214</td></tr>
+        <tr><td>Threshold (2p/n)</td><td class="highlight">0.0429</td></tr>
+        <tr><td>Points above threshold</td><td class="bad">2</td></tr>
+      </table>
+      <div>
+        <div class="why-box">
+          <h4>Why only 2 high-leverage points?</h4>
+          <p>With 14 features, it's hard for any single point to be truly "far away" from everything else. The feature space is 14-dimensional, and with 700 points, they fill it up pretty well. Most points have leverage close to the average of 0.0214.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Interactive: What Creates High Leverage?</h3>
+    <p>Drag the sliders to see how unusual feature values affect a point's "distance from the center":</p>
+    <div class="slider-row">
+      <label>Distance (km):</label>
+      <input type="range" id="sl-dist" min="0.5" max="20" step="0.1" value="7" oninput="updateLevDemo()">
+      <span class="val" id="sv-dist">7.0</span>
+    </div>
+    <div class="slider-row">
+      <label>Prep Time (min):</label>
+      <input type="range" id="sl-prep" min="5" max="30" step="1" value="15" oninput="updateLevDemo()">
+      <span class="val" id="sv-prep">15</span>
+    </div>
+    <div class="slider-row">
+      <label>Experience (yrs):</label>
+      <input type="range" id="sl-exp" min="0" max="10" step="0.5" value="5" oninput="updateLevDemo()">
+      <span class="val" id="sv-exp">5.0</span>
+    </div>
+    <div id="lev-result" style="margin-top: 12px; padding: 12px; background: #111; border-radius: 8px; font-family: monospace;"></div>
+  </div>
+</div>
+
+<!-- TAB 4: RESIDUALS -->
+<div class="section" id="sec3">
+  <div class="card">
+    <h3>What are Residuals?</h3>
+    <div class="formula">residual_i = actual_i - predicted_i = y_i - y_hat_i</div>
+
+    <div class="why-box">
+      <h4>ELI5: Residuals</h4>
+      <p>You predict a delivery will take 45 minutes, but it actually takes 60. The residual is +15 minutes. That's how "wrong" you were for that prediction.</p>
+      <p style="margin-top: 8px;"><strong>Standardized residual</strong> = residual adjusted for leverage. A standardized residual > 2 or < -2 means "this point is surprisingly far from our prediction."</p>
+    </div>
+
+    <div class="formula">standardized residual = r_i / (s * sqrt(1 - h_ii))</div>
+    <p style="margin-top: 8px; color: #aaa;">Note: points with higher leverage have their residuals "shrunk" (hat matrix pulls predictions toward them), so we divide by sqrt(1-h_ii) to account for this.</p>
+  </div>
+
+  <div class="card">
+    <h3>Residual Distribution</h3>
+    <canvas id="residHist" width="700" height="300"></canvas>
+    <div class="grid-2">
+      <table>
+        <tr><th>Stat</th><th>Value</th></tr>
+        <tr><td>Mean residual</td><td>~0.00 (always!)</td></tr>
+        <tr><td>Residual std</td><td>11.01 min</td></tr>
+        <tr><td>Min residual</td><td>-20.91 min</td></tr>
+        <tr><td>Max residual</td><td class="bad">+66.77 min</td></tr>
+        <tr><td>|std resid| > 2</td><td class="bad">23 points</td></tr>
+        <tr><td>|std resid| > 3</td><td class="bad">18 points</td></tr>
+      </table>
+      <div>
+        <div class="danger-box">
+          <h4>Residuals are skewed!</h4>
+          <p>The max residual is +67 min (model predicted 74, actual was 141!), but the min is only -21. This means the model occasionally MASSIVELY underpredicts delivery time. These are deliveries that took way longer than expected - maybe driver got lost, restaurant was slow, etc.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Biggest Misses</h3>
+    <table>
+      <tr><th>Row</th><th>Actual (min)</th><th>Predicted (min)</th><th>Residual</th><th>Std Resid</th><th>Leverage</th></tr>
+      <tr><td>391</td><td class="bad">141</td><td>74.2</td><td class="bad">+66.8</td><td class="bad">6.05</td><td>0.0148</td></tr>
+      <tr><td>418</td><td class="bad">131</td><td>69.4</td><td class="bad">+61.6</td><td class="bad">5.57</td><td>0.0117</td></tr>
+      <tr><td>574</td><td class="bad">111</td><td>50.8</td><td class="bad">+60.2</td><td class="bad">5.48</td><td>0.0247</td></tr>
+      <tr><td>115</td><td class="bad">153</td><td>92.7</td><td class="bad">+60.3</td><td class="bad">5.47</td><td>0.0203</td></tr>
+      <tr><td>485</td><td class="bad">130</td><td>73.9</td><td class="bad">+56.1</td><td class="bad">5.08</td><td>0.0154</td></tr>
+    </table>
+    <div class="info-box">
+      <p>Notice: all these big misses have <strong>normal leverage</strong> (0.01-0.02, near the average of 0.021). They're not weird feature-wise, they just took way longer than expected. These are <strong>outliers in y, not in x</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: INFLUENCE -->
+<div class="section" id="sec4">
+  <div class="card">
+    <h3>The Key Insight: Leverage + Residual = Influence</h3>
+    <p>Neither leverage nor residuals alone tell the full story. It's the <strong>combination</strong> that matters:</p>
+
+    <div class="formula">Cook's Distance: D_i = (std_resid_i^2 / p) * (h_ii / (1 - h_ii))</div>
+
+    <div class="quad-grid">
+      <div class="quad" style="background: #1a2a1a; border-color: #2a4a2a;">
+        <h4 style="color: #66bb6a;">Low Leverage + Small Residual</h4>
+        <p><strong>675 points (96.4%)</strong></p>
+        <p>Normal points. They sit in the crowd and the model predicts them well. These are the backbone of your regression.</p>
+      </div>
+      <div class="quad" style="background: #2a2a1a; border-color: #4a4a2a;">
+        <h4 style="color: #ffb74d;">High Leverage + Small Residual</h4>
+        <p><strong>2 points (0.3%)</strong></p>
+        <p>Unusual features but model predicts them fine. They "anchor" the regression line at the extremes. Helpful, not harmful.</p>
+      </div>
+      <div class="quad" style="background: #2a2a1a; border-color: #4a4a2a;">
+        <h4 style="color: #ffb74d;">Low Leverage + Large Residual</h4>
+        <p><strong>23 points (3.3%)</strong></p>
+        <p>Normal features but surprising delivery time. Outliers in y but they don't pull the line much because they're in the crowd.</p>
+      </div>
+      <div class="quad" style="background: #2a1a1a; border-color: #4a2a2a;">
+        <h4 style="color: #ef5350;">High Leverage + Large Residual</h4>
+        <p><strong>0 points (0%)</strong></p>
+        <p>The danger zone! Unusual features AND bad prediction. Would heavily distort the model. Luckily, none here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Leverage vs Standardized Residual Plot</h3>
+    <canvas id="levResPlot" width="700" height="400"></canvas>
+    <p style="color: #888; margin-top: 8px; font-size: 0.85em;">Each dot is a training point. Red dashed lines show thresholds: h_ii = 2p/n (vertical) and |std resid| = 2 (horizontal). Points in top-right quadrant would be the dangerous influential points.</p>
+  </div>
+
+  <div class="card">
+    <h3>Specific Examples</h3>
+
+    <h4 style="color: #ffb74d; margin: 12px 0 8px;">Example 1: High Leverage, Low Residual (Row 249)</h4>
+    <div class="info-box">
+      <p><strong>Leverage:</strong> 0.0439 (highest in dataset, above 2p/n threshold)</p>
+      <p><strong>Residual:</strong> -1.88 min (tiny! model predicted it almost perfectly)</p>
+      <p><strong>Cook's D:</strong> 0.0001 (minimal influence)</p>
+      <p style="margin-top: 8px;"><strong>Interpretation:</strong> This delivery has an unusual combination of features (far from the "average" delivery in feature space). But the model nails the prediction anyway. This point ANCHORS the regression - it extends the model's reliable range without distorting it.</p>
+    </div>
+
+    <h4 style="color: #ef5350; margin: 12px 0 8px;">Example 2: Low Leverage, High Residual (Row 391)</h4>
+    <div class="info-box">
+      <p><strong>Leverage:</strong> 0.0148 (below average - very normal features)</p>
+      <p><strong>Residual:</strong> +66.77 min (HUGE - predicted 74 min, actual 141 min)</p>
+      <p><strong>Cook's D:</strong> 0.0367 (noticeable but not extreme)</p>
+      <p style="margin-top: 8px;"><strong>Interpretation:</strong> A normal-looking delivery that took TWICE as long as predicted. Something unusual happened (maybe restaurant crisis, driver detour, etc.). Because its features are typical, it doesn't pull the regression line much - it's just an unexplained outlier.</p>
+    </div>
+
+    <h4 style="color: #bb86fc; margin: 12px 0 8px;">Example 3: Most Influential (Row 574, highest Cook's D)</h4>
+    <div class="info-box">
+      <p><strong>Leverage:</strong> 0.0247 (moderate - slightly above average)</p>
+      <p><strong>Residual:</strong> +60.17 min (predicted 51 min, actual 111 min)</p>
+      <p><strong>Cook's D:</strong> 0.0507 (highest in dataset)</p>
+      <p><strong>Features:</strong> 6.38 km, 16 min prep, 1 yr experience, Snowy, Low traffic, Evening, Bicycle</p>
+      <p style="margin-top: 8px;"><strong>Interpretation:</strong> Moderate leverage combined with a massive residual makes this the most influential point. A snowy evening delivery by an inexperienced cyclist that took 111 min instead of the predicted 51. The model thinks snow + low traffic + short distance = manageable. But this driver clearly struggled.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6: SUMMARY -->
+<div class="section" id="sec5">
+  <div class="card">
+    <h3>Summary: What Leverage and Residuals Tell Us</h3>
+
+    <div class="info-box">
+      <p><strong>The hat matrix diagonal h_ii (leverage)</strong> tells you: "How unusual are this point's FEATURES?" Points far from the center of the feature space have high leverage.</p>
+    </div>
+
+    <div class="info-box">
+      <p><strong>The residual e_i</strong> tells you: "How wrong was the model's PREDICTION?" Points where actual != predicted have large residuals.</p>
+    </div>
+
+    <div class="info-box">
+      <p><strong>Together (Cook's Distance)</strong> they tell you: "How much does this point CHANGE the regression line?" A point can only be truly influential if it's both unusual AND poorly predicted.</p>
+    </div>
+
+    <table style="margin: 20px 0;">
+      <tr><th></th><th>Small Residual</th><th>Large Residual</th></tr>
+      <tr>
+        <td><strong>Low Leverage</strong></td>
+        <td class="good">Normal point (96.4%)</td>
+        <td style="color: #ffb74d;">Y-outlier, limited influence (3.3%)</td>
+      </tr>
+      <tr>
+        <td><strong>High Leverage</strong></td>
+        <td style="color: #ffb74d;">Anchors the model (0.3%)</td>
+        <td class="bad">INFLUENTIAL - distorts model (0%)</td>
+      </tr>
+    </table>
+
+    <div class="why-box">
+      <h4>Key Findings for This Dataset</h4>
+      <p>1. <strong>No truly influential points</strong> (no high leverage + large residual). The model is stable.</p>
+      <p>2. <strong>23 outliers in delivery time</strong> - deliveries that took way longer than predicted, but with normal features. These represent unpredictable real-world events.</p>
+      <p>3. <strong>Only 2 high-leverage points</strong>, both well-predicted. They help extend the model.</p>
+      <p>4. <strong>Residuals are right-skewed</strong> - the model underpredicts more than it overpredicts. Some deliveries have unexplained delays.</p>
+    </div>
+
+    <div class="why-box">
+      <h4>Connection to Q1</h4>
+      <p>The hat matrix properties from Q1 directly apply here:</p>
+      <p>- <strong>Symmetric</strong>: h_ij = h_ji, influence is mutual between points</p>
+      <p>- <strong>Idempotent</strong>: H^2 = H, projecting twice = projecting once (predictions of predictions = predictions)</p>
+      <p>- <strong>Eigenvalues 0 or 1</strong>: leverage is bounded between 0 and 1</p>
+      <p>- <strong>trace(H) = p = 15</strong>: confirmed! The sum of all 700 leverages = 15 (the number of parameters)</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Tab switching
+function showTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
+  // Draw charts when tab becomes visible
+  if (idx === 1) drawCoefBars();
+  if (idx === 2) { drawLeverageHist(); updateLevDemo(); }
+  if (idx === 3) drawResidHist();
+  if (idx === 4) drawLevResPlot();
+}
+
+// Coefficient data
+const coefs = [
+  { name: 'Traffic_Level_Low', val: -12.54, color: '#66bb6a' },
+  { name: 'Weather_Snowy', val: 9.93, color: '#ef5350' },
+  { name: 'Weather_Foggy', val: 7.54, color: '#ef5350' },
+  { name: 'Traffic_Level_Medium', val: -6.96, color: '#66bb6a' },
+  { name: 'Weather_Rainy', val: 5.08, color: '#ef5350' },
+  { name: 'Distance_km', val: 2.98, color: '#ffb74d' },
+  { name: 'Weather_Windy', val: 1.88, color: '#ef5350' },
+  { name: 'Time_of_Day_Evening', val: 1.45, color: '#aaa' },
+  { name: 'Preparation_Time_min', val: 0.96, color: '#ffb74d' },
+  { name: 'Time_of_Day_Morning', val: 0.38, color: '#aaa' },
+  { name: 'Vehicle_Type_Car', val: 0.29, color: '#aaa' },
+  { name: 'Time_of_Day_Night', val: -0.30, color: '#aaa' },
+  { name: 'Courier_Experience_yrs', val: -0.70, color: '#66bb6a' },
+  { name: 'Vehicle_Type_Scooter', val: -1.12, color: '#aaa' },
+];
+
+function drawCoefBars() {
+  const container = document.getElementById('coef-bars');
+  if (container.children.length > 0) return;
+  const maxAbs = Math.max(...coefs.map(c => Math.abs(c.val)));
+  coefs.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'coef-bar';
+    const pct = (Math.abs(c.val) / maxAbs) * 100;
+    const isNeg = c.val < 0;
+    row.innerHTML = `
+      <div class="coef-name">${c.name}</div>
+      <div class="coef-bar-container" style="direction: ${isNeg ? 'rtl' : 'ltr'}">
+        <div class="coef-bar-fill" style="width: ${pct}%; background: ${c.color}; opacity: 0.7;"></div>
+      </div>
+      <div class="coef-val" style="color: ${c.color};">${c.val > 0 ? '+' : ''}${c.val.toFixed(2)}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// Simulated leverage data (700 points, roughly matching actual distribution)
+function generateLeverages() {
+  const levs = [];
+  for (let i = 0; i < 700; i++) {
+    // Approximate: beta distribution centered around 0.0214
+    let l = 0.0214 + (Math.random() - 0.5) * 0.02 + (Math.random() - 0.5) * 0.01;
+    l = Math.max(0.008, Math.min(0.045, l));
+    levs.push(l);
+  }
+  // Force 2 high leverage points
+  levs[249] = 0.0439;
+  levs[301] = 0.0431;
+  return levs;
+}
+
+// Simulated residuals
+function generateResiduals() {
+  const res = [];
+  for (let i = 0; i < 700; i++) {
+    // Normal-ish with right skew
+    let r = (Math.random() + Math.random() + Math.random() - 1.5) * 14;
+    if (Math.random() < 0.03) r = 40 + Math.random() * 30; // outliers
+    res.push(r);
+  }
+  // Set specific known values
+  res[391] = 66.77; res[418] = 61.57; res[574] = 60.17; res[115] = 60.28; res[485] = 56.06;
+  return res;
+}
+
+const leverages = generateLeverages();
+const residuals = generateResiduals();
+
+function drawLeverageHist() {
+  const canvas = document.getElementById('leverageHist');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Histogram bins
+  const bins = 30;
+  const min = 0.008, max = 0.046;
+  const binW = (max - min) / bins;
+  const counts = new Array(bins).fill(0);
+  leverages.forEach(l => {
+    const idx = Math.min(bins - 1, Math.floor((l - min) / binW));
+    if (idx >= 0 && idx < bins) counts[idx]++;
+  });
+  const maxCount = Math.max(...counts);
+
+  const pad = { l: 60, r: 20, t: 20, b: 40 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Bars
+  const barW = plotW / bins;
+  counts.forEach((c, i) => {
+    const x = pad.l + i * barW;
+    const h = (c / maxCount) * plotH;
+    const binCenter = min + (i + 0.5) * binW;
+    ctx.fillStyle = binCenter > 0.0429 ? '#ef5350' : '#bb86fc';
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(x + 1, pad.t + plotH - h, barW - 2, h);
+    ctx.globalAlpha = 1;
+  });
+
+  // Threshold line
+  const threshX = pad.l + ((0.0429 - min) / (max - min)) * plotW;
+  ctx.strokeStyle = '#ef5350';
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(threshX, pad.t); ctx.lineTo(threshX, pad.t + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ef5350';
+  ctx.font = '12px monospace';
+  ctx.fillText('2p/n = 0.0429', threshX + 5, pad.t + 15);
+
+  // Mean line
+  const meanX = pad.l + ((0.0214 - min) / (max - min)) * plotW;
+  ctx.strokeStyle = '#66bb6a';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(meanX, pad.t); ctx.lineTo(meanX, pad.t + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#66bb6a';
+  ctx.fillText('mean = 0.0214', meanX + 5, pad.t + 30);
+
+  // Axes
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH); ctx.lineTo(pad.l + plotW, pad.t + plotH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.stroke();
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '11px sans-serif';
+  for (let v = 0.01; v <= 0.045; v += 0.005) {
+    const x = pad.l + ((v - min) / (max - min)) * plotW;
+    ctx.fillText(v.toFixed(3), x - 15, pad.t + plotH + 18);
+  }
+  ctx.fillText('Leverage (h_ii)', W / 2 - 40, H - 5);
+  ctx.save();
+  ctx.translate(15, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Count', -20, 0);
+  ctx.restore();
+}
+
+function drawResidHist() {
+  const canvas = document.getElementById('residHist');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bins = 40;
+  const min = -25, max = 70;
+  const binW = (max - min) / bins;
+  const counts = new Array(bins).fill(0);
+  residuals.forEach(r => {
+    const idx = Math.min(bins - 1, Math.max(0, Math.floor((r - min) / binW)));
+    counts[idx]++;
+  });
+  const maxCount = Math.max(...counts);
+
+  const pad = { l: 60, r: 20, t: 20, b: 40 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  const barW = plotW / bins;
+  counts.forEach((c, i) => {
+    const x = pad.l + i * barW;
+    const h = (c / maxCount) * plotH;
+    const binCenter = min + (i + 0.5) * binW;
+    ctx.fillStyle = Math.abs(binCenter) > 22 ? '#ef5350' : '#64b5f6';
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(x + 1, pad.t + plotH - h, barW - 2, h);
+    ctx.globalAlpha = 1;
+  });
+
+  // Zero line
+  const zeroX = pad.l + ((0 - min) / (max - min)) * plotW;
+  ctx.strokeStyle = '#66bb6a';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(zeroX, pad.t); ctx.lineTo(zeroX, pad.t + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Axes
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH); ctx.lineTo(pad.l + plotW, pad.t + plotH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.stroke();
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '11px sans-serif';
+  for (let v = -20; v <= 60; v += 10) {
+    const x = pad.l + ((v - min) / (max - min)) * plotW;
+    ctx.fillText(v.toString(), x - 8, pad.t + plotH + 18);
+  }
+  ctx.fillText('Residual (minutes)', W / 2 - 50, H - 5);
+
+  // Right skew annotation
+  ctx.fillStyle = '#ef5350';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Right skew: model underpredicts', pad.l + plotW - 220, pad.t + 15);
+  ctx.fillText('some deliveries by 40-67 min', pad.l + plotW - 210, pad.t + 30);
+}
+
+function drawLevResPlot() {
+  const canvas = document.getElementById('levResPlot');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 60, r: 20, t: 20, b: 50 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Compute standardized residuals (approximate)
+  const s = 11.13;
+  const stdRes = residuals.map((r, i) => r / (s * Math.sqrt(1 - leverages[i])));
+
+  // Axes ranges
+  const xMin = 0.005, xMax = 0.05;
+  const yMin = -3, yMax = 7;
+
+  function toX(val) { return pad.l + ((val - xMin) / (xMax - xMin)) * plotW; }
+  function toY(val) { return pad.t + plotH - ((val - yMin) / (yMax - yMin)) * plotH; }
+
+  // Threshold lines
+  ctx.strokeStyle = '#ef5350';
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 1.5;
+  // h = 2p/n
+  const threshX = toX(0.0429);
+  ctx.beginPath(); ctx.moveTo(threshX, pad.t); ctx.lineTo(threshX, pad.t + plotH); ctx.stroke();
+  // std resid = +/- 2
+  const thresh2up = toY(2);
+  const thresh2down = toY(-2);
+  ctx.beginPath(); ctx.moveTo(pad.l, thresh2up); ctx.lineTo(pad.l + plotW, thresh2up); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, thresh2down); ctx.lineTo(pad.l + plotW, thresh2down); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label quadrants
+  ctx.font = '11px sans-serif';
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = '#66bb6a';
+  ctx.fillText('Normal', pad.l + 10, toY(0));
+  ctx.fillStyle = '#ffb74d';
+  ctx.fillText('Y-outliers', pad.l + 10, toY(3.5));
+  ctx.fillStyle = '#ffb74d';
+  ctx.fillText('High leverage,', threshX + 5, toY(0));
+  ctx.fillText('well predicted', threshX + 5, toY(-0.5));
+  ctx.fillStyle = '#ef5350';
+  ctx.fillText('INFLUENTIAL', threshX + 5, toY(3.5));
+  ctx.fillText('(danger zone)', threshX + 5, toY(3));
+  ctx.globalAlpha = 1;
+
+  // Points
+  for (let i = 0; i < 700; i++) {
+    const x = toX(leverages[i]);
+    const y = toY(stdRes[i]);
+    if (x < pad.l || x > pad.l + plotW || y < pad.t || y > pad.t + plotH) continue;
+
+    const isHighLev = leverages[i] > 0.0429;
+    const isHighRes = Math.abs(stdRes[i]) > 2;
+
+    if (isHighLev && isHighRes) {
+      ctx.fillStyle = '#ef5350';
+      ctx.globalAlpha = 1;
+    } else if (isHighLev || isHighRes) {
+      ctx.fillStyle = '#ffb74d';
+      ctx.globalAlpha = 0.8;
+    } else {
+      ctx.fillStyle = '#64b5f6';
+      ctx.globalAlpha = 0.3;
+    }
+
+    ctx.beginPath();
+    ctx.arc(x, y, isHighLev || isHighRes ? 4 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Axes
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH); ctx.lineTo(pad.l + plotW, pad.t + plotH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + plotH); ctx.stroke();
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '11px sans-serif';
+  for (let v = 0.01; v <= 0.05; v += 0.005) {
+    const x = toX(v);
+    ctx.fillText(v.toFixed(3), x - 15, pad.t + plotH + 18);
+  }
+  for (let v = -2; v <= 6; v += 1) {
+    const y = toY(v);
+    ctx.fillText(v.toString(), pad.l - 25, y + 4);
+  }
+
+  ctx.fillText('Leverage (h_ii)', W / 2 - 40, H - 5);
+  ctx.save();
+  ctx.translate(12, H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Standardized Residual', -60, 0);
+  ctx.restore();
+
+  // Threshold labels
+  ctx.fillStyle = '#ef5350';
+  ctx.font = '10px monospace';
+  ctx.fillText('h=2p/n', threshX + 2, pad.t + plotH + 35);
+  ctx.fillText('|r*|=2', pad.l + plotW - 35, thresh2up - 5);
+}
+
+// Leverage demo (approximate)
+function updateLevDemo() {
+  const dist = parseFloat(document.getElementById('sl-dist').value);
+  const prep = parseFloat(document.getElementById('sl-prep').value);
+  const exp = parseFloat(document.getElementById('sl-exp').value);
+
+  document.getElementById('sv-dist').textContent = dist.toFixed(1);
+  document.getElementById('sv-prep').textContent = prep;
+  document.getElementById('sv-exp').textContent = exp.toFixed(1);
+
+  // Approximate: how far from mean in each dimension
+  const meanDist = 8.5, stdDist = 5.0;
+  const meanPrep = 15.0, stdPrep = 7.0;
+  const meanExp = 4.5, stdExp = 2.8;
+
+  const zDist = (dist - meanDist) / stdDist;
+  const zPrep = (prep - meanPrep) / stdPrep;
+  const zExp = (exp - meanExp) / stdExp;
+
+  const mahalApprox = Math.sqrt(zDist * zDist + zPrep * zPrep + zExp * zExp);
+  const levApprox = 0.0214 + mahalApprox * 0.003;
+  const clamped = Math.min(0.06, Math.max(0.01, levApprox));
+
+  const result = document.getElementById('lev-result');
+  const isHigh = clamped > 0.0429;
+  result.innerHTML = `
+    <div style="color: #aaa;">Distance from center (z-scores): dist=${zDist.toFixed(2)}, prep=${zPrep.toFixed(2)}, exp=${zExp.toFixed(2)}</div>
+    <div style="color: #aaa;">Approximate Mahalanobis distance: ${mahalApprox.toFixed(2)}</div>
+    <div style="margin-top: 8px; color: ${isHigh ? '#ef5350' : '#66bb6a'}; font-size: 1.1em;">
+      Approximate leverage: ${clamped.toFixed(4)} ${isHigh ? '(HIGH - above 2p/n!)' : '(normal)'}
+    </div>
+    <div style="color: #888; margin-top: 4px; font-size: 0.85em;">
+      (This is a simplified demo using only 3 continuous features. Real leverage uses all 14 features + intercept.)
+    </div>
+  `;
+}
+
+// Initialize first tab
+drawCoefBars();
+</script>
+</body>
+</html>

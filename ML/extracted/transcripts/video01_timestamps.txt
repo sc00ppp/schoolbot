@@ -1,0 +1,704 @@
+[00:00] Okay. I should be recording now. Can everybody online hear me? Maybe you do a thumbs up
+[00:13] reaction if you can hear me online please. All right, great. Thank you. Okay. People are
+[00:20] still coming in online. People are still coming in in person. It's the first day of class.
+[00:24] January. I mean, maybe I'll just give everybody another minute or two. It's the first day.
+[00:32] Yes, the recordings will be shared. I will go over the syllabus. Okay. This is my first time
+[00:58] teaching a hybrid class too, by the way, for everybody. So I'm going to be trying to teach and also
+[01:04] watch the chat and stuff. It's a, yeah, feel free. By the way, for those of you who are on Zoom to
+[01:10] like unmute yourself and ask questions. And I will repeat your question for the people who are in
+[01:16] person. I've never had to do a hybrid thing before. I've always either been in person or
+[01:23] just strictly on Zoom. So it's a new thing for me to juggle both of these at once. So okay.
+[01:37] Okay.
+[02:23] I'll give everybody, I'm still like head meeting everybody. I'll give everybody one more minute.
+[02:38] Okay.
+[02:52] Okay. I'm going to go ahead and get started then. I think there's only about two-thirds of the people
+[03:00] online are actually in the room, but I'll try to admit them as they come in.
+[03:05] Hi, everybody. Welcome to CS5805. My name is Steve Flamia. I'm your instructor. So today,
+[03:16] real gentle. Today, we're just going to go over the syllabus. And I'll give you like a really
+[03:22] brief overview of what this course is going to be about and what's expected of you.
+[03:28] So yeah, and there'll be time to ask questions. For those of you who are joining online, please,
+[03:38] you know, I've got about as many people in person as I do online. It's probably quite natural
+[03:45] for me to engage with them. So if I'm not paying attention to you or something, I've given you
+[03:50] the ability to just unmute yourself, just unmute yourself and say something to make sure that I
+[03:56] pay attention. Okay. So let's get started. So I just want to first go over the syllabus,
+[04:03] just the absolute basics. This is exactly as it is on Canvas, which you can go and read. But
+[04:10] inevitably, as a professor, you may or may not know this. You get, you know, 15 at least emails from
+[04:16] students asking questions that are already answered on the syllabus. So I'm hoping to bring that down to,
+[04:21] you know, maybe only 10 or 5 emails by going explicitly over the syllabus. So this class,
+[04:30] those of you who are here in person know already that this is in 3140, Tuesdays and Thursdays,
+[04:36] 330, so 445. It's also, wait, why is this not showing up? Oh, I forgot to say, there's a,
+[04:43] yeah, I should say what the Zoom link is on there. I'm not sure why it doesn't say the Zoom
+[04:49] link there. I will update this at the end of this class. I sent out the announcement with the Zoom
+[04:55] link. So there's also a Zoom link. My office hours are going to be Tuesdays on the same floor down
+[05:02] at that end of the building. I will also put in a Zoom link for that as well when I update these
+[05:07] a little bit later. 145 to 3PM on Tuesdays. There is a TA. Her name is Erin Wineka. I think I said
+[05:18] that correctly. And she will be doing office hours via Zoom. I'm not exactly sure what those office
+[05:26] hours are yet. I'm meeting with her tomorrow to finalize that and to finalize the number of office
+[05:32] hours, but she will be the TA. Okay, so that's us. You can reach us here. In terms of resources for
+[05:40] this course, there is no required textbook, but there are several texts that we will be using
+[05:48] and drawing material from. And a lot of this material, so everything that we cover in this course
+[05:54] is going to be foundational aspects. We're not going to get to the cutting edge of machine learning
+[06:01] in this course. There is a second semester follow-up course. If you were interested in going further
+[06:06] in understanding machine learning, which will get you closer to the frontier, there are also several
+[06:11] courses that are intended to be more focused topic areas like natural language processing
+[06:18] and things like this. So this is a first course for people who need to understand foundations
+[06:24] of machine learning. And so this material is actually quite widely available. So even if you don't
+[06:29] like any of these textbooks, you can also find it much of this material in other textbooks as well.
+[06:36] So these are the textbooks by, oh, I need to continue admitting people.
+[06:45] Yeah, so introduction to statistical learning with applications in Python by James,
+[06:49] Witten, Hasty, Tib, Shorani, and Taylor. This book by Bishop. Mathematics for machine learning.
+[06:55] I'll call this one out especially. If anybody here is concerned that they don't have the
+[07:01] mathematical prerequisites, this is a great book. There's a free version. So all of these have
+[07:07] the property that there are free versions of these books available online. You can also get
+[07:12] like a for purchase version or like an e-text book as well for purchase, but they're essentially
+[07:19] equivalent freely available versions online. That's why I like these books. So yeah, so in particular,
+[07:27] Mathematics for machine learning by Dyson Roth, Faisal, and Ong is a great book. It covers essentially
+[07:36] all, so you know, what is machine learning? I like to joke somewhat pejoratively. The machine learning
+[07:41] is basically, it's just a little bit of calculus, a little bit of probability theory, maybe some
+[07:49] graph theory and a lot of data. And you know, there's some truth to that. So if you're uncomfortable
+[07:55] with linear algebra, if you're uncomfortable with calculus and probability theory, this is a great
+[08:01] place to brush up on that. We will be doing a little bit of brushing up as we go, but this is not
+[08:07] a math course. So yeah, sorry, somebody did somebody unmute or has a question. Go ahead, unmute yourself.
+[08:12] I don't have a question. Can you hear me please? Yes, I can hear you. So for those thinking this course,
+[08:18] like coming from like this is social science background. They don't have all the math, you know,
+[08:22] like the engineering maths for, I mean, what does I know if you had to take calculus, linear algebra,
+[08:30] and all of those things, it takes like multiple semesters to cover all that at their specific topics
+[08:36] that we should focus on to be comfortable with this. But the question is, yeah, so the question is,
+[08:43] are there specific topics that we need to focus on if we want to do well in this course? And maybe
+[08:48] our background is not so math intensive. I would say the most important ones are calculus and linear
+[08:54] algebra. Those are the two most important ones. A close third would be probability theory because
+[09:00] we're going to be using some methods of probabilistic machine learning as well. So that textbook,
+[09:08] I have actually what I've been, I'm not sure you got my question back. What I, what I meant is,
+[09:16] so these are three different causes that takes people like multiple semesters to complete. So if we
+[09:22] had to get these what specific like key areas or topics within, let's say calculus, what should I
+[09:30] focus in on calculus linear algebra, what should I focus on? Because I'm actually gonna come at the breath.
+[09:37] Let's say you're trying to compress. So if I, let me try to repeat the question again, I don't
+[09:44] know if anybody who's in the room can hear that. Raise your hand if you can hear it clearly.
+[09:49] All the way over there, probably not. Can you hear the question clearly? No, okay, I'll try to repeat
+[09:55] the question for you. And maybe next time I'll try to figure out how to get audio set up so that
+[10:01] when people online ask questions, everybody here can hear it. So the question is it can take multiple
+[10:07] semesters to get enough math background to take this course. What should I focus on?
+[10:15] That's a hard question because I don't think it's possible to compress all of those things into
+[10:23] something that you can simply review. But I would say differential calculus is probably the most
+[10:29] important one. You should be able to take gradients and Laplacians or Jacobians of functions. So
+[10:34] functions of multiple variables, including vector valued functions, you should be able to take
+[10:39] gradients or at least understand what those gradients are doing geometrically. That's probably the
+[10:45] most important one. You should be able to solve systems of linear equations and understand
+[10:51] basic properties of matrices like concepts with respect to matrices like determinants,
+[10:57] ranks, inverses, things like this. With probability theory, you should understand the difference between
+[11:07] total probabilities, marginal probabilities, and conditional probabilities and understand the
+[11:12] laws of conditional probability theory in particular, base theorem. That's the absolute bare minimum.
+[11:18] Like if you don't know, if you've not at least heard of that stuff, this is probably not,
+[11:23] like it's true that the only technical prerequisite for this course is graduate standing. But if
+[11:29] nothing that I just said makes any sense to you and you've never seen it before, I think you
+[11:35] probably are in the wrong course. You probably need to do some background studying before you can
+[11:43] take this course. That's my feeling. I wouldn't, I mean, maybe come see me during office hours.
+[11:49] If nothing that I just said makes any sense and we'll try to figure out if it makes sense for
+[11:53] you to try to take this course. Okay? Then anybody's like terrified by those words. I mean,
+[11:59] there's no need to stay for the, for the next hour, 10 minutes or whatever. I won't be offended.
+[12:05] Okay, so yeah, so out of this list of textbooks, I do want to just highlight the mathematics for
+[12:11] machine learning one as a great source for reviewing all these methods that I just mentioned.
+[12:19] Right. Okay. You know, I have some slides about this stuff too.
+[12:26] The learning goals are basically like I said, we're trying to build a foundation so that you can
+[12:30] either apply machine learning, you know, some basic routines from scratch or build machine learning
+[12:38] solutions to programming problems using libraries. So, you know, things that other people have coded.
+[12:44] So you're not expected to get to the frontier of machine learning through this course.
+[12:48] But you are, we hope going to leave this course with a familiarity of the breadth of techniques that
+[12:55] are available in machine learning and awareness of the, you know, a strengthening of the mathematical
+[13:01] and computer science concepts that are used throughout machine learning. You should be able to get
+[13:06] background knowledge that will help you understand the next steps. So this should prep you if you
+[13:11] do want to go further and take one of the more specialized courses like the natural language processing
+[13:15] course or the second, the 5806, the follow on course from this one. You should be able to formulate
+[13:23] real world problems as things that can be solved using machine learning. You should be able to make
+[13:29] informed decisions about which machine learning methods are appropriate for different tasks. And
+[13:33] a side version of that is you should be able to identify when a machine learning solution is not
+[13:40] the correct approach to solving a problem. Maybe I'll, when I get to the slides, I'll maybe say
+[13:47] a little bit more about that. And you should be able to implement machine learning methods either with
+[13:53] or without, I should amend this to say with or without using pre-packaged machine learning software.
+[13:58] So it's important to be able to use libraries, but it's also important to have a good enough
+[14:02] understanding of fundamental things. The first thing that we're really going to dive into is going
+[14:06] to be linear regression. You should be able to implement that yourself from scratch. Okay, that's a
+[14:11] simple routine. Even if there are optimized libraries and you're going to be using those libraries
+[14:16] in practice, you should have a good enough understanding of the fundamentals that you can implement
+[14:20] that yourself from scratch. Okay, there's one other prerequisite that I mentioned that's not
+[14:26] mathematical. And again, there are no formal prerequisites to this course. However, if you have no
+[14:31] experience at all in programming languages, then this is probably not the course for you. I put
+[14:37] some caveat on that because I'm going to go over the generative AI policy in a little bit and you
+[14:43] will be allowed to use generative AI in this class with with limits. There are important caveats
+[14:48] to what you can and can I use it for. Maybe I'll just say that you're in good shape if you have
+[14:56] exposure to some high level programming language like Python, especially most of the notebooks that
+[15:03] I'll send out are going to be Python. I think Julia or R are also good choices. They're used a lot
+[15:11] in data science and machine learning and scientific computing or the social sciences. So those are
+[15:17] all good choices. Generative AI is exceptionally good at translating correct code. If your code is
+[15:24] already correct, then it's very, very good at translating that into something that is working
+[15:29] or very close to working in a different language. So if you say, oh, yeah, he sent me this assignment.
+[15:34] Like I only know Julia and he sent me this assignment and a notebook in Python. What am I going to do?
+[15:41] You're allowed to take that, put it in and say, please translate to Julia. Now it's going to make
+[15:45] a few mistakes in my experience. It's going to say it's going to like mislabel some function or
+[15:51] something, but like you should be able to debug that either on your own because it's pretty faithful
+[15:56] to what the correct Julia code should be. And you know, the assumption of this thought experiment
+[16:02] here is that you know Julia to begin with. So you should be able to say, oh, yeah, that's not a
+[16:06] Julia function or I looked it up and that is not, you know, this is the line that's not compiling.
+[16:11] I need to fix this function right here. You can either do that by hand under the assumption that
+[16:15] you know Julia or you can ask the LLM, hey, this isn't working. Can you check, can you double check,
+[16:19] please? LLMs are exceptionally good at this now. Okay.
+[16:25] Right. So there are no formal prerequisites, but
+[16:31] functionally there are some prerequisites, some mathematical maturity,
+[16:35] some exposure to a high level programming language, some level of comfort or willingness to
+[16:41] work to get up to speed with, you know, calculus, linear algebra, probability theory, maybe some
+[16:48] graph theory at a bare minimum. Okay. Any questions about that before I keep going?
+[16:57] Okay. So the course evaluation is going to be 50% homework, 25% midterm, 25% final.
+[17:08] The midterm and final are going to be in class, sorry, the midterm is going to be in class.
+[17:13] The final is at 7 unfortunately, it's at 7.45 AM on May 9th.
+[17:20] For those of you in Blacksburg, this will be proctored. I haven't understood yet exactly how this
+[17:26] proctering process works. I have to talk to somebody at Blacksburg to figure out how that's going to do,
+[17:32] how we're going to do that, but well in advance of March 17th, I will post details of the building
+[17:38] and the room and who's going to procterate and how that's going to work for those of you on Blacksburg
+[17:43] campus taking this course. For those of you here in Alexandria, it's going to just be in person
+[17:51] in this room. Okay. There will be approximately eight equally weighted assignments. You'll have
+[17:57] approximately two weeks to do each one. That might fluctuate a little bit. If anything, it might
+[18:03] fluctuate down. Actually, it's almost surely not going to fluctuate up to nine assignments.
+[18:09] Right. Okay. Homework policy. So there are going to be assignments where you have to write code.
+[18:21] Okay. And there may be some derivations or mathematical things or long form questions that you have
+[18:28] to answer like essay form. I say essay, but it's not going to have to write a real long essay.
+[18:35] Things that you have to answer in words. Code which you submit should be submitted in the form of
+[18:39] a Jupyter notebook. Okay. If you choose to run code locally, that's fine. But you may want to just
+[18:47] check that this can run in something like colab or a Replit, etc. So for those of you that don't know,
+[18:53] colab. Let's see. Can I do this colab? Yeah. So colab, we at Virginia Tech have a colab subscription.
+[19:06] So yeah. Okay. Untitled zero. Let's open that. So colab. Okay. What is this? I don't know. Oh,
+[19:18] yeah. I don't know what this is. This is some. Oh, yeah. I know what this is. This was like just
+[19:25] some example that I that I added. But yeah, I don't know what happens if I even run this to be honest.
+[19:30] But colab is just an online computing environment run by Google. We all have. So it says here at the
+[19:37] top, even college students get the pro plan of colab for free. So you're able to use colab directly.
+[19:45] So you don't even have to like install your own version of Python if you don't want to. Okay. You can
+[19:49] run all of your notebooks in the cloud. You can download these things. You can download them as an
+[19:55] ipython notebook. Okay. For example, there are other kernels that you can run. So this is a jute.
+[20:01] This is a Python kernel. But oh, I can't see through my hold on.
+[20:06] So I do not use colab. So this is. And I'm all my windows are hidden because I've got all these
+[20:15] stupid zoom windows here. So let me try to hang on a sec. You hide this. You hide that.
+[20:27] Sorry. Sorry. Okay. There's some way in colab.
+[20:34] To let's see, where can I change the kernel? You can change it to either a Julia or an R kernel
+[20:40] as well. So this is possible. But I have too many other windows open that's going to be too difficult
+[20:47] for me to try to do this at the moment. So I'm not going to. I'm not going to do it. Okay. But you
+[20:52] don't even need to be able to install your own Python. Okay. If the question is a derivation or,
+[20:59] explain why x works. Okay. Solutions to that. It's fine to integrate those into an
+[21:06] IPython notebook or a Jupyter notebook. For example, it does those things incorporate
+[21:16] markdown versions with latex in them. So however you do it, equations and things like this should
+[21:24] be typeset in latex. Okay. If there's a standalone problem that's required in latex,
+[21:31] you can submit it as a separate PDF. Okay. Virginia Tech also has a subscription to something called
+[21:38] Overleaf, where you can, you don't have to install latex. Trust me, you don't know how blessed you
+[21:43] are to be growing up in age where you don't have to manage your own tech distribution. So you can
+[21:49] just go to Overleaf.com or whatever. Virginia Tech has a Overleaf subscription and you can
+[21:55] write solutions to homework problems in latex when I'll put them as PDFs and submit them via Canvas.
+[22:01] I include a template, a latex template and an example output from latex. It's extremely easy.
+[22:12] Latex takes about five minutes to learn if you've never used it before. Okay. Whenever a homework
+[22:18] assignment is listed, the due date is going to be sorry, the time that it's due is 11.59 pm,
+[22:23] Eastern time obviously to Canvas on that due date. If you have any plots or drawings or anything,
+[22:31] please they are either plotted and generated from data and you know numerics that you've created
+[22:37] in your notebook or you've used typesetting software in latex. So for example, there's a program
+[22:43] called ticks for typesetting diagrams. Please don't hand draw things and scan them and insert them.
+[22:49] Okay. This isn't undergrad. So let's make it look good. Let's do it right. Okay. You are welcome to
+[22:59] use and I'll get into more details about the generative AI policy in a moment. Sorry, there's a
+[23:04] couple of questions in the chat. First question is there a catalog of ML or AI courses that Virginia
+[23:11] Tech offers. I don't see the NLP course in any catalog. Yeah, there is under the CS homepage.
+[23:18] I don't know offhand where that link is, but there definitely is and I don't know what the course
+[23:24] is called where they study more depth things like natural language processing. But yes, there are
+[23:33] more ML and AI courses. Oh yeah. And then somebody helpfully is pointing out exactly how to change
+[23:38] the kernel. It's under runtime change runtime type. Okay. Thank you. Yeah, there's probably people
+[23:45] on here who have much more experience on co-abs than I do. Yeah, I used to always run things locally and
+[23:51] so now I'm just an old man running things locally all the time when I should just be running them on
+[23:55] the cloud. Although I did switch to Overleaf for latex. So maybe I'll switch to co-lab. Okay.
+[24:03] What was I just saying? Oh yeah, yeah, yeah. So yeah, if you want to generate figures,
+[24:09] okay, then generative AI is your friend. It's extremely good. You say something like,
+[24:17] you know, please generate a binary tree with, you know, placeholders for labels on the nodes. Boom,
+[24:24] easy. Okay. We'll generate that in text so that you can drop it into a latex thing or, you know,
+[24:29] I'm going to be putting this into the markdown of a Python notebook environment, a Jupyter notebook
+[24:35] environment. It will spit that off for you. Okay. So there's really no excuse for not having beautiful
+[24:40] typeset diagrams. Okay. You can discuss approaches to homework problems with classmates. That's fine.
+[24:49] But any final write up and any final code that you write must be authored independently. Do not share
+[24:55] or view written solutions or code by other students, please. And site any collaborators. If you
+[25:02] do have discussions, please site who you collaborated with. Say, yeah, I discussed this problem with
+[25:06] so and so. That's fine. That's fine. And if you consult certain external resources or something,
+[25:12] please list those. If you use generative AI, as I'll talk about more in the moment, please list
+[25:19] prompts that you used. Okay. Yeah. If you need to submit homework late due to illness or something,
+[25:28] please email me before the due date. Otherwise, I'm not accepting late submissions. Okay. There's
+[25:33] just too many people in a class of of this size. It becomes extremely hard to manage late submissions
+[25:40] and posting solutions when when people have late submissions. It becomes harder for me to manage
+[25:48] the course. It becomes harder for other students to keep up with having solutions and you know,
+[25:53] there are study things. There are study habits are affected if I can't post solutions on time.
+[25:57] So please get your so you know, this is a graduate course. Manage your time well. Get your
+[26:03] solutions in on time. Please. Okay. Obviously, if there are special circumstances, it's okay that,
+[26:07] you know, I'm not immune to sympathy on those grounds, but please try to get everything in on time.
+[26:18] Okay. So yeah, I mentioned programming languages already and I mentioned how good LLMs are at
+[26:25] translating between programming languages. I will list Python versions of the major library. So to
+[26:32] the extent that we use libraries in this course, so you will be asked to implement certain things
+[26:39] from scratch. And in other cases, you will be asked to use libraries with pre-existing implementations
+[26:45] of certain routines. The probably the major ones that we will wind up using are numpy. This is
+[26:51] a scientific computing library. If you don't know it, Mat Potlib is for plotting pandas and geopandas.
+[26:58] These are data frame libraries. Data frames are similar to I mean, it's just like a souped up
+[27:03] version of an array or maybe a spreadsheet is a better analogy. But they're just slightly
+[27:10] more sophisticated ways to organize data. Scikit learn has a bunch of routines. So to
+[27:15] say, pie torch for doing things like automatic differentiation, gradients, things like this,
+[27:20] all kinds of tools and techniques that are relevant for machine learning and NLTK is a natural
+[27:26] language processing library. Okay. Okay. So now this is what everybody wants to know is what's the
+[27:33] generative AI policy can and AI pass my AI course for me. And then I get credit is what everybody
+[27:41] wants to know. And yeah, probably can pass this course for sure. So last semester, I taught algorithms
+[27:48] and every single homework problem that I wrote, I fed it into chat GPT and it did really well.
+[27:55] It did really well. I think it got at least a B plus or something. It got it did really well.
+[28:04] On the other hand, it was certainly detectable in certain ways and it definitely has some failure
+[28:10] modes. That said, you are not allowed to just blanket use generative AI in this class. There are
+[28:15] certain use cases that are allowed and certain ones that are disallowed. Okay. And I will be forcing
+[28:21] enforcing the honor code strictly. Okay. So please take this seriously. Everybody in here is using
+[28:27] their time to build an education. Okay. Working together with generative AI is going to be the
+[28:34] future. That's, but if you don't get the education, right, you're just doing something that the AI
+[28:40] can do and you're just like regurgitating that. Okay. That's that's like exactly the kind of thing
+[28:45] that the AI is going to replace. Okay. So if you learn how to work together with an AI and solve
+[28:51] these problems and internalize that knowledge, you will come out of this course with extremely valuable
+[28:57] skills. If you feed problems into this AI and then regurgitate the answers in order to get a grade,
+[29:05] you will wind up graduating possibly with debt and be replaceable by those aIs that just solve
+[29:11] your problems for you. Please don't do it. Okay. And like I said, I will be enforcing honor code
+[29:16] strictly on this. Okay. Because I am 100% sure that people were using it last semester. I'm going to
+[29:23] be more strict about it this semester than I was last semester. Okay. So what is the actual policy?
+[29:28] Okay. If you have something that involves problem solving or prose, then it is not permitted. Okay.
+[29:39] So if I say, please explain why this is true. That is not an appropriate use case for generative AI.
+[29:46] Okay. If I say, please derive the equation that you know, you need to like solve this problem,
+[29:54] not appropriate for generative AI. Okay. Um, technical questions that require text or math. This is
+[30:01] the rule of thumb. It is not appropriate to use generative AI. Okay. So no LLMS of any kind for those.
+[30:08] It is permitted for coding tasks in particular writing code, testing code, debugging code. I should add,
+[30:17] I'll revise the syllabus to include translating between languages. Okay. Those are all allowed. Okay.
+[30:27] You are responsible for any mistakes. Okay. The LLM much like, you know, GitHub calls theirs
+[30:32] co-pilot, right? You are the pilot. It is your co-pilot. If it makes a mistake, you are still responsible.
+[30:40] Okay. So I don't want to hear a single person come to me and say, oh, but the LLM said, like, no, no, no,
+[30:47] you are responsible for it. Okay. Um, check the output carefully. Please, if you do use LLMS to
+[30:54] clear how they were used, what prompts you used. Okay. So an example of a use case might be, um,
+[31:01] you know, a great one I already covered is like, I need a figure of this form with placeholders
+[31:08] for, you know, these labels. Okay. Yeah. That's great. I don't want you spending your time drawing figures.
+[31:14] Okay. The LLM will help with that. You could say, oh, please write, um, a function, you know, I need
+[31:22] this function that finds the closest point on the probability simplex with respect to the L2 norm.
+[31:29] Okay. Yeah. That's a valid, that's a valid use case. That's a well-defined function.
+[31:34] That's fine. It will write you, you know, 10 or 15 lines of code. You are responsible for validating
+[31:40] that that code is correct. So if it writes it and that code is incorrect and you get the wrong answer,
+[31:45] you're responsible for that. Okay. All right. Um, now with this policy, I realize it is possible
+[31:55] to launder text and math through code. Okay. That's why you're supposed to declare your prompts. Okay.
+[32:03] So don't say something like write a function that, you know, outputs a string that contains
+[32:10] the answer to, like, I don't know, there's probably some thing that you could do to try to, like,
+[32:14] get around this. Please respect the spirit of this policy. Okay. Like I said, the entire reason
+[32:20] you're sitting here is so that you learn something. Okay. Um, so, uh, this policy is meant to maximize
+[32:28] the benefit that you get from this course. And also the, the co-benefits that you get from using AI
+[32:35] when you do things like software development, okay, or programming. Okay. Um, so please respect the
+[32:42] spirit of this policy, even if you can be extremely clever and find a workaround to avoid the
+[32:48] letter of this policy. Don't do that, please. Okay. Um, yeah, phones, uh, please don't use your
+[32:57] phones in class. It's distracting to me. It's distracting to others. Um, there are multiple studies
+[33:03] now that show that, um, people who are on phones and things like this constantly, uh, have,
+[33:09] you know, people who are not, I should say, have improved learning outcomes. Um,
+[33:15] okay, I think that's about it. So on our code, uh, you can look up the on our code here. Um,
+[33:22] I've already gone over this part at nauseam. Um,
+[33:28] uh, if you have, uh, student services or, um, any students with disabilities, uh, please contact
+[33:34] student services as soon as you can, please. Um, if you need special exemptions or you have
+[33:39] special circumstances or anything like that early communication, please, uh, try to provide as
+[33:44] much notice as you can. Um, if you need support or anything, all of the standard resources that I'm
+[33:51] sure many of you are familiar with, uh, cook counseling center, uh, dean of students office,
+[33:56] hockey wellness, student success center, et cetera. Uh, oh, yeah, the grading scheme. Oh, I haven't
+[34:02] put up the course summary yet. I'll get to that. Um, it's just basically the standard for genie
+[34:09] tech grading scheme, 93 and up as an a, uh, et cetera. Okay. Um, any questions about that before I go on?
+[34:19] Does anybody have any questions at all about the generative AI policy?
+[34:23] Let me try to make sure there's nobody on zoom.
+[34:36] No, okay. Okay. Um, where are my slides?
+[34:48] My slides disappeared. I'm like sharing too many things at once.
+[34:54] Hang on a sec.
+[34:59] No, no one can see that. Can anybody see that in person can't see it?
+[35:07] Do you hear that like crank up whenever I switch windows?
+[35:12] Okay. So zoom should be able to see this too. Oh, there's a question. I can only see canvas. Yeah,
+[35:18] and I'm working on it. Okay.
+[35:26] Okay, so online should be able to see my PDF in person. Okay. Yeah, you guys can't see it,
+[35:34] but I have this like, I have like so many stupid zoom windows covering that I can't even see my
+[35:38] own slide. I'm going to have to work on this setup. Okay.
+[35:48] Give me a second to rearrange all my windows. Sorry.
+[35:54] Okay. So, uh, some of this stuff I already covered on the syllabus, I will post these slides,
+[35:58] though. I already mentioned this is not, this is an overview class. Okay. I am going to just
+[36:05] repeat some of these things that I think it's valuable to say something that I actually didn't say,
+[36:10] what will we not cover? Well, we're not going to cover LLMs. We just don't have time in a single
+[36:14] semester course to get to the frontier. We will not cover deep learning. We will not cover
+[36:19] large scale distributed computing or like using GPUs or anything like that. We will not cover
+[36:25] what's called ML ops, which is this is not a software development class. So maybe just a side
+[36:33] thing that I want to emphasize. There's a distinction between coding and software development.
+[36:37] I actually have a slide about this that I'll talk about, but ML ops is sort of like, um,
+[36:41] you know, a merger of M machine learning and DevOps. So like development and, uh, you know,
+[36:47] getting production ready code facing users. That's not what this course is about. I've gone over
+[36:54] the generator AI policy. Um, a lot. Um, okay. Uh, with respect to the assignments, they might look
+[37:05] simple, but, um, they're not intended to be done like the day before or something. So please start
+[37:11] early. Uh, I'm not sure if I'll have the first assignment ready for Thursday or if it'll appear
+[37:15] on Monday, probably Monday. Uh, it's more realistic. Um, but please start assignments early. Okay. Don't
+[37:21] wait until the last day. Okay. Um, the topics that we're going to cover are likely these topics.
+[37:28] I haven't completely made up my mind yet. We might do a little bit more probabilistic stuff and a
+[37:35] little bit less. Um, well, I'm not exactly sure yet. I might expand some of the probabilistic
+[37:41] stuff. I'm not sure yet what I would cut if I did that. But basically things like regression,
+[37:47] classification, sport vector machines, um, nonlinear methods like K nearest neighbors,
+[37:53] some neural networks, we will cover at least some basics and probabilistic methods,
+[37:59] expectation maximization algorithm. Um, we will study some unsupervised learning, which I'll
+[38:05] talk more about in a minute. Um, and a few techniques like dimensionality reduction, clustering,
+[38:13] and some techniques in, uh, I'll define this in a minute self supervised learning, which is
+[38:19] essentially reinforcement learning. Um, and we will talk about applications,
+[38:24] including those with some real world data sets, some things in like natural language processing,
+[38:30] or urban analytics or forecasting. Um, I mentioned the textbooks. Oh, I forgot to include,
+[38:36] um, Moritz and Hart here. So, uh, there's six recommended, uh, textbooks, non-er required.
+[38:45] The slides in notes, notebooks should suffice. I mentioned the math requirements, the coding requirements.
+[38:53] Yeah, one one other point regarding coding, you will be expected to code, but this is not a
+[38:59] software development class. Okay, there's a big difference between writing code and writing software.
+[39:04] Okay, software is something that is meant to be reused by many people, uh, and should have a lot of,
+[39:12] robustness, unit tests and things like this. Um, in this class, I don't expect the level of
+[39:19] attention that's required to, to do real legitimate software development in the types of code that
+[39:25] you produce. So it's fine if your code is meant to solve the homework problems and that's sort of
+[39:30] it. Okay, please don't overcode the solutions to your problems. Um, um, that that would,
+[39:37] that would not be, um, a great use of your time. Um, I mean, learning how to develop software is
+[39:44] a very useful skill, but if your goal is to learn the techniques that we're trying to understand for
+[39:50] this course, then you're, you're doing something that's orthogonal. So what's needed to, uh,
+[39:55] learn the material in this course. So I would recommend avoiding that instinct. If you're like me,
+[40:00] I get sort of sucked down this rabbit hole. I'm like, oh, I should be doing it in this elegant way.
+[40:03] And then, uh, yeah, try to avoid that if you're pressed for time, please. Talk to about that. Okay.
+[40:10] Um, so those are all the, um, course administration slides and the syllabus. Are there any questions
+[40:17] at all about course administration about syllabus, the Gen A.I. policy, anything?
+[40:22] I'm going to post them to Canvas. Uh, yeah. So, uh, slides and recorded lectures are going to be
+[40:34] posted within 24 hours. Uh, I hope that's my goal is within 24 hours of, um, the lecture.
+[40:44] Other questions?
+[40:46] Okay. All right. So, um, today I'll just finish by talking a little bit about what is machine
+[40:56] learning. Probably many of you know, I think many of you haven't intuitive understanding of what it is.
+[41:00] But if I could boil it down to one sentence, it would be the art of programming without explicit
+[41:06] instruction. And so the simplest version of this, uh, is, uh, maybe what's called supervised learning.
+[41:12] I'll talk about that more in a minute. But you know, we sort of, when we take an algorithms course,
+[41:17] we think about inputs that go into some program and then you have an output.
+[41:22] Like that's sort of the, the traditional programming paradigm. Um, and in machine learning,
+[41:29] uh, the simplest paradigm, there are more complicated paradigms as well. You have inputs and outputs.
+[41:34] And then you put them through some other kind of box to generate a program. So you kind of twist
+[41:39] this around like I bend this wire back here and then the program becomes the output. And that's
+[41:45] what machine learning does. It's trying to generate things programmatically by understanding what the
+[41:50] correct inputs and outputs should be. That's probably the simplest definition. Um, and so that simple
+[41:56] definition captures quite well. The task called supervised learning, which is one of the simplest forms
+[42:02] of machine learning, where you're given labeled input output pairs. Okay. And you hope that they're
+[42:08] correctly labeled. If there's errors, that's a whole other thing. It becomes much harder.
+[42:14] You're given example pairs and the goal is to predict outputs for new input. So that's like the
+[42:19] simplest goal supervised learning on supervised learning. So maybe what are what are some examples?
+[42:25] Let me ask a question. What are some examples where you might try to do supervised learning?
+[42:31] Yeah. Facial recognition. Yeah. So that's a good one. Facial recognition. Other examples.
+[42:42] Or any kind of object recognition, really. Yeah. Housing prices. Housing prices. Yeah. So that could
+[42:48] also be a forecasting one as well. But yeah, that's a good one. Yeah. Un supervised learning by contrast
+[42:55] is you're only given the input and your goals to identify certain patterns. So housing prices could
+[43:00] sit on the edge of this as well. Right. So with unsupervised learning, you're trying to understand
+[43:05] something and identify some pattern with that. What are some examples of unsupervised learning?
+[43:13] Yeah. Content moderation. Content moderation. Yeah. I could see that going. I mean, I can see a
+[43:25] supervised learning approach to that as well. But yeah, I can envision an unsupervised learning
+[43:33] approach to that as well. Some of these things avoid classification a little bit as well. So
+[43:42] I was thinking I think that the most classic examples of unsupervised learning would be things
+[43:49] that are largely more like forecasting or things where you're trying to. So yeah, I mean,
+[43:55] find a pattern in the stock market. Gosh, wouldn't that be great? Right. I mean, undoubtedly, there are
+[43:59] people trying to do this right now. I wouldn't take the model that you just coded up in Python and
+[44:05] you know, bet your savings on it because there's already people doing that. But trying to identify
+[44:11] patterns. So these are things where we don't already have programmatically an understanding of what
+[44:18] the pattern should be. So like maybe it's a good point to say there are lots of cases where we shouldn't
+[44:24] have a machine learning solution. So examples might be, you know, predict where this cannonball
+[44:33] is going to land when I fire it. Right. So this is a classic problem in Newtonian mechanics. Right.
+[44:39] And you don't need machine learning to solve this. You don't just take a bunch of pairs of like
+[44:43] the angle that the cannon is at and the muzzle velocity and like try to predict where the cannonball
+[44:48] is going to land because we know Newton's equations of motion. Right. But if you have something that's
+[44:53] much more complicated, right. So some sort of dynamics of some physical system that you expect
+[44:59] has some underlying rules or laws, but you just don't know what they are. Right. I mean, a really
+[45:08] basic example might be sort of polynomial interpolation. They're trying to learn like a polynomial
+[45:14] that interpolates some data or something like this. Like you expect that there's a polynomial that
+[45:18] explains these data. What is it? Okay. There are other techniques based in sort of classical
+[45:23] statistics that wouldn't necessarily use machine learning for that. Right. But I think that that
+[45:27] gets the correct vibe for what is unsupervised learning. And then reinforcement learning is a third
+[45:33] major paradigm closely related to what I'll talk about in a moment. Self supervised learning.
+[45:38] So reinforcement learning is given the input data. The goal is to predict outputs.
+[45:43] But it doesn't tell you the right answer. It just smiles or frowns. Okay.
+[45:48] So for example, so you know, something very complicated like driving a car. Right. You just sort
+[45:55] of know, oh, did I stay within the lines or not? Right. But there's no, there's no way to tell
+[46:02] robustly what the secret like you can't just say, oh, yes, the sequence of steps that you use,
+[46:07] pressing the gas this much being in this gear or that gear, turning the wheel in this certain way.
+[46:12] There's no sense in which it's sort of right or wrong. Right. I mean, there are answers that are
+[46:17] kind of very clearly wrong. But like, were you able to drive from A to B? You can, you can validate
+[46:23] that or you can penalize that. Okay. And that's reinforcement learning. Okay. So another way to think
+[46:31] about these is the type of feedback that's provided. So if you have instructive feedback, right.
+[46:37] That's like labeling those outputs. That's supervised learning. Like, yeah, you did this correctly.
+[46:42] Here's the right answer. And here's how you did. If there's no feedback involved,
+[46:46] then that's unsupervised learning. If the type of feedback is only evaluative, right. So I don't
+[46:52] give you detailed notes about your homework. I just tell you one unit. It was correct or it was
+[46:58] incorrect. But I don't explain why it was correct or incorrect. That's reinforcement learning. Okay.
+[47:05] So oftentimes feedback is the most expensive step. An instructive feedback is easier to learn from.
+[47:12] Right. So in some sense, you're making a stronger assumption when you study supervised learning.
+[47:17] It's harder to get to fit the assumptions of the supervised learning paradigm. But it's
+[47:23] stronger if you are in that world. Like, that type of environment, it's easier to learn. But it's
+[47:30] harder to meet the requirements of that. So yeah. Some more examples, supervised machine learning.
+[47:39] So radiology, right. In medicine. Or that's the bottom one. Or the other one might be spam filters.
+[47:47] Okay. So spam filters is a really good one, right. So most of us have trained the spam filters
+[47:54] in whatever email client that we have. So, you know, let's say you get an example of a spam email
+[48:01] might be, you know, I know low interest rate. Something's up thing like by now, right.
+[48:11] So for most of us that might be spam. But if you're a realtor or an investor or something,
+[48:16] then maybe that's not spam, right. So you might need to label some pairs of incoming emails,
+[48:25] spam or not spam in order to train your spam filter. For radiology, you might take a bunch of
+[48:31] scans of healthy individuals and a bunch of scans of people who have been reliably diagnosed by
+[48:37] doctors as having some particular disease. And you want to be able to classify, given a scan,
+[48:45] is it has the disease or doesn't have the disease, right. So those are examples of supervised
+[48:52] machine learning tasks. Examples of reinforcement learning. So I mentioned driving a car already.
+[49:00] But probably the most famous one is Alpha 0. Okay. So I mean, gosh, how long ago is it by now?
+[49:07] It's eight years ago or something, Alpha 0. So Alpha Go famously beat the world's best
+[49:15] Go master at the game of Go in 2016. Something like this. I don't remember, maybe 2015.
+[49:27] So about 10 years ago. And then he won one game against Alpha Go. Lisa Dull was his name.
+[49:37] And then they came back with an improved version that didn't train on every human game that had
+[49:43] had ever been published. So the original version beat Lisa Dull by using machine learning methods where
+[49:48] they trained on every Go game that had ever been published. Okay. And the follow up version,
+[49:57] which no human on its full power will ever beat. I could say with confidence, unhated at least.
+[50:07] Just studied only the rules of Go and played against itself. And it just said, like, did I win or
+[50:13] did I lose? That's a value of to feedback. Okay. And then it dynamically simply learned whether
+[50:18] or not positions were good or bad based on that feedback. And you know, if you've read interviews
+[50:26] with the Go masters who have studied the games that Alpha 0 plays, they say it's like playing with an
+[50:31] alien, right? It comes up with moves that no one understands at a human level. We simply cannot
+[50:39] understand them because it's it's coming up with strategies that are based only on understanding the
+[50:44] rules of the game and having a cost function that tells it whether it wins or loses. And that's it.
+[50:49] Okay. So that's reinforcement learning. Very powerful paradigm. Oh, there are some other things like
+[50:56] chip design. So chip design, trying to find reinforcement learning agents that improve
+[51:04] you know, design of various types of chips. Self supervised learning is a term coined by
+[51:13] Young Lecun. You may know him. He's a touring award winner until somewhat recently. He was with
+[51:18] Meta. He was like the chief scientist or something and Meta. And self supervised learning is
+[51:28] a term that he coined to try to describe what's happening with things like LLM's co-pilots,
+[51:34] chat bots and things like this where they're kind of looking at their own outputs and trying to
+[51:40] understand what to do next based on some evaluated feedback loop in there. And so an example of this
+[51:49] is something like a sentence for breakfast this morning I had a so what did somebody have for
+[51:56] breakfast this morning? Anybody? A bagel? Yes. Bagels are great. So for breakfast this morning I had a
+[52:03] bagel. So that's a great sentence and you know you could train some system to output that as a
+[52:08] a valid grammatical sentence. But then if you start adding more and more context then you need to be
+[52:16] able to reevaluate where you sit and try to understand what a better choice might be. So if I tell
+[52:23] you additional context so Bagel was a great example right because I'm guessing I've never been to
+[52:27] Japan but I'm guessing it's not so easy to get a good bagel in Japan. I don't know maybe it is
+[52:33] you probably get anything in Tokyo. But yeah I arrived in Tokyo last night for breakfast this morning I
+[52:38] had a bagel seems out of place I presume. Somebody from Japan please correct me if I'm wrong. But if
+[52:48] you then add even more context my jaw accident has made it difficult to chew food. I arrived in Tokyo
+[52:54] last night for breakfast this morning I had a right so as you expand context windows okay it changes
+[53:01] dramatically what the correct answer like how you might complete this sentence okay so here you
+[53:06] know you might say and I had a bowl of soup or something like that right like that sounds like a
+[53:11] plausible completion to this sentence okay. So there are paradigms which we're not going to have time
+[53:19] to go into detail on but I want to just show you how these things because these are some of the most
+[53:23] important developments in the last 10 years in machine learning. I want you to understand how
+[53:29] what we're going to do fits into these developments which if you want to understand them you know take
+[53:35] the 5806 or one of the following courses there's a very famous paper I mean it's it's almost impossible
+[53:45] for me to understand a paper that has I mean it has way more than this now I don't know what it has
+[53:49] 180,000 citations or something it has more than 100,000 citations this single paper
+[54:00] and this is this famous paper attention is all you need where they they create these huge
+[54:06] models that try to focus attention of some self reinforcing agent on the critical pieces of
+[54:16] information that it needs in order to learn and predict what the next step should be okay so you
+[54:23] know you can read about this architecture in this paper but basically this is some huge massive
+[54:30] model and what we're doing is we're basically learning how to prompt the model to do what we want
+[54:35] when we study these things and it refocus is its own attention on itself and tries to learn from
+[54:41] that to help predict what the next thing is okay so it's like a feedback version of of these
+[54:47] reinforcement learning paradigms you know some people even go so far as to say that this prompting
+[54:54] is now like a new natural science I think that's exaggerated but it's maybe not completely inaccurate
+[55:03] you can sort of you can argue I think this was also a bit exaggerated but you can argue that these
+[55:08] transformer architectures are kind of one model that encompass all of the techniques that we're
+[55:14] going to talk about in this course as specialized techniques okay but that doesn't mean that
+[55:19] that doesn't mean that you can jump right in and study those things directly okay these things
+[55:24] are going to be a foundation if you want to understand transformers so it's ironic that transformers
+[55:29] are now called foundation models or foundational models because you can't study them directly as a
+[55:36] foundation you have to actually understand these other topics like classification clustering
+[55:41] summarization etc if you want to be able to understand transformers okay so transformers it's
+[55:47] true they can do all of these things directly in sort of ostensibly one model but they've been built
+[55:56] by using insights that were gleaned from studying all of these other more specific tasks okay so
+[56:03] that's how transformers and l alms fit in and why we actually need to study all of these other
+[56:07] things first before we can understand transformers okay so in order for us to be able to understand
+[56:15] that bleeding edge of machine learning we have to go back study the basics so I mentioned this
+[56:21] already linear methods regression classification etc so I already showed this slide okay when should
+[56:31] we use machine learning okay the shortest answer is you need to meet a few criteria data should be
+[56:39] plentiful or at least inexpensive to get right first principle models are unavailable so I gave the
+[56:47] example of a cannonball you know shooting a cannon shooting a cannonball right we know Newton's
+[56:54] method oh sorry we know Newton's not Newton's method Newton's laws right we know how to predict where
+[57:00] the cannonball is going to go excuse me so you know we could just solve those equations directly
+[57:09] and another case is when human expertise is costly to collect employee or harms okay so I've
+[57:18] already emphasized this not every problem is a machine learning problem so let me open it up to
+[57:22] everybody here what are some other examples besides my cannonball example where a machine learning
+[57:28] is not an appropriate solution does anybody know when with at least one of these be violated and we
+[57:33] should not be using machine learning to solve that problem
+[57:49] every data say in plentiful states that this is what 20 students do yeah so then data is not
+[57:55] plentiful yeah that's right so I don't want to predict how the 21st student is doing from only 20
+[58:00] data points that's right that's right so that's a good example because data is not plentiful
+[58:08] other examples I think this is extremely important because I think our instinct now
+[58:13] increasingly anybody who's born after you know I don't know how old what the median age is of
+[58:18] this audience but like I think people who how how old is chat GPT now like four years old or
+[58:26] something right like people who are in high school now are going to envision that machine learning is
+[58:32] sort of the only paradigm for solving problems and this is misleading so let's spend a minute and
+[58:37] actually think what are some other examples of problems where you should not use machine learning yes
+[58:42] you're like NASA trying to launch a rocket or something NASA launching a rocket is an excellent example
+[58:49] that is an extremely good example I mean I don't care if I get the wrong answer when I'm writing
+[58:53] my code and I just have to debug it and try it again but you know if you're putting a satellite
+[58:59] into orbit and it's costing I don't know many millions of dollars yeah you need to get that right
+[59:04] okay and machine learning is mostly correct but you know it's it's sometimes it's wrong
+[59:11] so yeah another example of when you should use machine learning is when
+[59:19] unlikely errors so not particularly likely but not particularly unlikely either are not all that
+[59:25] costly right so you know I'm driving somewhere and it tells me the address next door or something like
+[59:34] that's fine right that's fine most of the time launching a satellite yeah you probably want to make
+[59:39] sure that it that it didn't accidentally you know do a unit's conversion error somewhere or
+[59:45] something like that I would say one last one which is I think extremely important is when you have
+[59:51] problems and this is a huge number of problems where you have deterministic algorithms that are
+[59:57] efficient algorithms yeah okay oh yeah somebody just said this one not listed is when a problem can
+[60:02] be solved algorithmically yeah yeah yeah exactly right so that's exactly what I was about to say
+[60:07] and somebody just added it into the chat so if you have a fast deterministic algorithm to solve a
+[60:12] problem you do not want to be using machine learning right so sort right you don't sort based on
+[60:18] like input output pairs and some statistical algorithm you know you sort you use quicksword or merge
+[60:23] sort or whatever it is right so basically everything I don't know at least one person in here was in my
+[60:29] algorithms class last semester everything that I talked about last semester should just use
+[60:34] those algorithms should not be using machine learning to solve those problems right you know
+[60:39] shortest distance in a graph not a machine learning problem okay so somebody types into the chat
+[60:47] there's a library called is even AI I don't know about this it sounds awesome so yeah I guess we'll
+[60:54] have to look that up yeah post that on like the one of the chat things on canvas or whatever okay
+[61:00] so there are lots and lots of problems that are not suitable for machine learning one of the big
+[61:06] learning outcomes from this course is to tell the difference okay okay so in the last 10 minutes
+[61:14] 15 minutes okay so apparently is even AI uses a a chatbot API to tell if a number is even
+[61:23] that's hysterical yeah that's really good I wonder how good it is at that it's probably pretty good
+[61:28] at that I asked it I asked and yeah it's surprising to me how badly it fails on certain things I
+[61:33] wanted it to do you guys know what ASCII art is right yeah I asked it for like an ASCII art logo
+[61:40] and it failed so badly so so badly the machine learning algorithm or like I asked like chat GPT
+[61:48] or something even when I reprompted it like five or six times it failed just so badly so yeah anyway
+[61:56] okay so I want to oh so apparently is even AI is not particularly good at telling when a number is
+[62:07] even okay good to know so don't use it to detect evenness in numbers okay so there's a few modern
+[62:14] trends in machine learning that I want to cover that you should be aware of before we dive into
+[62:20] the foundations of the subject starting next class okay so the first one is there's been a sea
+[62:27] change in the last I guess at least five years maybe even 10 years my my research is not in
+[62:33] machine learning my research is in quantum computing but I've certainly witnessed this from the outside
+[62:41] it used to be that you would write papers in machine learning by you would collect a lot of data
+[62:46] from some source and then you would mine patterns or learn a model or train some model and then you
+[62:51] would apply that to some new data and then write a paper saying oh yeah I could predict with this
+[62:55] much better accuracy or whatever and there are like all these leaderboard type things like this is a bit
+[63:02] people still do this but it's a bit more data this sort of modality a frequent thing that's done
+[63:08] today is that somebody else collects not just a lot of data but an insane amount of data all the
+[63:15] data right like every protein that's ever been described or you know like everything right so
+[63:23] every star that's ever been observed in any in anything right so for some like astro data set or
+[63:28] something and then they build some model which is for lack of a better term a super model they then
+[63:35] release that and then write a paper with like a hundred authors like it looks like one of these
+[63:39] high energy physics things like discover the Higgs boson you know like like many many many authors
+[63:45] okay um and then later you just get the API keys or whatever and you take that super model
+[63:54] and then specialize it or retrain it in some way or add some extra feature and then you write a
+[63:59] smaller paper with a small number of authors okay so the way in which we do research in this space
+[64:05] has changed dramatically as a result um super models are these sort of foundation models like I said
+[64:13] this is like a term of art now um things like chat GPT um they're broad they you know yeah so you
+[64:20] know the the internet right like that's your data set they've they've really ingested the entire
+[64:25] internet um but these things are sort of they have limitations these data sets are unlabeled
+[64:30] largely um and they're kind of these uh GPT's are sort of shallow they're trained really to do
+[64:37] one type of task right like autocomplete um they have so many parameters they have trillions of
+[64:43] parameters right and as we'll we will talk about overfitting the risk of overfitting um there's
+[64:51] because there's so much data uh they actually have trillions of parameters and there's no risk of
+[64:56] overfitting in these models it's really incredible so like there are sort of qualitatively different
+[65:01] issues at the scales that emerge um I uh I heard it's probably already happened by now because
+[65:09] I heard this a year or two ago at least that the number of um flops I guess it was like floating
+[65:18] point operations that have been used to train neural networks is approaching avogadro's number
+[65:24] right six times ten to the 23 just an insane number of computing steps right that have been used
+[65:31] to train uh models and just ingest data and things like this um so yeah um yeah we actually understand
+[65:40] a little bit how models with this many parameters still don't overfit this is one of the greatest
+[65:44] advances in machine learning okay so what are the what are these trends okay so that's that's
+[65:50] sort of the trend zero is like the trend towards these foundation models and towards a style of
+[65:54] research where you're you're utilizing somebody else's super model uh that has all the parameters
+[66:01] and all the data and then you sort of uh study this thing um the way a biologist studies or
+[66:07] an ecologist studies something or or a physicist indeed like uh probing something with some uh like
+[66:13] it's some black box that you get to probe okay you can crack open the box to some extent
+[66:19] okay now there's an article um by rich sudden who's like a famous ml researcher um and he says in this
+[66:27] article uh uh the bitter lesson the biggest lesson that can be read from 70 years of AI research
+[66:33] is the general methods that leverage computation are ultimately the most effective
+[66:38] and by a large margin um and another complimentary viewpoint uh with the same lesson is
+[66:45] is called the unreasonable effectiveness of data um basically this is a bit humbling
+[66:55] because people want to think that we're very clever we come up with i mean and many people
+[67:00] are very clever uh they come up with extremely clever ways to um uh get optimized estimators to
+[67:08] try to find some solution to some problem fast algorithms and things like this the bitter lesson
+[67:14] more data can often just trump extremely clever ideas right so if you have a very very clever idea
+[67:20] but you're poor on data and somebody has 10 x the data that you have uh they might just be chew
+[67:28] okay so somehow data um and and compute to some extent as well because you need enough computing
+[67:34] power to ingest that data and process it but if you have relatively dumb algorithms but huge
+[67:40] amounts of data uh you might just win okay that's kind of a bitter lesson uh especially
+[67:46] verafield that's filled with people who are very clever and you know draw at least some part of
+[67:51] their self-esteem from being clever um now it's hard to swallow um okay trend two um we're seeing
+[68:01] a convergence of media in ml okay so it used to be machine learning was trained on text or on
+[68:10] maybe let's say numbers right numbers i consider text as well um so uh but actually now we're
+[68:19] training them on all kinds of media so not just text but text data but also code and also images
+[68:26] and also video um and so surprisingly there are some things that as far as i i asked Narendh who's
+[68:35] our local expert and uh it's my understanding that uh it's still not entirely understood why this
+[68:42] why this is the case why the following is the case if you train a model not just on text but also
+[68:49] on code uh then it becomes better also at text okay so i think this is not completely understood uh
+[68:57] i mean maybe some people are starting to understand it but at least a year ago this wasn't understood
+[69:03] um so this is pretty remarkable um so one lesson from this is that you should train on everything
+[69:10] this this couples to the first lesson right the the better lesson that more data is better and you
+[69:15] shouldn't rule out developments in one space um just because they're happening in uh in in some
+[69:20] adjacent space just because they're not happening in your space okay um so data is somehow a powerful
+[69:27] thing even if it's adjacent to what you're trying to do um the third trend also humbling
+[69:35] i think all the the whole subject is humbling right because like uh these things are just so much
+[69:39] smarter than us in so many ways but not every way because like i said they can't make ask-y art
+[69:44] or determine if a number is even apparently okay so with all of these powerful tools that are
+[69:50] disposable we are all becoming quote knowledge engineers or prompt engineers uh is another way
+[69:56] to say it um in service to these data driven overlords these foundation models um so what we wind up
+[70:05] doing is trying to engineer things that will make ml models respect certain domain constraints
+[70:11] or domain based knowledge right so like i need to develop ml models that um you know i keep coming
+[70:19] back to this cannonball example let me try to think of something more uh interesting than that
+[70:26] um so you know in my own field of quantum computing uh one of the uh important things that you need
+[70:32] is something called unitarity right so like i want to predict the dynamics of a quantum system
+[70:39] i needed to respect what's called unitarity which is to say that the dynamics is governed by a
+[70:42] unitary matrix a matrix whose conjugate transpose is its own inverse if you don't know what it is
+[70:48] doesn't matter right so you can't have valid quantum dynamics unless it respects this domain
+[70:53] constraint uh so uh you need to add that in um there's also things like scenario based understanding
+[71:00] so building things that are aware of different parts uh in some tool chain so things like pipelines
+[71:06] or tool chains so i i need some software development pipeline that uh respects certain features
+[71:13] and has certain outputs and it's integrated at hierarchical scales right so i need it to solve
+[71:20] this problem with this scale interact with another thing which is solving another problem with this
+[71:23] scale and then integrate several of those things that yet some other scale to maybe build a web
+[71:28] interface right so like things like that are really cutting edge right like you see these things on
+[71:32] social media where it's like you know it's some like guy and sunglasses it's like so and so
+[71:37] vibe coded this app and it's now a billionaire and of course this is BS right um but uh it's it is
+[71:45] true that we want to be able to develop those sorts of things that are autonomous and where we
+[71:49] can trust the actual outputs and that we don't you know we want to try to remove human oversight
+[71:54] of those things and still be able to trust those outputs um and so in some sense you know knowledge
+[72:01] engineers or prompt engineers is trying to take the skills that you know and understand as a human
+[72:05] and impart them on these algorithms that are more um you know they don't necessarily understand
+[72:11] exactly what you're trying to do so there's one term like curriculum learning is uh is a term of art
+[72:16] and then the last one i don't think that we've reached the point where i i'm certain that we have
+[72:23] not reached the point where human judgment has been cut out of the loop okay um you know even in
+[72:30] something where it was very clear cut so i spent a lot of time with l alms feeding my algorithms
+[72:37] class homework problems in there and being very impressed at how well it did um but oftentimes i
+[72:43] noticed that unless i prompted it uh more uh sometimes i would need to reprompt it or you know
+[72:54] nudge it in the correct direction and i knew the answer i knew what i wanted right you have to
+[73:00] actually understand enough about what you want and how to achieve it in order to drive these things
+[73:05] properly okay um the probably the most important space uh uh where we're going to need to do this
+[73:13] as a society is in building guardrails right so there i mean gosh uh what was it on x like last
+[73:21] week or something or two weeks ago grok his like on you just prompt it to undress somebody right and it
+[73:30] would like make you know undressed images of people uh there should be guardrails against this type
+[73:38] of behavior right um so uh yeah we need to be able to understand how to build these things that
+[73:45] have certain guardrails there are other so that's like um you know you could imagine people doing
+[73:50] this in extremely or in just straight up you know not just uh morally offensive ways but things
+[73:56] that are straight up illegal like you could do this to underage people for example right so we
+[74:01] need to be able to build in guardrails on these systems so that's one uh issue um that's a society
+[74:07] level issue um another one is safety issues self driving cars right so they're becoming a reality
+[74:13] not in Virginia at the moment uh but in certain city uh you know in phoenix for example um they're
+[74:18] rolling out weimo self driving cars um and these things have safety track records um
+[74:26] you know uh how good are these how safe are they okay we need to be able to build guardrails and
+[74:30] understand these things we need to have uh a good understanding of the risk assessment what are the
+[74:35] trade-offs risk is always a trade-off there's going to be benefits but there are going to be costs
+[74:40] so we need to understand them it's going to take humans and our values that we impart in these
+[74:44] machines uh ML ops like i said deb ops how we actually um roll these things out you don't want to have
+[74:51] to roll these things out and then recall them because of a bug that kills a bunch of people because
+[74:55] cars start crashing you know um so we need a lot of robustness and a lot of safety guarantees in
+[75:02] these systems if we're going to draw uh value um from these things in our society um we want to be
+[75:10] able to support humans in the loop the best case scenario is not that humans are replaced by AIs
+[75:16] some some human some humans will be displaced by AIs but uh much like cars and you know and
+[75:24] computers word processors and things like this right we don't want to replace humans we want to
+[75:30] build tools that in tandem humans and those tools can create new and better things together okay so
+[75:38] how do humans work together with AIs as a system in a loop and what types of new workflows emerge
+[75:43] from this okay this is these are the types of questions that i think are the big important questions
+[75:48] that we as a society are going to face um you know a huge one is uh overcoming bias and unfairness
+[75:56] okay you know how can we treat all people equally um and uh and fairly in a society where we have
+[76:05] algorithms that are making automated choices for these things um you know we won't get to that
+[76:12] question in this course we're just going to try to understand the most basic algorithms but um
+[76:17] and there are people uh here at the animation campus uh and also in black spurg that try to study
+[76:22] these questions and i think um this is one of the most important things that we need to understand
+[76:27] going forward in machine learning so in this class so that's the end of this first lecture in this
+[76:31] class um we're going to just get through the foundational methods um but hopefully we will prepare
+[76:38] you well to study these other things going forward so next class we'll talk about linear regression
+[76:44] i'm going to um update the syllabus with a few things some tweaks that i realized after i
+[76:49] gave this lecture need to be in that syllabus so syllabus should be finalized by Thursday and the
+[76:54] TA um uh my office hours are joint for in person and online i will post the zoom link for that
+[77:03] i'm meeting with the TA tomorrow to finalize uh the TA's office hours are there any other questions
+[77:09] for anybody in person or online
+[77:23] no okay i'm going to stop the recording and i will post the recording when i get back to my office
+[77:29] all right see everybody Thursday
+[77:39] you

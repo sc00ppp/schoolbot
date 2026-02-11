@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heuristic Properties - Interactive Simulation</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #1a1a3e, #2d1b4e); padding: 24px; text-align: center; border-bottom: 2px solid #4a3a6e; }
+.header h1 { font-size: 1.6em; color: #bb86fc; }
+.header p { color: #999; margin-top: 6px; }
+.tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; }
+.tab { padding: 14px 20px; cursor: pointer; color: #888; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 0.95em; }
+.tab:hover { color: #ccc; background: #1a1a2e; }
+.tab.active { color: #bb86fc; border-bottom-color: #bb86fc; background: #1a1a2e; }
+.content { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.card h3 { color: #bb86fc; margin-bottom: 12px; font-size: 1.2em; }
+.why-box { background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.why-box h4 { color: #66bb6a; margin-bottom: 8px; }
+.formula { background: #111; border: 1px solid #333; border-radius: 6px; padding: 12px; margin: 10px 0; font-family: 'Courier New', monospace; color: #ffb74d; text-align: center; font-size: 1.05em; }
+canvas { border: 1px solid #333; border-radius: 8px; background: #111; display: block; margin: 12px auto; }
+.highlight { color: #ffb74d; font-weight: bold; }
+.good { color: #66bb6a; }
+.bad { color: #ef5350; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.85em; font-weight: bold; }
+.badge-green { background: #1a3a1a; color: #66bb6a; border: 1px solid #2a5a2a; }
+.badge-red { background: #3a1a1a; color: #ef5350; border: 1px solid #5a2a2a; }
+.badge-blue { background: #1a1a3a; color: #64b5f6; border: 1px solid #2a2a5a; }
+
+button {
+    background: linear-gradient(135deg, #4a3a6e, #6a4a9e);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: all 0.2s;
+    margin: 4px;
+}
+button:hover { background: linear-gradient(135deg, #5a4a7e, #7a5aae); transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button.secondary { background: #333; }
+button.secondary:hover { background: #444; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+th, td {
+    padding: 10px 14px;
+    border: 1px solid #333;
+    text-align: center;
+}
+th {
+    background: #222;
+    color: #bb86fc;
+    font-weight: 600;
+}
+td { background: #151528; }
+
+input[type="number"], input[type="text"] {
+    background: #222;
+    border: 1px solid #555;
+    color: #e0e0e0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    width: 60px;
+    text-align: center;
+    font-size: 0.95em;
+}
+input[type="number"]:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: #bb86fc;
+}
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: #333;
+    border-radius: 3px;
+    outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #bb86fc;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.step-info {
+    background: #111;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    min-height: 60px;
+    line-height: 1.6;
+}
+
+.controls-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+}
+.input-group label {
+    color: #aaa;
+    min-width: 50px;
+}
+
+.preset-btn {
+    background: #2a2a4e;
+    border: 1px solid #4a3a6e;
+    color: #bb86fc;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s;
+    margin: 4px;
+}
+.preset-btn:hover { background: #3a3a5e; }
+
+.node-inputs { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+.node-input-card {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 100px;
+    text-align: center;
+}
+.node-input-card .node-label { color: #bb86fc; font-weight: bold; margin-bottom: 6px; }
+.node-input-card .hstar-label { color: #666; font-size: 0.85em; }
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+.slider-row label { min-width: 80px; color: #aaa; }
+.slider-row .val { color: #ffb74d; font-weight: bold; min-width: 30px; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Heuristic Properties Explorer</h1>
+    <p>Interactive simulation for admissibility, consistency, dominance, and knight's move heuristics</p>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab(0)">h*(n) True Cost</div>
+    <div class="tab" onclick="showTab(1)">Admissibility</div>
+    <div class="tab" onclick="showTab(2)">Consistency</div>
+    <div class="tab" onclick="showTab(3)">Knight's Move</div>
+    <div class="tab" onclick="showTab(4)">Dominance</div>
+</div>
+
+<div class="content">
+
+<!-- ===================== TAB 1: h* TRUE COST ===================== -->
+<div class="section active" id="sec0">
+    <div class="card">
+        <h3>h*(n) &mdash; True Cost-to-Go Calculator</h3>
+        <p>Compute the optimal cost from every node to the goal by working backward from G.</p>
+        <div class="formula">h*(n) = min cost of any path from n to G</div>
+    </div>
+
+    <div class="card">
+        <h3>Review Session Graph (Q2-14)</h3>
+        <canvas id="canvas1" width="700" height="450"></canvas>
+        <div class="controls-row">
+            <button id="btn1Step" onclick="tab1Step()">Step</button>
+            <button class="secondary" onclick="tab1Reset()">Reset</button>
+            <span id="tab1StepLabel" style="color:#888; margin-left:12px;">Step 0 / 6</span>
+        </div>
+        <div class="step-info" id="tab1Info">Click <b>Step</b> to begin computing h* values backward from G.</div>
+    </div>
+
+    <div class="card">
+        <h3>Results Table</h3>
+        <table>
+            <thead><tr><th>Node</th><th>h*(n)</th><th>Best Path</th></tr></thead>
+            <tbody id="tab1Table"></tbody>
+        </table>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p><b>h*(n)</b> is the <span class="highlight">TRUE minimum cost</span> from node n to the goal. Compute it by working backward from G. For each node, find all paths to G and take the minimum cost. Knowing h* lets us evaluate whether any heuristic h(n) is admissible (never overestimates).</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 2: ADMISSIBILITY ===================== -->
+<div class="section" id="sec1">
+    <div class="card">
+        <h3>Admissibility Checker</h3>
+        <p>A heuristic h(n) is <span class="highlight">admissible</span> if it never overestimates the true cost to the goal.</p>
+        <div class="formula">Admissible: 0 &le; h(n) &le; h*(n) &mdash; never overestimate the true cost</div>
+    </div>
+
+    <div class="card">
+        <h3>Graph with h* Values</h3>
+        <canvas id="canvas2" width="700" height="350"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Edit h(n) Values</h3>
+        <p style="color:#888; margin-bottom:10px;">Change the heuristic values and see admissibility update live. Pre-loaded with the largest admissible values (h = h*).</p>
+        <div class="node-inputs" id="admInputs"></div>
+    </div>
+
+    <div class="card">
+        <h3>Admissibility Check</h3>
+        <table>
+            <thead><tr><th>Node</th><th>h(n)</th><th>h*(n)</th><th>h(n) &le; h*(n)?</th><th>Status</th></tr></thead>
+            <tbody id="admTable"></tbody>
+        </table>
+        <div id="admOverall" style="margin-top:12px; font-size:1.1em;"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>The largest admissible heuristic for any node equals <b>h*(n)</b> itself. Any value from 0 to h*(n) is admissible. The closer to h*(n), the <span class="highlight">stronger (more informative)</span> the heuristic, meaning A* will expand fewer nodes.</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 3: CONSISTENCY ===================== -->
+<div class="section" id="sec2">
+    <div class="card">
+        <h3>Consistency Checker</h3>
+        <p>A heuristic is <span class="highlight">consistent</span> (monotone) if it satisfies the triangle inequality for every edge.</p>
+        <div class="formula">Consistent: h(A) &le; c(A,C) + h(C) for every edge (triangle inequality)</div>
+    </div>
+
+    <div class="card">
+        <h3>Presets</h3>
+        <div class="controls-row">
+            <button class="preset-btn" onclick="conPreset('consistent')">Both Admissible &amp; Consistent</button>
+            <button class="preset-btn" onclick="conPreset('inconsistent')">Admissible but Inconsistent</button>
+            <button class="preset-btn" onclick="conPreset('review')">Load Review Q3-12 Example</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Graph &amp; h(n) Values</h3>
+        <canvas id="canvas3" width="700" height="350"></canvas>
+        <div class="node-inputs" id="conInputs"></div>
+    </div>
+
+    <div class="card">
+        <h3>Edge-by-Edge Consistency Check</h3>
+        <table>
+            <thead><tr><th>Edge</th><th>c(A,C)</th><th>h(A)</th><th>h(C)</th><th>c + h(C)</th><th>h(A) &le; c + h(C)?</th></tr></thead>
+            <tbody id="conTable"></tbody>
+        </table>
+        <div id="conOverall" style="margin-top:12px; font-size:1.1em;"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p><b>Consistency &rArr; Admissibility</b>, but <b>NOT</b> vice versa. A* <em>tree search</em> needs admissibility. A* <em>graph search</em> needs consistency. Most practical heuristics (Manhattan distance, Euclidean distance) are both admissible and consistent.</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 4: KNIGHT'S MOVE ===================== -->
+<div class="section" id="sec3">
+    <div class="card">
+        <h3>Knight's Move Heuristics</h3>
+        <p>Compute admissible heuristics for the minimum number of knight moves between two squares.</p>
+    </div>
+
+    <div class="card">
+        <h3>Input Positions</h3>
+        <div class="controls-row">
+            <div class="input-group">
+                <label>Start x:</label>
+                <input type="number" id="kxs" value="1" min="1" max="8" onchange="knightUpdate()" oninput="knightUpdate()">
+            </div>
+            <div class="input-group">
+                <label>Start y:</label>
+                <input type="number" id="kys" value="1" min="1" max="8" onchange="knightUpdate()" oninput="knightUpdate()">
+            </div>
+            <div class="input-group">
+                <label>Goal x:</label>
+                <input type="number" id="kxg" value="6" min="1" max="8" onchange="knightUpdate()" oninput="knightUpdate()">
+            </div>
+            <div class="input-group">
+                <label>Goal y:</label>
+                <input type="number" id="kyg" value="5" min="1" max="8" onchange="knightUpdate()" oninput="knightUpdate()">
+            </div>
+        </div>
+        <canvas id="canvas4" width="400" height="400"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Step-by-Step Computation</h3>
+        <div id="knightCalc"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>The strongest admissible heuristic is <b>max</b> of all individual admissible heuristics. Taking the max is still admissible (never overestimates) but gives <span class="highlight">tighter bounds</span>, meaning fewer node expansions in A*.</p>
+    </div>
+</div>
+
+<!-- ===================== TAB 5: DOMINANCE ===================== -->
+<div class="section" id="sec4">
+    <div class="card">
+        <h3>Heuristic Dominance</h3>
+        <p>Compare two heuristics and determine dominance relationships.</p>
+        <div class="formula">h_a dominates h_b if: h_a(n) &ge; h_b(n) for all n, AND both are admissible</div>
+    </div>
+
+    <div class="card">
+        <h3>Example Graph</h3>
+        <canvas id="canvas5" width="600" height="300"></canvas>
+    </div>
+
+    <div class="card">
+        <h3>Adjust Heuristic Values</h3>
+        <p style="color:#888; margin-bottom:12px;">Use the sliders to set h_a and h_b for each node. h* values are fixed.</p>
+        <div id="domSliders"></div>
+    </div>
+
+    <div class="card">
+        <h3>Comparison Table</h3>
+        <table>
+            <thead><tr><th>Node</th><th>h_a(n)</th><th>h_b(n)</th><th>h*(n)</th><th>h_a adm?</th><th>h_b adm?</th><th>h_a &ge; h_b?</th><th>max(h_a,h_b)</th><th>max adm?</th></tr></thead>
+            <tbody id="domTable"></tbody>
+        </table>
+        <div id="domOverall" style="margin-top:12px; font-size:1.1em;"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>Dominant heuristics expand <span class="highlight">fewer nodes</span> in A*. You can always combine heuristics: <b>h(n) = max(h_a(n), h_b(n))</b> is admissible if both are, and dominates both. This is a free improvement with no downside.</p>
+    </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ========== TAB SWITCHING ==========
+function showTab(idx) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('sec' + idx).classList.add('active');
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+}
+
+// ========== GRAPH DATA ==========
+const graphNodes = {
+    S: { x: 80, y: 225 },
+    P: { x: 250, y: 100 },
+    Q: { x: 250, y: 350 },
+    R: { x: 450, y: 100 },
+    T: { x: 450, y: 350 },
+    G: { x: 620, y: 225 }
+};
+const graphEdges = [
+    { from: 'S', to: 'P', cost: 3 },
+    { from: 'S', to: 'Q', cost: 2 },
+    { from: 'P', to: 'R', cost: 4 },
+    { from: 'P', to: 'T', cost: 1 },
+    { from: 'Q', to: 'T', cost: 3 },
+    { from: 'Q', to: 'R', cost: 5 },
+    { from: 'R', to: 'G', cost: 2 },
+    { from: 'T', to: 'G', cost: 4 }
+];
+const hStarValues = { S: 8, P: 5, Q: 7, R: 2, T: 4, G: 0 };
+const bestPaths = {
+    G: 'G (goal)',
+    R: 'R \u2192 G (cost 2)',
+    T: 'T \u2192 G (cost 4)',
+    P: 'P \u2192 T \u2192 G (cost 1+4=5)',
+    Q: 'Q \u2192 T \u2192 G (cost 3+4=7) or Q \u2192 R \u2192 G (cost 5+2=7)',
+    S: 'S \u2192 P \u2192 T \u2192 G (cost 3+1+4=8)'
+};
+
+// ========== DRAW HELPERS ==========
+function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth) {
+    const nodeR = 28;
+    const headLen = 12;
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const ux = dx/dist, uy = dy/dist;
+    const sx = x1 + ux * nodeR, sy = y1 + uy * nodeR;
+    const ex = x2 - ux * (nodeR + 4), ey = y2 - uy * (nodeR + 4);
+    const angle = Math.atan2(ey - sy, ex - sx);
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = color || '#555';
+    ctx.lineWidth = lineWidth || 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - headLen * Math.cos(angle - 0.35), ey - headLen * Math.sin(angle - 0.35));
+    ctx.lineTo(ex - headLen * Math.cos(angle + 0.35), ey - headLen * Math.sin(angle + 0.35));
+    ctx.closePath();
+    ctx.fillStyle = color || '#555';
+    ctx.fill();
+}
+
+function drawEdgeLabel(ctx, x1, y1, x2, y2, label, offset) {
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    const dx = x2 - x1, dy = y2 - y1;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const nx = -dy / dist, ny = dx / dist;
+    const off = offset || 16;
+    ctx.fillStyle = '#ffb74d';
+    ctx.font = 'bold 14px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, mx + nx * off, my + ny * off);
+}
+
+function drawNode(ctx, x, y, label, fillColor, textColor, annotation) {
+    ctx.beginPath();
+    ctx.arc(x, y, 28, 0, Math.PI * 2);
+    ctx.fillStyle = fillColor || '#2a2a4e';
+    ctx.fill();
+    ctx.strokeStyle = '#666';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor || '#e0e0e0';
+    ctx.font = 'bold 18px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y);
+
+    if (annotation !== undefined && annotation !== null) {
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 13px Segoe UI';
+        ctx.fillText('h*=' + annotation, x, y - 42);
+    }
+}
+
+function drawGraph(ctx, w, h, highlightNode, computedNodes, showHStar, hValues) {
+    ctx.clearRect(0, 0, w, h);
+
+    // Draw edges
+    for (const e of graphEdges) {
+        const n1 = graphNodes[e.from], n2 = graphNodes[e.to];
+        let edgeColor = '#444';
+        if (highlightNode && (e.from === highlightNode || e.to === highlightNode)) {
+            edgeColor = '#bb86fc';
+        }
+        drawArrow(ctx, n1.x, n1.y, n2.x, n2.y, edgeColor, highlightNode && (e.from === highlightNode || e.to === highlightNode) ? 3 : 2);
+        const off = (e.from === 'Q' && e.to === 'R') ? -18 : (e.from === 'P' && e.to === 'T') ? -18 : 18;
+        drawEdgeLabel(ctx, n1.x, n1.y, n2.x, n2.y, e.cost, off);
+    }
+
+    // Draw nodes
+    for (const [name, pos] of Object.entries(graphNodes)) {
+        let fill = '#2a2a4e';
+        let textCol = '#e0e0e0';
+        if (highlightNode === name) {
+            fill = '#4a2a8e';
+            textCol = '#fff';
+        } else if (computedNodes && computedNodes.includes(name)) {
+            fill = '#1a4a2a';
+            textCol = '#66bb6a';
+        }
+        const ann = (showHStar && computedNodes && computedNodes.includes(name)) ? hStarValues[name] : null;
+        drawNode(ctx, pos.x, pos.y, name, fill, textCol, ann);
+
+        // Show h(n) if provided
+        if (hValues && hValues[name] !== undefined) {
+            ctx.fillStyle = '#64b5f6';
+            ctx.font = 'bold 12px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('h=' + hValues[name], pos.x, pos.y + 44);
+        }
+    }
+}
+
+// ========== TAB 1: h* CALCULATOR ==========
+let tab1CurrentStep = 0;
+const tab1Steps = [
+    { node: 'G', computed: ['G'], text: '<b>Step 1:</b> <span class="good">h*(G) = 0</span> &mdash; G is the goal node. The cost from the goal to itself is 0.' },
+    { node: 'R', computed: ['G','R'], text: '<b>Step 2:</b> <span class="good">h*(R) = 2</span> &mdash; R has one path to G: R&rarr;G with cost 2.' },
+    { node: 'T', computed: ['G','R','T'], text: '<b>Step 3:</b> <span class="good">h*(T) = 4</span> &mdash; T has one path to G: T&rarr;G with cost 4.' },
+    { node: 'P', computed: ['G','R','T','P'], text: '<b>Step 4:</b> <span class="good">h*(P) = 5</span> &mdash; P&rarr;R&rarr;G = 4+2 = 6. P&rarr;T&rarr;G = 1+4 = <span class="highlight">5</span>. min(6, 5) = <b>5</b>.' },
+    { node: 'Q', computed: ['G','R','T','P','Q'], text: '<b>Step 5:</b> <span class="good">h*(Q) = 7</span> &mdash; Q&rarr;T&rarr;G = 3+4 = 7. Q&rarr;R&rarr;G = 5+2 = 7. min(7, 7) = <b>7</b>. Both paths tie!' },
+    { node: 'S', computed: ['G','R','T','P','Q','S'], text: '<b>Step 6:</b> <span class="good">h*(S) = 8</span> &mdash; S&rarr;P&rarr;...&rarr;G = 3+5 = <span class="highlight">8</span>. S&rarr;Q&rarr;...&rarr;G = 2+7 = 9. min(8, 9) = <b>8</b>.' }
+];
+
+function tab1Draw() {
+    const canvas = document.getElementById('canvas1');
+    const ctx = canvas.getContext('2d');
+    const step = tab1CurrentStep;
+    if (step === 0) {
+        drawGraph(ctx, 700, 450, null, [], false);
+    } else {
+        const s = tab1Steps[step - 1];
+        drawGraph(ctx, 700, 450, s.node, s.computed, true);
+    }
+}
+
+function tab1UpdateTable() {
+    const tbody = document.getElementById('tab1Table');
+    const order = ['S','P','Q','R','T','G'];
+    const step = tab1CurrentStep;
+    const computed = step > 0 ? tab1Steps[step - 1].computed : [];
+    let html = '';
+    for (const n of order) {
+        if (computed.includes(n)) {
+            html += '<tr><td><b>' + n + '</b></td><td class="good"><b>' + hStarValues[n] + '</b></td><td>' + bestPaths[n] + '</td></tr>';
+        } else {
+            html += '<tr><td>' + n + '</td><td style="color:#555;">?</td><td style="color:#555;">Not yet computed</td></tr>';
+        }
+    }
+    tbody.innerHTML = html;
+}
+
+function tab1Step() {
+    if (tab1CurrentStep < 6) {
+        tab1CurrentStep++;
+        tab1Draw();
+        tab1UpdateTable();
+        document.getElementById('tab1StepLabel').textContent = 'Step ' + tab1CurrentStep + ' / 6';
+        document.getElementById('tab1Info').innerHTML = tab1Steps[tab1CurrentStep - 1].text;
+        if (tab1CurrentStep === 6) {
+            document.getElementById('btn1Step').disabled = true;
+            document.getElementById('btn1Step').style.opacity = '0.5';
+        }
+    }
+}
+
+function tab1Reset() {
+    tab1CurrentStep = 0;
+    document.getElementById('btn1Step').disabled = false;
+    document.getElementById('btn1Step').style.opacity = '1';
+    document.getElementById('tab1StepLabel').textContent = 'Step 0 / 6';
+    document.getElementById('tab1Info').innerHTML = 'Click <b>Step</b> to begin computing h* values backward from G.';
+    tab1Draw();
+    tab1UpdateTable();
+}
+
+// ========== TAB 2: ADMISSIBILITY ==========
+let admH = { S: 8, P: 5, Q: 7, R: 2, T: 4, G: 0 };
+
+function admBuildInputs() {
+    const div = document.getElementById('admInputs');
+    const order = ['S','P','Q','R','T','G'];
+    let html = '';
+    for (const n of order) {
+        html += '<div class="node-input-card">';
+        html += '<div class="node-label">' + n + '</div>';
+        html += '<input type="number" id="admH_' + n + '" value="' + admH[n] + '" min="0" max="99" onchange="admUpdate()" oninput="admUpdate()">';
+        html += '<div class="hstar-label">h*=' + hStarValues[n] + '</div>';
+        html += '</div>';
+    }
+    div.innerHTML = html;
+}
+
+function admUpdate() {
+    const order = ['S','P','Q','R','T','G'];
+    for (const n of order) {
+        admH[n] = parseFloat(document.getElementById('admH_' + n).value) || 0;
+    }
+    admDrawGraph();
+    admUpdateTable();
+}
+
+function admDrawGraph() {
+    const canvas = document.getElementById('canvas2');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 700, 350);
+
+    // Shift nodes for this smaller canvas
+    const positions = {
+        S: { x: 80, y: 175 },
+        P: { x: 230, y: 75 },
+        Q: { x: 230, y: 275 },
+        R: { x: 430, y: 75 },
+        T: { x: 430, y: 275 },
+        G: { x: 600, y: 175 }
+    };
+
+    for (const e of graphEdges) {
+        const n1 = positions[e.from], n2 = positions[e.to];
+        drawArrow(ctx, n1.x, n1.y, n2.x, n2.y, '#444', 2);
+        const off = (e.from === 'Q' && e.to === 'R') ? -18 : (e.from === 'P' && e.to === 'T') ? -18 : 18;
+        drawEdgeLabel(ctx, n1.x, n1.y, n2.x, n2.y, e.cost, off);
+    }
+
+    for (const [name, pos] of Object.entries(positions)) {
+        const adm = admH[name] <= hStarValues[name] && admH[name] >= 0;
+        const fill = adm ? '#1a3a2a' : '#3a1a1a';
+        const textCol = adm ? '#66bb6a' : '#ef5350';
+        drawNode(ctx, pos.x, pos.y, name, fill, textCol);
+
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('h*=' + hStarValues[name], pos.x, pos.y - 42);
+
+        ctx.fillStyle = '#64b5f6';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText('h=' + admH[name], pos.x, pos.y + 44);
+    }
+}
+
+function admUpdateTable() {
+    const tbody = document.getElementById('admTable');
+    const order = ['S','P','Q','R','T','G'];
+    let html = '';
+    let allAdm = true;
+    for (const n of order) {
+        const h = admH[n];
+        const hs = hStarValues[n];
+        const adm = h >= 0 && h <= hs;
+        if (!adm) allAdm = false;
+        html += '<tr>';
+        html += '<td><b>' + n + '</b></td>';
+        html += '<td>' + h + '</td>';
+        html += '<td>' + hs + '</td>';
+        html += '<td>' + (adm ? '<span class="good">YES (' + h + ' &le; ' + hs + ')</span>' : '<span class="bad">NO (' + h + ' &gt; ' + hs + ')</span>') + '</td>';
+        html += '<td>' + (adm ? '<span class="badge badge-green">ADMISSIBLE</span>' : '<span class="badge badge-red">INADMISSIBLE</span>') + '</td>';
+        html += '</tr>';
+    }
+    tbody.innerHTML = html;
+    document.getElementById('admOverall').innerHTML = allAdm
+        ? '<span class="badge badge-green">OVERALL: ADMISSIBLE</span> &mdash; h(n) &le; h*(n) for all nodes'
+        : '<span class="badge badge-red">OVERALL: NOT ADMISSIBLE</span> &mdash; at least one node has h(n) &gt; h*(n)';
+}
+
+// ========== TAB 3: CONSISTENCY ==========
+let conH = { S: 8, P: 5, Q: 7, R: 2, T: 4, G: 0 };
+
+function conBuildInputs() {
+    const div = document.getElementById('conInputs');
+    const order = ['S','P','Q','R','T','G'];
+    let html = '';
+    for (const n of order) {
+        html += '<div class="node-input-card">';
+        html += '<div class="node-label">' + n + '</div>';
+        html += '<input type="number" id="conH_' + n + '" value="' + conH[n] + '" min="0" max="99" onchange="conUpdate()" oninput="conUpdate()">';
+        html += '<div class="hstar-label">h*=' + hStarValues[n] + '</div>';
+        html += '</div>';
+    }
+    div.innerHTML = html;
+}
+
+function conPreset(type) {
+    if (type === 'consistent') {
+        conH = { S: 8, P: 5, Q: 7, R: 2, T: 4, G: 0 };
+    } else if (type === 'inconsistent') {
+        // Admissible but inconsistent: h(Q)=7 is fine (<=7), but Q->T: h(Q)=7 > c(Q,T)+h(T)=3+2=5?
+        // We need an edge where h(A) > c(A,C) + h(C) but all h <= h*
+        // Use: h(P)=5 adm, h(T)=0 adm. Then P->T: h(P)=5 > c(P,T)+h(T)=1+0=1. INCONSISTENT.
+        conH = { S: 8, P: 5, Q: 7, R: 2, T: 0, G: 0 };
+    } else if (type === 'review') {
+        // Q3-12: edge A->C, cost=2, h(A)=5, h(C)=2. 5 <= 2+2=4? NO.
+        // Map: A=S, C=P (using S->P edge, cost=3... no)
+        // We need cost=2. S->Q has cost=2. Let's use S=A, Q=C.
+        // h(A)=5, h(C)=2. h*(S)=8 so h(S)=5 admissible. h*(Q)=7 so h(Q)=2 admissible.
+        // Check S->Q: h(S)=5 <= c(S,Q)+h(Q) = 2+2 = 4? 5 <= 4? NO. INCONSISTENT.
+        conH = { S: 5, P: 5, Q: 2, R: 2, T: 4, G: 0 };
+    }
+    const order = ['S','P','Q','R','T','G'];
+    for (const n of order) {
+        document.getElementById('conH_' + n).value = conH[n];
+    }
+    conUpdate();
+}
+
+function conUpdate() {
+    const order = ['S','P','Q','R','T','G'];
+    for (const n of order) {
+        conH[n] = parseFloat(document.getElementById('conH_' + n).value) || 0;
+    }
+    conDrawGraph();
+    conUpdateTable();
+}
+
+function conDrawGraph() {
+    const canvas = document.getElementById('canvas3');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 700, 350);
+
+    const positions = {
+        S: { x: 80, y: 175 },
+        P: { x: 230, y: 75 },
+        Q: { x: 230, y: 275 },
+        R: { x: 430, y: 75 },
+        T: { x: 430, y: 275 },
+        G: { x: 600, y: 175 }
+    };
+
+    // Check consistency per edge for coloring
+    const edgeConsistent = {};
+    for (const e of graphEdges) {
+        const key = e.from + e.to;
+        edgeConsistent[key] = conH[e.from] <= e.cost + conH[e.to];
+    }
+
+    for (const e of graphEdges) {
+        const n1 = positions[e.from], n2 = positions[e.to];
+        const key = e.from + e.to;
+        const col = edgeConsistent[key] ? '#2a5a2a' : '#ef5350';
+        drawArrow(ctx, n1.x, n1.y, n2.x, n2.y, col, edgeConsistent[key] ? 2 : 3);
+        const off = (e.from === 'Q' && e.to === 'R') ? -18 : (e.from === 'P' && e.to === 'T') ? -18 : 18;
+        drawEdgeLabel(ctx, n1.x, n1.y, n2.x, n2.y, e.cost, off);
+    }
+
+    for (const [name, pos] of Object.entries(positions)) {
+        const adm = conH[name] >= 0 && conH[name] <= hStarValues[name];
+        drawNode(ctx, pos.x, pos.y, name, adm ? '#1a3a2a' : '#3a1a1a', adm ? '#66bb6a' : '#ef5350');
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('h*=' + hStarValues[name], pos.x, pos.y - 42);
+        ctx.fillStyle = '#64b5f6';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText('h=' + conH[name], pos.x, pos.y + 44);
+    }
+}
+
+function conUpdateTable() {
+    const tbody = document.getElementById('conTable');
+    let html = '';
+    let allCon = true;
+    let allAdm = true;
+    const order = ['S','P','Q','R','T','G'];
+    for (const n of order) {
+        if (conH[n] < 0 || conH[n] > hStarValues[n]) allAdm = false;
+    }
+
+    for (const e of graphEdges) {
+        const hA = conH[e.from];
+        const hC = conH[e.to];
+        const cPlusH = e.cost + hC;
+        const ok = hA <= cPlusH;
+        if (!ok) allCon = false;
+        html += '<tr>';
+        html += '<td><b>' + e.from + ' &rarr; ' + e.to + '</b></td>';
+        html += '<td>' + e.cost + '</td>';
+        html += '<td>' + hA + '</td>';
+        html += '<td>' + hC + '</td>';
+        html += '<td>' + cPlusH + '</td>';
+        html += '<td>' + (ok
+            ? '<span class="badge badge-green">YES (' + hA + ' &le; ' + cPlusH + ')</span>'
+            : '<span class="badge badge-red">NO (' + hA + ' &gt; ' + cPlusH + ')</span>') + '</td>';
+        html += '</tr>';
+    }
+    tbody.innerHTML = html;
+
+    let overall = '';
+    if (allAdm && allCon) {
+        overall = '<span class="badge badge-green">ADMISSIBLE</span> + <span class="badge badge-green">CONSISTENT</span> &mdash; Valid for both A* tree and graph search.';
+    } else if (allAdm && !allCon) {
+        overall = '<span class="badge badge-green">ADMISSIBLE</span> + <span class="badge badge-red">INCONSISTENT</span> &mdash; Valid for A* tree search only. Graph search may not find optimal path.';
+    } else if (!allAdm && allCon) {
+        overall = '<span class="badge badge-red">INADMISSIBLE</span> + <span class="badge badge-green">CONSISTENT</span> &mdash; Not guaranteed optimal for either search.';
+    } else {
+        overall = '<span class="badge badge-red">INADMISSIBLE</span> + <span class="badge badge-red">INCONSISTENT</span> &mdash; No optimality guarantees.';
+    }
+    document.getElementById('conOverall').innerHTML = overall;
+}
+
+// ========== TAB 4: KNIGHT'S MOVE ==========
+function knightUpdate() {
+    const xs = parseInt(document.getElementById('kxs').value) || 1;
+    const ys = parseInt(document.getElementById('kys').value) || 1;
+    const xg = parseInt(document.getElementById('kxg').value) || 6;
+    const yg = parseInt(document.getElementById('kyg').value) || 5;
+
+    knightDrawBoard(xs, ys, xg, yg);
+    knightCompute(xs, ys, xg, yg);
+}
+
+function knightDrawBoard(xs, ys, xg, yg) {
+    const canvas = document.getElementById('canvas4');
+    const ctx = canvas.getContext('2d');
+    const size = 400;
+    const cellSize = size / 8;
+    ctx.clearRect(0, 0, size, size);
+
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const light = (r + c) % 2 === 0;
+            ctx.fillStyle = light ? '#2a2a3e' : '#1a1a28';
+            ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+        }
+    }
+
+    // Highlight start and goal (using 1-based coordinates, x=column, y=row)
+    if (xs >= 1 && xs <= 8 && ys >= 1 && ys <= 8) {
+        ctx.fillStyle = 'rgba(100,181,246,0.4)';
+        ctx.fillRect((xs - 1) * cellSize, (ys - 1) * cellSize, cellSize, cellSize);
+        ctx.fillStyle = '#64b5f6';
+        ctx.font = 'bold 20px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('S', (xs - 1) * cellSize + cellSize / 2, (ys - 1) * cellSize + cellSize / 2);
+    }
+
+    if (xg >= 1 && xg <= 8 && yg >= 1 && yg <= 8) {
+        ctx.fillStyle = 'rgba(102,187,106,0.4)';
+        ctx.fillRect((xg - 1) * cellSize, (yg - 1) * cellSize, cellSize, cellSize);
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 20px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('G', (xg - 1) * cellSize + cellSize / 2, (yg - 1) * cellSize + cellSize / 2);
+    }
+
+    // Grid lines
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * cellSize, 0);
+        ctx.lineTo(i * cellSize, size);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * cellSize);
+        ctx.lineTo(size, i * cellSize);
+        ctx.stroke();
+    }
+
+    // Column/row labels
+    ctx.fillStyle = '#666';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 1; i <= 8; i++) {
+        ctx.fillText(i, (i - 1) * cellSize + cellSize / 2, 2);
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (let i = 1; i <= 8; i++) {
+        ctx.fillText(i, 3, (i - 1) * cellSize + cellSize / 2);
+    }
+}
+
+function knightCompute(xs, ys, xg, yg) {
+    const dx = Math.abs(xg - xs);
+    const dy = Math.abs(yg - ys);
+
+    const h1raw = (dx + dy) / 3;
+    const h1 = Math.ceil(h1raw);
+
+    const eucSq = dx * dx + dy * dy;
+    const h2raw = Math.sqrt(eucSq) / Math.sqrt(5);
+    const h2 = Math.ceil(h2raw);
+
+    const h3raw = Math.max(dx, dy) / 2;
+    const h3 = Math.ceil(h3raw);
+
+    const hmax = Math.max(h1, h2, h3);
+
+    const div = document.getElementById('knightCalc');
+    let html = '';
+
+    html += '<div class="formula">dx = |' + xg + ' - ' + xs + '| = ' + dx + ', &nbsp; dy = |' + yg + ' - ' + ys + '| = ' + dy + '</div>';
+
+    // h1
+    const h1str = '(' + dx + ' + ' + dy + ') / 3 = ' + (dx + dy) + ' / 3 = ' + h1raw.toFixed(3);
+    const h1best = h1 >= h2 && h1 >= h3;
+    html += '<div class="card">';
+    html += '<h3>h<sub>1</sub>: Manhattan / 3 ' + (h1best ? '<span class="badge badge-green">STRONGEST</span>' : '') + '</h3>';
+    html += '<div class="formula">h<sub>1</sub> = \u2308(dx + dy) / 3\u2309 = \u2308' + h1str + '\u2309 = <b>' + h1 + '</b></div>';
+    html += '<p style="color:#888;">A knight covers at most 3 squares of Manhattan distance per move.</p>';
+    html += '</div>';
+
+    // h2
+    const sqrtEuc = Math.sqrt(eucSq);
+    const sqrt5 = Math.sqrt(5);
+    const h2str = '\u221A(' + dx + '\u00B2 + ' + dy + '\u00B2) / \u221A5 = \u221A' + eucSq + ' / \u221A5 = ' + sqrtEuc.toFixed(3) + ' / ' + sqrt5.toFixed(3) + ' = ' + h2raw.toFixed(3);
+    const h2best = h2 >= h1 && h2 >= h3;
+    html += '<div class="card">';
+    html += '<h3>h<sub>2</sub>: Euclidean / \u221A5 ' + (h2best && !h1best ? '<span class="badge badge-green">STRONGEST</span>' : (h2best && h1best ? '<span class="badge badge-green">TIED STRONGEST</span>' : '')) + '</h3>';
+    html += '<div class="formula">h<sub>2</sub> = \u2308\u221A(dx\u00B2 + dy\u00B2) / \u221A5\u2309 = \u2308' + h2str + '\u2309 = <b>' + h2 + '</b></div>';
+    html += '<p style="color:#888;">A knight\'s maximum Euclidean displacement per move is \u221A5.</p>';
+    html += '</div>';
+
+    // h3
+    const maxdxdy = Math.max(dx, dy);
+    const h3str = 'max(' + dx + ', ' + dy + ') / 2 = ' + maxdxdy + ' / 2 = ' + h3raw.toFixed(3);
+    const h3best = h3 >= h1 && h3 >= h2;
+    html += '<div class="card">';
+    html += '<h3>h<sub>3</sub>: Chebyshev / 2 ' + (h3best && !h1best && !h2best ? '<span class="badge badge-green">STRONGEST</span>' : (h3best ? '<span class="badge badge-green">TIED STRONGEST</span>' : '')) + '</h3>';
+    html += '<div class="formula">h<sub>3</sub> = \u2308max(dx, dy) / 2\u2309 = \u2308' + h3str + '\u2309 = <b>' + h3 + '</b></div>';
+    html += '<p style="color:#888;">A knight can move at most 2 squares in any single axis per move.</p>';
+    html += '</div>';
+
+    // Combined
+    html += '<div class="card" style="border-color:#4a3a6e;">';
+    html += '<h3>Combined Heuristic</h3>';
+    html += '<div class="formula">h(n) = max(h<sub>1</sub>, h<sub>2</sub>, h<sub>3</sub>) = max(' + h1 + ', ' + h2 + ', ' + h3 + ') = <b style="font-size:1.2em;">' + hmax + '</b></div>';
+    html += '<p style="color:#aaa;">Taking the max of admissible heuristics is still admissible and gives the tightest lower bound.</p>';
+    html += '</div>';
+
+    div.innerHTML = html;
+}
+
+// ========== TAB 5: DOMINANCE ==========
+const domNodes = ['A', 'B', 'C', 'D', 'E'];
+const domHStar = { A: 10, B: 7, C: 5, D: 3, E: 0 };
+const domEdges = [
+    { from: 'A', to: 'B', cost: 3 },
+    { from: 'A', to: 'C', cost: 6 },
+    { from: 'B', to: 'D', cost: 4 },
+    { from: 'C', to: 'D', cost: 2 },
+    { from: 'D', to: 'E', cost: 3 }
+];
+let domHa = { A: 8, B: 6, C: 4, D: 2, E: 0 };
+let domHb = { A: 5, B: 3, C: 2, D: 1, E: 0 };
+
+function domBuildSliders() {
+    const div = document.getElementById('domSliders');
+    let html = '';
+    for (const n of domNodes) {
+        if (n === 'E') {
+            html += '<div style="margin-bottom:8px;">';
+            html += '<b style="color:#bb86fc;">' + n + '</b> (Goal) &mdash; h*(E)=' + domHStar[n] + ', h_a=0, h_b=0';
+            html += '</div>';
+            continue;
+        }
+        html += '<div style="background:#111; border:1px solid #333; border-radius:8px; padding:12px; margin-bottom:8px;">';
+        html += '<b style="color:#bb86fc;">' + n + '</b> &nbsp; h*(' + n + ') = ' + domHStar[n];
+        html += '<div class="slider-row">';
+        html += '<label>h_a(' + n + '):</label>';
+        html += '<input type="range" id="domHa_' + n + '" min="0" max="' + domHStar[n] + '" value="' + domHa[n] + '" oninput="domSliderChange()">';
+        html += '<span class="val" id="domHaVal_' + n + '">' + domHa[n] + '</span>';
+        html += '</div>';
+        html += '<div class="slider-row">';
+        html += '<label>h_b(' + n + '):</label>';
+        html += '<input type="range" id="domHb_' + n + '" min="0" max="' + domHStar[n] + '" value="' + domHb[n] + '" oninput="domSliderChange()">';
+        html += '<span class="val" id="domHbVal_' + n + '">' + domHb[n] + '</span>';
+        html += '</div>';
+        html += '</div>';
+    }
+    div.innerHTML = html;
+}
+
+function domSliderChange() {
+    for (const n of domNodes) {
+        if (n === 'E') continue;
+        domHa[n] = parseInt(document.getElementById('domHa_' + n).value);
+        domHb[n] = parseInt(document.getElementById('domHb_' + n).value);
+        document.getElementById('domHaVal_' + n).textContent = domHa[n];
+        document.getElementById('domHbVal_' + n).textContent = domHb[n];
+    }
+    domHa.E = 0;
+    domHb.E = 0;
+    domDrawGraph();
+    domUpdateTable();
+}
+
+function domDrawGraph() {
+    const canvas = document.getElementById('canvas5');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 600, 300);
+
+    const positions = {
+        A: { x: 60, y: 150 },
+        B: { x: 200, y: 70 },
+        C: { x: 200, y: 230 },
+        D: { x: 400, y: 150 },
+        E: { x: 540, y: 150 }
+    };
+
+    for (const e of domEdges) {
+        const n1 = positions[e.from], n2 = positions[e.to];
+        drawArrow(ctx, n1.x, n1.y, n2.x, n2.y, '#444', 2);
+        const off = (e.from === 'A' && e.to === 'C') ? -18 : 18;
+        drawEdgeLabel(ctx, n1.x, n1.y, n2.x, n2.y, e.cost, off);
+    }
+
+    for (const [name, pos] of Object.entries(positions)) {
+        const haAdm = domHa[name] <= domHStar[name];
+        const hbAdm = domHb[name] <= domHStar[name];
+        const fill = (haAdm && hbAdm) ? '#1a2a3a' : '#3a1a1a';
+        drawNode(ctx, pos.x, pos.y, name, fill, '#e0e0e0');
+
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 10px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('h*=' + domHStar[name], pos.x, pos.y - 42);
+
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = 'bold 10px Segoe UI';
+        ctx.fillText('ha=' + domHa[name], pos.x - 22, pos.y + 44);
+
+        ctx.fillStyle = '#64b5f6';
+        ctx.fillText('hb=' + domHb[name], pos.x + 22, pos.y + 44);
+    }
+}
+
+function domUpdateTable() {
+    const tbody = document.getElementById('domTable');
+    let html = '';
+    let allHaAdm = true, allHbAdm = true;
+    let allHaGeHb = true, allHbGeHa = true;
+    let allMaxAdm = true;
+
+    for (const n of domNodes) {
+        const ha = domHa[n], hb = domHb[n], hs = domHStar[n];
+        const haAdm = ha <= hs;
+        const hbAdm = hb <= hs;
+        const haGeHb = ha >= hb;
+        const mx = Math.max(ha, hb);
+        const mxAdm = mx <= hs;
+        if (!haAdm) allHaAdm = false;
+        if (!hbAdm) allHbAdm = false;
+        if (!haGeHb) allHaGeHb = false;
+        if (hb < ha) allHbGeHa = false;
+        if (!mxAdm) allMaxAdm = false;
+
+        html += '<tr>';
+        html += '<td><b>' + n + '</b></td>';
+        html += '<td>' + ha + '</td>';
+        html += '<td>' + hb + '</td>';
+        html += '<td>' + hs + '</td>';
+        html += '<td>' + (haAdm ? '<span class="badge badge-green">YES</span>' : '<span class="badge badge-red">NO</span>') + '</td>';
+        html += '<td>' + (hbAdm ? '<span class="badge badge-green">YES</span>' : '<span class="badge badge-red">NO</span>') + '</td>';
+        html += '<td>' + (haGeHb ? '<span class="good">YES</span>' : '<span class="bad">NO</span>') + '</td>';
+        html += '<td><b>' + mx + '</b></td>';
+        html += '<td>' + (mxAdm ? '<span class="badge badge-green">YES</span>' : '<span class="badge badge-red">NO</span>') + '</td>';
+        html += '</tr>';
+    }
+    tbody.innerHTML = html;
+
+    let overall = '';
+    if (allHaAdm && allHbAdm && allHaGeHb) {
+        overall += '<span class="badge badge-green">h_a DOMINATES h_b</span> &mdash; h_a(n) &ge; h_b(n) for all nodes, and both are admissible. A* with h_a will expand &le; nodes than with h_b.';
+    } else if (allHaAdm && allHbAdm && allHbGeHa) {
+        overall += '<span class="badge badge-green">h_b DOMINATES h_a</span> &mdash; h_b(n) &ge; h_a(n) for all nodes, and both are admissible.';
+    } else if (allHaAdm && allHbAdm && !allHaGeHb && !allHbGeHa) {
+        overall += '<span class="badge badge-blue">NO DOMINANCE</span> &mdash; Both are admissible, but neither dominates the other. Use max(h_a, h_b) for best results.';
+    } else if (!allHaAdm || !allHbAdm) {
+        overall += '<span class="badge badge-red">DOMINANCE REQUIRES ADMISSIBILITY</span> &mdash; At least one heuristic is not admissible. Cannot determine dominance.';
+    }
+    if (allHaAdm && allHbAdm && allMaxAdm) {
+        overall += '<br><br><span class="good">max(h_a, h_b) is admissible</span> and dominates both individual heuristics.';
+    }
+    document.getElementById('domOverall').innerHTML = overall;
+}
+
+// ========== INIT ==========
+function init() {
+    tab1Draw();
+    tab1UpdateTable();
+
+    admBuildInputs();
+    admDrawGraph();
+    admUpdateTable();
+
+    conBuildInputs();
+    conPreset('consistent');
+
+    knightUpdate();
+
+    domBuildSliders();
+    domDrawGraph();
+    domUpdateTable();
+}
+
+window.onload = init;
+</script>
+
+</body>
+</html>

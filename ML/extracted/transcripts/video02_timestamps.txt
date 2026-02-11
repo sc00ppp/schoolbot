@@ -1,0 +1,1544 @@
+[00:00] Okay.
+[00:03] All right, I believe I am recording.
+[00:06] Let's get started.
+[00:07] All right, welcome to Lecture Two.
+[00:08] So this is the lecture where we finally,
+[00:12] we're gonna start doing a little bit of math.
+[00:14] So all of you who are stressing about the math
+[00:18] can figure out if that was justified or not.
+[00:23] I don't think that the math is particularly hard,
+[00:25] but if you find it hard, you know, come see me.
+[00:28] We can talk more about it.
+[00:30] Today we're gonna talk about one of the simplest possible ways
+[00:33] to model systems with data linear regression.
+[00:38] So linear regression basically,
+[00:39] the problem is to try to predict the value of one.
+[00:46] In some cases more, but in this lecture,
+[00:48] we're gonna keep it to one.
+[00:50] One dependent variable, and it should be,
+[00:53] this is important, a continuous valued variable
+[00:56] based on the value of one or more independent variables.
+[01:00] Okay, so I guess what are some good examples
+[01:04] of things you might try to solve with linear regression?
+[01:08] Or I guess maybe what's a good example
+[01:10] of something that's not a continuous variable
+[01:14] that might, that would not be a good candidate
+[01:17] for linear regression.
+[01:21] In thoughts?
+[01:27] What about something discrete?
+[01:29] Something that has a yes, no answer, right?
+[01:33] Yeah, yeah, like a number of things are not.
+[01:35] Yeah, so this is, I love this example.
+[01:37] Yeah, we should keep coming back to this example.
+[01:39] Yeah, or like if you're asking people,
+[01:42] if you're polling people about some options, you know,
+[01:44] like which do you prefer A or B,
+[01:47] or who are you going to vote for, or something like this?
+[01:49] Right, not a good thing.
+[01:51] If the dependent variable is something discrete
+[01:54] and simple like that,
+[01:56] it's not a good candidate for linear regression.
+[01:58] Okay, but lots of other things are good candidates
+[02:01] if they could be approximated as continuous.
+[02:04] So like maybe test scores, for example,
+[02:07] or I'll give an example on the next slide
+[02:11] of something which we will at least attempt
+[02:15] to model with linear regression.
+[02:19] And the goal of linear regression is
+[02:22] we, our predictor, the thing that we,
+[02:25] what we do in order to create a prediction
+[02:28] is we minimize, we have a bunch of data
+[02:30] and we want to minimize deviations
+[02:32] between predicted values and observed values.
+[02:37] Okay, so in order to make this precise,
+[02:40] we need, oops.
+[02:44] Yeah, in order to make this precise,
+[02:46] we're going to need to be more precise
+[02:49] about what we mean by minimize deviations.
+[02:53] So, but before we do that,
+[02:54] I want to talk about an example
+[02:57] because I've uploaded some notebooks.
+[02:59] These were written by a Virginia Tech graduate student.
+[03:03] I mean, I take responsibility for errors that are in it,
+[03:06] but I didn't author these myself.
+[03:10] So this is from Kaggle.com.
+[03:13] If you've heard of Kaggle.com,
+[03:14] maybe you haven't heard of Kaggle.com, basically,
+[03:17] it's a website that hosts a lot of data
+[03:20] where you can have like leaderboards and challenges
+[03:25] and competitions to try to find predictions based on data.
+[03:30] So they'll put up data sets and there's,
+[03:32] they keep a test data set hidden
+[03:37] where they score you on those
+[03:38] and then they give you some training data
+[03:40] and your job is to produce effective predictions
+[03:44] based on those data.
+[03:47] The original challenge is about eight years ago now
+[03:51] and it was New York City taxi fare prediction.
+[03:57] Okay, so I'll show you what the data looks like in a moment,
+[04:00] but the original data set was very large, 5.7 gigabytes.
+[04:03] I mean, large for a laptop, right?
+[04:08] That's not large by the standards of big data,
+[04:11] but it's not going to run in just a millisecond
+[04:15] or whatever on your laptop.
+[04:16] Like it's going to take some computing power
+[04:18] to process 5.7 gigabytes worth of data
+[04:21] and there were 55 million rows of different taxi fares
+[04:26] and various associated data with those taxi fares.
+[04:31] What we did is we sampled down to only about a million rows.
+[04:37] So this is much more tractable.
+[04:39] It can run in real time on a laptop
+[04:41] and we've split this data set.
+[04:46] You can, it's all on canvas, you can find it all on canvas.
+[04:50] So the data set is split into 800,000 training set
+[04:55] a set of size 800,000 for training
+[04:58] and a size 200,000 for testing or validation
+[05:01] or sometimes it's called evaluation.
+[05:03] So this is the test set.
+[05:07] Yeah, so this is test and this is, sorry.
+[05:11] Misspoke, this is train, training
+[05:15] and this is test or validation,
+[05:21] validation or sometimes evaluation.
+[05:28] Okay.
+[05:31] And so the fair, sorry, the challenge is to be able to like
+[05:33] take information, predict taxi fares
+[05:36] with better and better fidelity.
+[05:37] So what do these data look like?
+[05:42] I mean, you could just click on that URL.
+[05:47] Oh, okay, so it's an unpublished module.
+[05:49] Okay, so somebody online is pointing out
+[05:51] that I didn't actually click to publish the module.
+[05:54] I thought it like auto published.
+[05:55] My mistake, I will fix that after the class.
+[06:00] Yeah, sorry.
+[06:03] Yeah, so I mean, I'll show you the module
+[06:06] but you won't be able to play with it in real time.
+[06:07] I'm sorry about that.
+[06:08] I'll fix that for next time.
+[06:10] I thought it was auto publishing these things.
+[06:13] So what do these data look like?
+[06:15] So there's a bunch of what are what we call features.
+[06:19] Okay.
+[06:21] These are just observed quantities basically.
+[06:25] And so these are things like pickup, time and date.
+[06:28] So it's a timestamp value indicating when the taxi ride
+[06:32] started the location in terms of a longitude and a latitude
+[06:38] for the pickup and for the drop off.
+[06:40] And one other variable, the passenger count.
+[06:44] Okay, so these are the features that are present
+[06:47] already in the data set.
+[06:49] And the target is to try to predict the fair amount
+[06:53] which is some floating point number.
+[06:55] And this is the US dollar amount of the cost
+[06:57] of the taxi ride.
+[06:58] And so if you like click on this data set
+[07:01] and you like go to the URL on the previous slide
+[07:04] and you see it, oh, you might be able to find it.
+[07:08] By the way, whoever was online,
+[07:10] you might be able to find it under files.
+[07:12] There should be under files, a folder called linear regression
+[07:16] and it should be in there.
+[07:17] Give me like a thumbs up or whatever if somebody can find.
+[07:22] You can't, it won't let you.
+[07:23] Oh, very convenient.
+[07:26] The folder is there but you can't get into it.
+[07:31] It says it's not published.
+[07:32] Okay, sorry, I will go and publish it.
+[07:35] Sorry about that.
+[07:38] Okay.
+[07:41] Right, so when you go to the URL,
+[07:43] can you see the slides for today's lecture that I uploaded?
+[07:46] Okay. Good.
+[07:49] So then that's a clickable URL.
+[07:50] So you can at least like go to Kaggle.com
+[07:52] and like play around this website.
+[07:54] So it just shows you a spreadsheet
+[07:58] with all these values, et cetera.
+[08:00] So when you're doing machine learning,
+[08:03] you sort of think of it,
+[08:05] I guess many people might conceptualize it
+[08:07] as you just start coding with this data right away.
+[08:11] But I don't think that this is an accurate representation
+[08:13] of what one really does in practice
+[08:17] in any empirical science at all.
+[08:20] But I think it's especially important
+[08:21] to emphasize it in this context of machine learning.
+[08:25] You have to get familiar with the data first, okay?
+[08:30] I don't have a rigorous definition
+[08:31] of what it means to get familiar with the data, okay?
+[08:36] But let me give you some examples of why you need to do this
+[08:42] and figure out what this means
+[08:43] so that you don't get burned.
+[08:46] So doing something simple,
+[08:47] just plotting some basic distributions
+[08:50] to get a feel for what these data look like, okay?
+[08:53] So here's a distribution.
+[08:55] On the x-axis, it's the fair amount
+[08:57] and on the y-axis, it's the relative frequency, okay?
+[09:00] So most fairs lie in this range.
+[09:04] There's a little blip right here.
+[09:05] If you're familiar with the geography of New York City,
+[09:08] you can maybe even guess why it's sort of slightly
+[09:11] bimodal in this way.
+[09:12] But there's this really, really long tail of fairs, right?
+[09:17] So some people, for whatever reason,
+[09:19] maybe they have somebody hold their taxi for an hour
+[09:23] while they are doing something
+[09:25] because they're concerned, I mean, I have no idea.
+[09:29] But if you're assuming that your data are Gaussian,
+[09:33] well, they might be if you restrict through over here,
+[09:35] but they're very much not
+[09:37] if you have to analyze this long tail, okay?
+[09:40] So doing plots like this helps you validate
+[09:42] other features that you're going to engineer.
+[09:45] We'll talk about that soon
+[09:46] or other things that you're trying to estimate, okay?
+[09:49] It can help you recognize whether or not assumptions
+[09:52] that you're going to use in order to model behavior
+[09:55] captured by these data.
+[09:57] You want to know whether or not these assumptions
+[09:59] are reasonable, okay?
+[10:01] And you know, you have, this is an iterative process, okay?
+[10:06] So you're not just going to look at one graph like this
+[10:08] and say, oh yeah, it's not Gaussian,
+[10:11] so I just give up, like you don't just give up either,
+[10:13] but it does give you some hints as to what the limitations are
+[10:16] of various assumptions that you might make
+[10:18] when you're going to analyze this data set.
+[10:20] Okay, so this is the very first thing
+[10:21] you might try to do is say, okay, you know,
+[10:23] what do these fairs look like?
+[10:25] Very natural question.
+[10:26] So this is what they look like, okay?
+[10:28] Very long tail, okay?
+[10:30] That should already, those of you who have some experience
+[10:34] in empirical sciences, long tails,
+[10:37] should slightly frighten you, but maybe not too much, okay?
+[10:41] It also helps you find out if anything is wrong
+[10:43] or amiss in the data set.
+[10:46] So here's another example.
+[10:48] So you might plot, well, okay, we saw that one of the entries
+[10:51] in the data set was passenger count.
+[10:53] So let's just build a frequency plot of how many passengers,
+[10:58] like how frequent is a single passenger taxi ride,
+[11:01] two passengers, three passengers, and so on.
+[11:04] And, you know, some of these numbers are suspicious, right?
+[11:08] So what are some suspicious numbers here?
+[11:11] Zero passengers, nine little bit suspicious.
+[11:15] I mean, maybe, right?
+[11:16] I don't know, maybe some of you crammed nine people in
+[11:18] or maybe it's like one of these like,
+[11:19] transporter, whatever they are,
+[11:22] like those Mercedes like bus looking things.
+[11:24] But 129 and 208, I mean, first of all,
+[11:27] this is like one more than a power of two.
+[11:30] Like this looks like an overflow error on some like bit
+[11:32] or something, I'm immediately suspicious of that.
+[11:34] 208, who knows, that's probably like a data entry error, right?
+[11:38] So these are almost surely errors.
+[11:41] Zero, now I have a story about this.
+[11:43] My wife is a physician and she hired a taxi once
+[11:49] to carry snake bite antivenom from one hospital
+[11:56] to another hospital.
+[11:59] Because she had a patient that had been bitten by a snake,
+[12:02] a venomous snake, and her hospital did not have any antivenom.
+[12:07] And the only way that she could get the antivenom
+[12:09] there fast enough was to get an Uber to like go to this other
+[12:13] hospital and pick up a vial of antivenom
+[12:17] and carry zero passengers, but one vial of antivenom
+[12:21] over to her hospital so she could administer it for this patient.
+[12:24] So I think, you know, zero is maybe a little suspicious,
+[12:26] but you can imagine there are cases where there are zero passengers,
+[12:29] right? Somebody's, you know,
+[12:30] ferrying some object from one place to another.
+[12:34] So you might have to, you know,
+[12:36] you shouldn't just rule things out arbitrarily, okay?
+[12:39] In data science, sometimes things that look like outliers
+[12:44] or look like they're wrong are not artifacts, they're real.
+[12:49] So you have to be a little bit careful.
+[12:50] There's an art to this as well as science,
+[12:53] but and we'll talk about influence or sensitivity
+[12:57] a little bit in this lecture as well.
+[12:59] You should pay attention and try to understand features
+[13:02] that look like they could potentially be anomalous, okay?
+[13:07] It's pay special attention to those things.
+[13:09] So getting familiar with the data is trying to understand,
+[13:13] like I said, there's no rigorous definition of this,
+[13:17] but it's something you should try to get your head around.
+[13:21] I think it's pretty intuitive what this is supposed to mean,
+[13:23] but it comes with experience.
+[13:26] Okay, so I said a feature is basically some dependence
+[13:30] on the, it's some thing that depends on the independent variables,
+[13:35] right?
+[13:37] So one of the things that we can do is we can create.
+[13:39] So what were the columns that we had in this giant spreadsheet,
+[13:45] we had passenger count, we had latitude and longitude
+[13:50] and things like this, we can just add extra variables
+[13:54] that depend on those things, right?
+[13:57] So we can do what's called engineering our own features,
+[14:00] all right?
+[14:01] So what are some other things?
+[14:02] So longitude and latitude, we might find that
+[14:06] if we just analyze the problem in terms of longitude
+[14:10] and latitude only, then information theoretically,
+[14:16] any function of those two things,
+[14:20] still just depends on them.
+[14:21] So we're not necessarily adding more information,
+[14:23] but it might illuminate certain patterns in the data
+[14:27] that weren't there if we analyze them
+[14:29] in terms of those raw variables, okay?
+[14:31] So engineering features is trying to make patterns
+[14:34] in the data come alive, okay?
+[14:37] Become more intuitive and easier for us to analyze.
+[14:40] So let me give some examples, okay?
+[14:42] So I've got two examples on this slide,
+[14:43] one in a little bit more detailed than the other,
+[14:45] but one might be to create certain temporal features,
+[14:49] okay?
+[14:49] So these are taxi trips.
+[14:51] So one thing that you might do is pick
+[14:54] some additional features within the timestamps
+[15:00] that you think might influence taxi fares.
+[15:03] What are some examples of time-dependent variables
+[15:06] that are present in the timestamp?
+[15:08] Okay, I should have, I should,
+[15:10] all right, never mind if they're right there on the slide.
+[15:13] You know, the time of day, right?
+[15:17] So time of day correlates very strongly with traffic,
+[15:20] for example, okay?
+[15:21] Like if I hail a cab during rush hour versus at 2am,
+[15:27] I'm gonna spend a lot more time, for example,
+[15:29] so my fare is gonna be higher.
+[15:31] Okay, another thing might be, is it a holiday or not, right?
+[15:35] So, or is it a weekday or a weekend, right?
+[15:38] Was it, you know, what time of year is it?
+[15:43] Was it raining, right?
+[15:45] Like, okay, I might have to go find another database
+[15:47] with historic weather patterns.
+[15:49] Was it raining when this happened?
+[15:51] Like, oh yeah, okay, if it's pouring down rain
+[15:53] every single cab in Manhattan is booked
+[15:56] and the streets are jammed and, you know, good luck, right?
+[16:00] So, you know, you could add temporal features
+[16:03] or some other external feature, right?
+[16:05] Like weather, another thing you could engineer
+[16:08] and you could do combinations of these things, right?
+[16:10] Like, there's no, you're limited only by your imagination.
+[16:15] Okay, I mean, there are some other limits,
+[16:17] which we'll talk about, but in principle,
+[16:19] you're limited only by your imagination.
+[16:21] So you might say, well, I'm gonna process
+[16:23] that longitude and latitude and some other things
+[16:25] and try to compute other distances,
+[16:28] other distance notions that maybe make the dependence
+[16:35] a little bit easier to manifest.
+[16:37] So one thing I could do is I could take the longitude
+[16:39] and latitude and compute the great circle distance,
+[16:41] that is the distance on the sphere, right?
+[16:43] So that's approximately going to be the Euclidean distance
+[16:46] because New York City's not that huge,
+[16:50] but there's a, you should know that there's a very nice
+[16:52] and explicit formula called the Havrassign formula.
+[16:54] Havrassign is, I think it's like,
+[16:56] the sign squared of theta over two, if I recall correctly.
+[17:01] But anyway, there's like a formula for a great circle distance.
+[17:04] You could compute the Euclidean distance,
+[17:06] you could compute the Manhattan distance.
+[17:10] So if the rides are restricted to Manhattan itself,
+[17:13] Manhattan is a grid.
+[17:14] And so you just sum the absolute values
+[17:16] of the longitude and latitude.
+[17:17] I mean, actually, you'd have to rotate this a little bit
+[17:19] because Manhattan is not aligned perfectly north-south.
+[17:23] It's kind of at an angle.
+[17:25] So you might want to actually rotate this a little bit first.
+[17:29] Another thing I didn't put it on the slide,
+[17:30] you could actually compute, you could like take the grid,
+[17:35] you could take like the actual streets
+[17:37] and you could compute the shortest path distance
+[17:39] between that longitude and latitude point
+[17:43] on the actual, you could just compute
+[17:45] the shortest distance path on the actual roadway, right?
+[17:49] Maybe add that as a feature.
+[17:50] That might be kind of time-consuming to compute,
+[17:52] but you could do it.
+[17:53] You could engineer your own features
+[17:55] that might improve somebody wants to come in.
+[18:02] Okay.
+[18:03] It might improve your ability to understand features
+[18:07] or sorry, to make predictions about these data.
+[18:12] Okay.
+[18:13] Another thing you can do is you can try to see,
+[18:14] well, we already saw examples of,
+[18:18] or we discussed examples of things that might correlate, right?
+[18:21] So, drop off, or pick up time and drop off time
+[18:27] and the absolute timestamp, like time of day,
+[18:32] these are definitely going to correlate
+[18:34] because of the rush hour phenomenon, right?
+[18:36] Like there's just more traffic,
+[18:37] you're gonna spend longer in your vehicle
+[18:40] for the same distance, even at fixed distance.
+[18:43] So you can do things like create a correlation matrix, okay?
+[18:47] So you can compute fair amount,
+[18:51] you could be in distance.
+[18:52] So here's like in the notebook,
+[18:54] which unfortunately you can't download right now,
+[18:57] but you will after I change the permissions at the end of class.
+[19:01] You can write down a whole list of features
+[19:04] that some of which are inherent in the data set,
+[19:06] some of which you engineered.
+[19:08] And then you can compute their correlations, right?
+[19:11] Correlation function.
+[19:12] So what is a correlation function?
+[19:14] I mean, there's a function for this in scikit-learn
+[19:16] or whatever, right?
+[19:17] But it's just like a dot product, basically.
+[19:20] That's all it is, or a dot product divided,
+[19:23] normalized by the number of entries in the data set.
+[19:26] There's sometimes, these are normalized correlations.
+[19:30] So it would be a dot product divided
+[19:32] by the number of entries in the two vectors.
+[19:38] Yeah, and so you can immediately see that
+[19:40] some of these things correlate more strongly
+[19:44] with fair amount, which is our target.
+[19:47] And some of them less so.
+[19:48] And some of these correlations are negative, right?
+[19:51] So what is it?
+[19:51] The third one, yeah, so like great circle distance
+[19:59] and fair amount are like anti-correlated here.
+[20:03] So yeah, you might want to try to understand
+[20:06] some of these features.
+[20:08] Another thing you can do is try to observe trends over time.
+[20:11] Okay, so here's another way that you can understand this data
+[20:15] and familiarize yourself with this data.
+[20:18] And so these data were collected over the course of six years.
+[20:23] And you see that average fares are rising slowly over time.
+[20:29] So this could just be due to slightly,
+[20:33] the cost of living tends to increase year over year.
+[20:37] So you might want to sort of inflation adjust
+[20:40] some of these data, right?
+[20:41] Like this year's fair estimator might need to be adjusted
+[20:45] by the average, by the inflation numbers
+[20:49] when I apply it starting next year, right?
+[20:51] To make it more accurate or to keep it as accurate
+[20:54] as it was last year.
+[20:56] Okay, so splitting the data with respect to time
+[21:02] or trying to understand time series information
+[21:05] that's in the data set is another way
+[21:07] that you can get a feel for the data.
+[21:12] Okay.
+[21:13] And you can analyze these things like you should,
+[21:17] you can and should make plots, right?
+[21:21] Get a feel for these data by doing things like,
+[21:25] you know what the data is trying to do, right?
+[21:27] So here is the pickup location on the left,
+[21:32] the drop off location on the right.
+[21:34] I realize this is a little bit,
+[21:37] maybe this is a little bit hard to see,
+[21:38] but when you run the notebooks,
+[21:42] oh, I, by the way, I did run my notebook on colab
+[21:44] so I know for sure that it runs on colab
+[21:47] but you might have to organize the file tree
+[21:49] and give colab permission on like Google Drive or something.
+[21:54] So if you're using colab, I know for sure
+[21:55] because I did it myself that this will run on colab.
+[21:59] If you're having trouble getting it to work,
+[22:03] ask an LLM like I don't think it's very hard to get this to work.
+[22:07] Okay.
+[22:09] Yeah, so you can sort of observe some features here.
+[22:13] Like you notice the pickup mainly happens on main streets,
+[22:16] drop off happens both on main streets as well as
+[22:19] minor neighborhood branches just by looking at these data,
+[22:22] combining this with some of the other ideas
+[22:25] that we just suggested like,
+[22:28] you know, splitting things based on timestamps,
+[22:31] you might say, ah, okay, what if I split this
+[22:34] into like morning traffic, right?
+[22:37] So I'm gonna filter my data based on morning traffic.
+[22:41] Let's say 7am to 11am, right?
+[22:44] Maybe that's a little extreme, extreme.
+[22:46] Maybe you could narrow that band
+[22:48] or you could, you know, make that a tunable parameter
+[22:50] of your analysis.
+[22:53] It's a little bit hard to see here.
+[22:54] I'm using like a data shader library here.
+[22:56] So it's, but I see it's maybe a little too dark
+[23:00] on these, on my iPad, sorry about that.
+[23:04] But morning traffic is picking up in lots of places
+[23:09] and it's dropping off in the heart of the city right here,
+[23:12] like Midtown Manhattan, lots of traffic there.
+[23:18] Evening traffic, it's maybe better to see this as like,
+[23:21] kind of a, you can see it as like a diff
+[23:24] when I toggle between these two.
+[23:26] But you see like the suburbs over here in Brooklyn
+[23:30] and the outer burrows, right?
+[23:34] Like these things are lighting up a little bit more
+[23:37] because people are going home, right?
+[23:39] So like traffic is flowing into the city
+[23:41] and the morning is flowing out.
+[23:42] It's a little more diffuse in the evening.
+[23:45] This is maybe, this is to be expected,
+[23:46] but you can check that these things
+[23:49] are meeting your expectations, right?
+[23:51] If it were reversed, you might worry looking at this plot,
+[23:54] like, oh, maybe these two labels got mixed up, right?
+[23:57] These are the kind of things that you wanna,
+[23:59] you wanna do like a sanity check
+[24:01] when you do these types of feature analysis.
+[24:04] Okay, you should always do these things
+[24:07] to validate your data in advance.
+[24:09] Make sure that they make sense intuitively, okay?
+[24:14] And if you do find that you need to reject data,
+[24:17] you should probably have a good reason.
+[24:19] Don't delete it, keep it.
+[24:21] You know, it's an outlier or it's rejected
+[24:24] for some other reason.
+[24:25] Take note of that.
+[24:27] You might be wrong, right?
+[24:28] These are empirical sciences.
+[24:30] You will have to iterate on these things
+[24:33] in order to get robust and reliable conclusions.
+[24:36] So yeah, make a note of it.
+[24:39] Tentatively put some of these data aside and move on.
+[24:43] Make a note in a notebook somewhere, okay?
+[24:46] That's the best way to proceed in these things.
+[24:48] Because you don't know, like,
+[24:49] you don't know the right answer in general, okay?
+[24:54] Okay.
+[24:56] Once you've gotten a feel for the data,
+[24:57] maybe you've built in some features,
+[24:59] you can always go back and iterate these things
+[25:01] and do this again and again, right?
+[25:04] But we're ready to do our first pass of linear regression.
+[25:08] Okay, which we will define in a moment.
+[25:11] But we're gonna start with this small artificial data set
+[25:14] to our different artificial data sets.
+[25:16] And then we're gonna work our way up
+[25:17] to the New York City Taxi data set.
+[25:21] In general, it's always best practice in empirical science
+[25:24] to start with simple models.
+[25:26] And then work your way up to more complex models.
+[25:29] Okay, I have a lot more to say about this
+[25:32] throughout the semester,
+[25:34] but probably most of you have heard of Occam's razor
+[25:38] that given two explanations,
+[25:40] the simpler one is correct.
+[25:43] I mean, is the preferred one, you should say.
+[25:47] So there's another expression,
+[25:52] which is that if you torture the data enough,
+[25:57] it will confess.
+[25:59] So the point is, if you get more and more complex models,
+[26:03] you can eventually explain anything you want.
+[26:07] But it's not really an explanation
+[26:09] if you have an overfit.
+[26:11] So we will talk a lot about overfitting.
+[26:14] But that just means that you've come up
+[26:16] with such a complex explanation
+[26:18] that it's gonna start to fail on your test set.
+[26:21] Okay, so you can build very complex models
+[26:25] that give very detailed explanations on your training set,
+[26:29] but they are too complex
+[26:30] if they start to fail on your test set.
+[26:33] It's called overfitting, you want to avoid this.
+[26:36] It's always best to start with simpler models
+[26:38] and then see if, well, I need a little bit more
+[26:40] explanatory power.
+[26:41] Let me add some additional knobs that I can turn
+[26:45] or things like that.
+[26:46] Okay, and then you always have to be aware of overfitting.
+[26:50] Let's talk a lot about this overfitting in this course.
+[26:53] Okay.
+[26:54] But yeah, we're gonna start with the simplest thing
+[26:56] and then add some more things.
+[26:59] We'll talk about multivariate linear regression
+[27:02] in this lecture.
+[27:04] Okay.
+[27:05] So what is the motivation for linear regression?
+[27:11] So linear regression, the motivation is,
+[27:14] in the simplest case, I have some,
+[27:18] let's say I have a single dependent variable, X, right?
+[27:22] And I'm given a bunch of points.
+[27:26] Let's maybe plot them in red.
+[27:34] So these are data points and I expect
+[27:36] that there's some linear relationship between them.
+[27:40] And my goal is to find a line that agrees with these data
+[27:45] as good as possible.
+[27:46] And what does that mean?
+[27:47] Well, intuitively, this line does not agree very well.
+[27:52] Does it?
+[27:53] No.
+[27:55] So it might be, it might be this line,
+[28:01] something like that.
+[28:02] It's my attempt to draw a line.
+[28:05] There's more than one way to do this, right?
+[28:07] Like, maybe it's this line.
+[28:09] I don't know.
+[28:10] Which one is the best line?
+[28:12] Okay.
+[28:13] So in order to do that, we need to quantify what we mean
+[28:18] by the best line.
+[28:20] And so we need to pick some notion of best.
+[28:23] Okay.
+[28:24] So probably many of you have seen this.
+[28:27] What am I going to pick?
+[28:28] What is our notion of best that we're going to use?
+[28:32] The best line is the line that does what
+[28:34] with respect to these data points.
+[28:36] Does anybody know?
+[28:39] Sorry?
+[28:41] Crosses most of the data points.
+[28:43] Okay, that's one idea.
+[28:45] It minimizes the distance between the line
+[28:48] and each of the data points.
+[28:50] So that's another idea.
+[28:52] Yeah.
+[28:56] That's another good idea.
+[28:57] These are all good ideas.
+[28:58] Anybody else have ideas?
+[29:00] Somebody online maybe?
+[29:02] Error minimization.
+[29:04] Error. What do you mean by error?
+[29:05] Error minimization.
+[29:08] The difference between the output of the actual data point
+[29:13] and the output of the line of best fifth.
+[29:17] Can you be more specific?
+[29:21] So when you're finding a linear function
+[29:25] to best match the dataset.
+[29:27] Yeah.
+[29:27] You're going to have a function of outputs that can be compared
+[29:36] against the output of the actual data points.
+[29:39] And from there you can find the difference between the predicted
+[29:44] output and the actual output.
+[29:46] So that's also a great idea.
+[29:48] So we've gotten four answers.
+[29:50] Okay, and none of them are bad answers.
+[29:52] Okay, none of them are bad answers.
+[29:55] And that's because there is no unique right answer
+[29:57] to this question.
+[29:58] Okay, all of these are actually good answers.
+[30:01] And in fact, all of them are valid in some contexts.
+[30:04] Okay.
+[30:06] The two that are most often called regression
+[30:10] are your answer when you said the distance to the line.
+[30:14] And the answer that we just heard
+[30:15] if I understood it correctly, which was the distance
+[30:18] from the line, I think you're slicing it
+[30:21] to slightly different ways.
+[30:23] But basically you can think of it as,
+[30:26] whoops, let me use a different color.
+[30:29] Let me use green.
+[30:30] So this would be one notion of distance.
+[30:34] Okay.
+[30:39] Right, so here's the distance from each of those points
+[30:42] to the line along the vertical axis.
+[30:45] Okay.
+[30:46] And that's I think what you were just saying
+[30:48] whoever had unmuted, I'm sorry, I didn't see your,
+[30:51] I didn't catch your name.
+[30:54] And I believe your answer, what's your name?
+[30:58] Max.
+[30:59] So Max's answer, which I'll do in orange,
+[31:03] if I understood correctly, was more like this.
+[31:07] The distance, so as somebody said,
+[31:09] like the error from the line up to the point.
+[31:12] And then Max said, I believe the distance
+[31:15] from the point to the line.
+[31:18] What's your name?
+[31:21] Hannah.
+[31:21] Hannah's answer was like, try to find something
+[31:24] that is halfway between all the lines.
+[31:27] This is actually an extremely interesting answer
+[31:29] because this is related to something called
+[31:30] robust statistics and medians.
+[31:33] But it's not what linear regression does, it turns out.
+[31:36] Finding something that threads through as many points
+[31:39] as possible is not generally a robust estimator,
+[31:42] but there are cases where you do things similar to this.
+[31:45] But okay, so there's a couple of different notions.
+[31:48] So linear regression, there's sort of two types of regression.
+[31:51] We're gonna talk about the green one here on this slide today.
+[31:57] We're minimizing the distance only in the vertical direction
+[32:02] from the points to some blue line.
+[32:05] So we're gonna vary over all possible blue lines.
+[32:08] And our answer is going to be the blue line
+[32:10] which minimizes the sum of the squared distances, in fact.
+[32:15] Why that?
+[32:16] Why this?
+[32:17] So now we have another ambiguity that we have here
+[32:19] that we would in general need to resolve.
+[32:22] Why the sum of the squares of the distances?
+[32:25] Yeah.
+[32:28] That's right.
+[32:29] So if it's above or below, we count it.
+[32:31] Yeah, so we wanna penalize both
+[32:34] erring too far above and penalize
+[32:36] erring too far below.
+[32:38] But there's lots of functions that do that, right?
+[32:40] So why not the sum of the absolute values?
+[32:45] Somebody else?
+[32:46] What's your name, by the way?
+[32:48] Huh?
+[32:49] Andy.
+[32:55] Absolute value is positive though.
+[32:57] So it does vary, increase the probability.
+[33:00] So it does vary, but often more, it's the same.
+[33:04] So, sorry, somebody online asks,
+[33:08] can linear regression be extended to end-dimensional spaces?
+[33:10] Yes, and we will do that.
+[33:11] So it does change qualitatively how things are penalized,
+[33:15] right?
+[33:16] Because I mean, think about a quadratic function,
+[33:19] like quadratic functions sort of look like this.
+[33:22] So small deviations are not penalized very much.
+[33:25] Larger deviations are penalized heavily.
+[33:28] But you know, why not pick a penalty function
+[33:30] that looks like this?
+[33:31] That's the absolute value.
+[33:32] Why not sum up, it's positive.
+[33:34] So you made the very important, several people
+[33:35] made the important point that it needs to be positive.
+[33:39] We penalize going above and below.
+[33:42] Why not the absolute value?
+[33:45] Have we been doing this wrong?
+[33:48] I feel like if you have, let's say you've got your main series,
+[33:52] like most of your stuff is in a pretty thin band.
+[33:55] But then you have a lot of points just kind of below it.
+[33:59] If you've got a live, it's anywhere below that band.
+[34:01] If you're just doing it linearly,
+[34:04] it's always going to be sort of cold upwards
+[34:06] because you have more stuff above the band.
+[34:09] Whereas, and it will just ignore all these points below the band
+[34:13] because when you go up, that minimizes all the errors
+[34:17] of all the ones in the band,
+[34:19] whereas you go down that increase of that error,
+[34:21] which is much more significant than all the lower.
+[34:24] Can anybody online hear this, by the way?
+[34:26] I'm not, I don't think I'm explaining it very well.
+[34:29] It's not like you care about the outliers and want to take this.
+[34:33] Yeah, I mean, so let me try to summarize your comment and say,
+[34:37] if I have two different error functions,
+[34:39] and I'm penalizing a point,
+[34:41] here's the, this is how much I penalize an error,
+[34:44] this is if I square the error,
+[34:47] and this would be, if I take an absolute value,
+[34:50] then small deviations are penalized much more strongly.
+[34:54] But eventually, this quadratic function eventually
+[34:57] gets bigger than this linear function.
+[34:59] Very large deviations are penalized heavily
+[35:02] with a quadratic cost function.
+[35:04] Linear ones, not so much.
+[35:06] So there's definitely a qualitative difference.
+[35:08] So why, why are we going to sum the squares of the distances?
+[35:14] Is that a linear?
+[35:16] I mean, you can't be differentiated.
+[35:18] Yeah, my man.
+[35:20] What's your name?
+[35:22] Brian. Brian got it.
+[35:23] We can differentiate.
+[35:25] Why do we care about that?
+[35:27] It's convenient.
+[35:28] So now we come to a painful lesson about machine learning.
+[35:32] Many things in math classes that you've had have been like,
+[35:34] well, this is the right way to do this because such as such,
+[35:38] like there's something like principled reason.
+[35:41] But here, it really boils down to it is convenient.
+[35:46] Okay? Now, in fact, I will say,
+[35:51] there are regression problems where you use an absolute value.
+[35:54] Okay?
+[35:56] We might actually get to talk about some of those cases
+[35:58] later in the semester.
+[36:00] But really, the fundamental reason why we do linear regression is
+[36:03] it is convenient.
+[36:04] It's convenient for a couple of reasons.
+[36:06] One, as we will see, it has a closed form formula.
+[36:11] There is a closed form formula for solving a linear regression problem.
+[36:15] Okay? And two, it is differential.
+[36:18] So we can take gradients efficiently.
+[36:20] We can do that analytically or numerically
+[36:22] to try to find optimal points.
+[36:24] Okay? So the main reason we're doing this is convenience.
+[36:32] Okay? This is a running theme in machine learning.
+[36:36] Okay? You do something that's convenient.
+[36:38] All right? You do something that helps the machine do the learning for you.
+[36:42] Remember, I said one of the bitter, one of the four,
+[36:46] what did I call them? The four trends.
+[36:48] The first one was the bitter lesson, like more data.
+[36:51] Right? Just get some more data and do something convenient
+[36:54] and let the data solve it for you.
+[36:56] Right? Don't think too hard about what is your cost function.
+[36:59] Just get more data.
+[37:01] Right? So that's painful.
+[37:02] Like, I'm kind of a mathematical guy and I'm like,
+[37:06] man, surely there's like the correct cost function.
+[37:08] Right? Well, no, not really.
+[37:10] You should do something convenient.
+[37:13] Okay. So this is a plot.
+[37:15] I'll show you the notebook.
+[37:16] I'll show you the notebook really quick.
+[37:19] Let me go to Zoom and switch my share.
+[37:28] Man, there's just too many windows to juggle.
+[37:34] Sorry.
+[37:39] And why will it not do this for me? Hang on.
+[37:43] Zoom is like not letting me
+[37:49] in.
+[37:51] Okay.
+[37:53] Okay. Right.
+[37:57] Oh, I think I'm doing this out of order, but that's okay.
+[38:01] Yeah. So I want to warm up and say,
+[38:08] here is one of the two notebooks.
+[38:10] And I'll just, you know, you should from
+[38:12] Oh, okay.
+[38:17] Let's see.
+[38:20] Oh, boy.
+[38:24] Let me try this.
+[38:29] Well, you guys see my Zoom screen too.
+[38:30] Sorry about that.
+[38:34] Can you see it?
+[38:35] Okay. So, um, yeah.
+[38:39] So this is one of the two notebooks.
+[38:41] And you should download this notebook and familiarize yourself with this notebook.
+[38:45] It's reasonably well commented.
+[38:46] You can play with this notebook.
+[38:48] I put it in colab for myself.
+[38:50] You click run all.
+[38:54] So it's re executing.
+[38:56] Oh, yeah, I should have selected Python 3.
+[38:58] It doesn't matter.
+[39:00] So there's a seed here when you're doing numerics and you have random numbers.
+[39:04] It's good practice to use random seeds so that things are reproducible.
+[39:09] So there's a true value.
+[39:11] And I've got normal random numbers distributed with zero mean and variance one.
+[39:18] I add some noise to these.
+[39:21] And then I plot some linear relationship to these and I fit.
+[39:25] And I fit some line to them.
+[39:27] And I use the psych, psychic learn package to try to find some line that fits these data very well.
+[39:33] And this is, this is an example that has no
+[39:36] X dependence.
+[39:39] Let me, I'm low to switch back.
+[39:42] No.
+[39:44] Okay, I got to, I got to, I got to up my zoom game here because this is not,
+[39:50] this is not sustainable.
+[39:51] Okay.
+[39:56] Let me,
+[39:58] sorry about this.
+[39:59] I'll try, I'll try to get these kinks ironed out next time.
+[40:05] Zoom shared advanced.
+[40:36] Okay.
+[40:39] Right.
+[40:41] So, okay.
+[40:43] So I'm going to derive, so that was a very trivial example in one unknown.
+[40:48] So now I'm going to derive quickly how linear regression works.
+[40:54] Sorry, I see that it just turned off.
+[40:57] Sorry.
+[40:59] I don't know why it turned off.
+[41:05] Hold on.
+[41:19] Okay.
+[41:20] Okay.
+[41:20] So the data are, I'm going to assume that we have data with just one feature Y.
+[41:28] And there's like N points in this data set.
+[41:33] And our goal is to model this as an offset, which I'll call beta zero and a slope
+[41:39] X.
+[41:40] And I'm going to define the residual sum of squares, RSS.
+[41:45] If you see RSS in the literature, it means residual sum of squares.
+[41:49] By taking the residual for every data point, YI, I'm going to compute
+[41:55] as a function, this is a function of beta zero and beta one.
+[42:02] I'm going to compute the model, I plug in the model parameters, beta zero and beta one.
+[42:09] And then I'm going to take the residual Y minus the linear relationship with X for those parameters.
+[42:16] I'm going to square it and then I will take that residual, take the residual square it and then
+[42:21] I will sum. Okay.
+[42:23] That's the residual sum of squares.
+[42:26] Okay.
+[42:27] So when there is no X dependence, how would we, so now I'm going to set beta one to zero.
+[42:35] Okay.
+[42:35] And we'll see what is the RSS in this case.
+[42:39] Let's call it some error E. It's just this.
+[42:44] It's YI minus beta naught squared.
+[42:48] Okay.
+[42:48] So how would we find the optimal estimator when there is no actual X dependence as we saw in this
+[42:55] notebook, just know. Well, we use calculus.
+[43:00] All right. So I differentiate with respect to beta naught.
+[43:04] All right. So let's do that.
+[43:05] So I use the chain rule.
+[43:07] I get two, the derivative is linear.
+[43:10] So I'm going to get two, YI minus beta naught.
+[43:13] Right. And then minus times minus one.
+[43:17] Okay. So that's the derivative.
+[43:18] And if I set that equal to zero and solve,
+[43:25] set to zero and solve, that's how I find extreme points.
+[43:32] Right. First, you know, points where that are either maximum or minimum.
+[43:36] Okay. And since this is a square, a sum of squares,
+[43:42] this has to be a minimum, right.
+[43:43] It can't be a maximum because it's a positive function.
+[43:46] So this has to be a minimum.
+[43:48] It's greater than or equal to zero.
+[43:50] So we don't have to do second derivative tests in this case.
+[43:53] So when I do this, right, I just find, I could just expand this.
+[43:59] Right. So I'm going to find.
+[44:07] It's just the average.
+[44:11] Or the mean.
+[44:13] Okay.
+[44:15] Okay. So when there's no X dependence,
+[44:17] least squares reduces to simply finding the mean.
+[44:19] Okay.
+[44:21] Um, so I showed you that notebook.
+[44:25] I'm going to, because it's painful,
+[44:26] I'm going to skip showing you the other notebook.
+[44:28] But it looks very similar.
+[44:29] I already showed you the plot from that notebook.
+[44:32] Um, and now I'm going to derive what it looks like in two unknowns.
+[44:37] So in two unknowns, we have to dust off our multi-variate calculus course
+[44:41] and take a gradient.
+[44:42] So now I have RSS that depends on beta zero and beta one.
+[44:47] Okay.
+[44:48] And it's going to be a sum over, uh, I guess I'll call it EI squared.
+[44:56] My sum from i equals 1 to n of the residuals squared.
+[45:05] Okay. So let's differentiate this with respect to both parameters.
+[45:08] So if I differentiate with respect to, uh, beta zero,
+[45:14] I'm going to get, well, I just use the chain rule, right?
+[45:17] I'm going to get, uh, twice, twice the sum of, uh,
+[45:25] minus beta naught minus beta one X i times minus one again.
+[45:32] Right?
+[45:33] So I get that.
+[45:35] And if I differentiate with respect to beta one,
+[45:39] I remember the gradient is the vector value thing that I get by differentiating,
+[45:43] uh, from with respect to each of the parameters.
+[45:46] Right? So the gradient is the vector whose contents are, um,
+[45:50] the derivative with respect to beta zero and the derivative with respect to beta one.
+[45:53] That's the gradient.
+[45:54] You'll remember from multi-variate calculus.
+[45:58] Um, yes, so I just do the same thing.
+[46:01] I differentiate this guy, but now with respect to beta one,
+[46:05] and again, I just use the chain rule.
+[46:06] So I'm going to get twice yi minus beta naught minus beta one X i.
+[46:13] But now times the derivative with respect to beta one, which is minus X i.
+[46:19] Right? Um, and so I can pull that out to the front and get a minus
+[46:25] two X i here.
+[46:26] Okay? I could even, uh, distribute that through and get minus y i X i,
+[46:31] X i and an X i squared in there.
+[46:34] Okay? So that's, uh, this is the gradient.
+[46:37] It's the vector containing those two, uh, numbers.
+[46:41] Okay?
+[46:43] Right.
+[46:45] Now we have to, we want to find the optimal point.
+[46:48] So we, um, set these derivatives equal to zero.
+[46:52] And then I'm going to try to solve for the beta zero and beta one,
+[46:56] which simultaneously solve both of those equations.
+[47:01] Okay? In order to do that, I'm going to relabel beta zero and beta naught from the previous slide.
+[47:05] I'm going to call them beta hat, beta zero hat and beta one hat.
+[47:10] Okay?
+[47:11] So I get, um,
+[47:15] so I'm going to set me, uh, see, can I do this?
+[47:19] I'm going to copy these things.
+[47:22] Uh,
+[47:25] oops, I move them down.
+[47:27] No, uh,
+[47:31] how do I paste?
+[47:35] Sorry, hold on.
+[47:48] Should just rewritten it.
+[47:49] Okay.
+[47:50] So I'm, uh, I'm going to say, I'm going to set this to zero.
+[47:57] And I'm going to say, I'm going to, you know, the beta dependence now,
+[48:00] I'm going to call it beta hat.
+[48:02] This is just a convention.
+[48:04] Um, oh, somebody's trying to get back in.
+[48:07] Um, it's just a convention.
+[48:08] I'm going to call this beta hat and then I'm going to solve for beta hat,
+[48:11] a beta zero hat and beta one hat.
+[48:13] Okay?
+[48:13] I can rearrange these equations a little bit to isolate beta one and, uh,
+[48:18] beta zero.
+[48:19] I can like pull them out of the sum, right?
+[48:21] The sum is linear.
+[48:22] And I get these are sometimes called the normal equations.
+[48:26] Some over i x i plus, uh, beta naught n is a sum over i y i.
+[48:34] That's the first equation.
+[48:35] Sorry, there should be a hat there.
+[48:38] And then beta one hat sum over i x i squared plus beta naught hat sum over i x i equals
+[48:48] sum over i x i y i like the inner product between the x and y.
+[48:53] Okay?
+[48:54] Um, so it looks a little complicated until you realize these are just numbers.
+[48:59] This is a number.
+[49:00] This is a number number number number number number.
+[49:04] So this is no different than basic matrix equations that you've seen before.
+[49:08] Like a b c d beta naught beta one hat.
+[49:14] I'm using matrix notation now equals, you know,
+[49:18] I don't know what you want to call it like x y.
+[49:22] Okay?
+[49:23] That's it.
+[49:24] Okay, don't be afraid from the big summations.
+[49:28] Okay.
+[49:29] So we can solve this.
+[49:33] Uh, yeah, I have, uh,
+[49:38] yeah, I'm, I'll just write down the solution.
+[49:40] I'm not going to finish the derivation.
+[49:42] You, it's not a math class.
+[49:43] This is not a hard derivation because it's a two by two matrix.
+[49:46] So you can just directly solve this.
+[49:49] Uh, I will write down the solution.
+[49:50] There's a derivation, uh, in the slides.
+[49:53] But so beta naught hat.
+[49:57] The solution can be written as y bar.
+[50:00] What is y bar?
+[50:00] Y bar is the mean
+[50:04] of the y i.
+[50:06] Okay, minus beta one hat.
+[50:10] This is the first thing you can do is you can isolate, uh,
+[50:15] first equation.
+[50:16] I'm sorry, isolate the first variable and then back substitute.
+[50:19] Okay?
+[50:20] You can plug this back in.
+[50:23] And when you do this, you find that beta one hat, uh, equals,
+[50:28] it's this covariance term.
+[50:31] Okay, it's this dot product between the x and the y minus the average of the y
+[50:38] times the average of the x.
+[50:41] Okay, divided by.
+[50:44] I'm sorry, the x i squared, the, uh, some of the x i squared minus the average of the x squared.
+[50:58] Okay?
+[50:59] Um, so this is like a covariance divided by a variance.
+[51:05] Okay?
+[51:06] If you see those terms before.
+[51:08] Um, so yeah, the numerator, I mean, okay, I'm skipping, I'm skipping steps.
+[51:14] In the interest of time, how am I doing on time?
+[51:17] I feel like I'm low on time, uh, because oh, sorry, there's people in the chat.
+[51:21] Sorry, I like hid the chat window.
+[51:24] Uh, apologize.
+[51:25] I apologize.
+[51:26] There's too many windows for me to juggle.
+[51:27] I'm, I'm failing here.
+[51:29] You guys are all gonna give me terrible teacher evaluation scores because I can't juggle these windows.
+[51:35] Uh, yes, all the equations are going to be posed.
+[51:37] They should already be on canvas, but maybe I just didn't, uh,
+[51:40] click to publish these things.
+[51:41] So I apologize.
+[51:43] Um, all the equations are like latex, uh, in canvas.
+[51:47] So, um, and then the other question is, is this method of conducting linear regression
+[51:53] through the use of normal equations, rather than gradient descent?
+[51:56] Okay, so somebody brought up gradient descent.
+[51:58] Um, gradient descent is where you don't have a simple closed form solution.
+[52:03] And, um, if, uh, if you're trying to do some sort of regression and you
+[52:11] are able to take gradients, then you can try to find an optimal point
+[52:15] by using gradient descent.
+[52:17] But the beauty of linear regression is that we can exactly compute the gradient and find
+[52:21] an exact optimal point.
+[52:23] Okay, so we don't need the machinery of gradient descent, uh, in order to find the optimal point.
+[52:29] Okay, good question.
+[52:30] Other questions?
+[52:33] Okay.
+[52:34] Okay.
+[52:35] So, um, yeah, I guess the point is, the point is this is a variance
+[52:43] down here.
+[52:44] And this is what's called a covariance.
+[52:49] Right?
+[52:50] So this is measuring, this is like, if I were to put a 1 over n in both the numerator and the
+[52:55] denominator, right, it makes it a little bit clearer what's happening.
+[53:01] This is saying like, what's the linear relationship?
+[53:04] Geometrically, this is saying, you know, there's a, there's a linear relationship.
+[53:10] Like, like, if x and y were like perfectly aligned, right?
+[53:14] And let's say I normalize them in some appropriate way, then this is sort of saying as
+[53:18] vectors, x and y are perfectly aligned geometrically.
+[53:21] They're dot product for their, for their normalized vectors is like one.
+[53:26] Okay.
+[53:27] Um, or they could be like anti-parallel in the opposite extreme,
+[53:31] or they could be uncorrelated, right?
+[53:33] In which case they'd be orthogonal.
+[53:36] Um, and then I'm subtracting off the mean in order to make this a little bit more meaningful.
+[53:42] And the variance is saying how much does another way to write this variance term is, um,
+[53:50] x i minus x bar squared sum over i.
+[53:56] Okay.
+[53:56] You can write that out and it looks exactly the same.
+[53:59] The covariance, another formula for it is the sum over i,
+[54:04] x i minus x bar times y i minus y bar.
+[54:09] Okay.
+[54:09] I meant to write these on the next slide, but uh, because I'm nervous about my time, uh,
+[54:13] I, I'm writing them on this slide.
+[54:15] They're on two separate slides on the slides that are online.
+[54:18] Okay.
+[54:18] So this is saying like, I'm comparing x minus it's, yes, sorry, I misspoke.
+[54:22] x minus its mean and y minus its mean as vectors is their dot product one.
+[54:28] Is it zero?
+[54:29] Is it minus one?
+[54:29] Is it something in between?
+[54:30] You have to normalize things appropriately for it to be between minus one and one,
+[54:34] but I'm glossing that for the time being.
+[54:37] Um, and this variance just says, you know, how much does x
+[54:41] deviate from its mean, right?
+[54:42] If x i is always equal to its mean, this is zero.
+[54:45] In fact, only if it's always equal to its mean is this zero.
+[54:49] Okay.
+[54:51] So this regression coefficient is like a ratio of the covariance divided by the variance.
+[54:56] Okay.
+[54:58] Um, right.
+[55:01] So if we put these formulas together, then we get, um,
+[55:06] yeah, we get this regression slope formula that I already wrote down.
+[55:09] Okay.
+[55:10] And this is a summary slide that says, if we have this model with one dependent variable
+[55:15] and one independent variable, we get these expressions where this is the covariance.
+[55:22] And this is the variance.
+[55:24] Okay.
+[55:25] And plugging this in, right?
+[55:26] We find this is the expression for the offset being a beta naught, right?
+[55:31] So we had already back solved to do this.
+[55:35] A beta naught is just the mean of y minus the linear response times x,
+[55:41] the linear response coefficient times x.
+[55:44] Okay.
+[55:45] So that's the closed form solution for a single variable.
+[55:48] So we can do this in general.
+[55:51] I got too ambitious with how much I was going to be able to derive.
+[55:54] Sorry.
+[55:54] All right.
+[55:56] So we can do this with many, many more variables as well.
+[56:00] We don't have to do this in just one variable.
+[56:01] One variable is nice because we can visualize it.
+[56:03] We can plot it.
+[56:04] We can like see the line.
+[56:06] Uh, but there might be many, many more things that are needed to get a good regression fit
+[56:10] if we're doing linear regression.
+[56:12] Um, so in general, uh, it pays to adopt matrix notation.
+[56:18] So I might have a bunch of dependent features.
+[56:21] Like a bunch of things that are, uh, um, features x1, x2, x3,
+[56:29] xd, and maybe some constant offset.
+[56:32] So in general, this is a one by d plus one dimensional vector.
+[56:37] And I might wish to dot that into some list of regression coefficients.
+[56:42] I have some b naught, which explains any shift offsets in the data.
+[56:46] B1, b, uh, beta 2, all the way up to beta d.
+[56:52] Okay.
+[56:53] And I say, I'm going to model why as a dot product between all of those features
+[56:59] and some unknown regression coefficients, which I lump into a large vector that I'll just call
+[57:04] beta with entries beta zero, all the way up through beta d plus one.
+[57:08] So this is a d plus one by one, uh, vector, or, you know, length d plus one column vector.
+[57:16] Matrix notation is essential.
+[57:18] Okay.
+[57:19] If you're not comfortable with it, get comfortable with it.
+[57:22] I can call this capital X times beta.
+[57:26] Okay.
+[57:27] So this is a linear regression.
+[57:29] All right.
+[57:30] I always find this a little bit confusing because I think of X as an unknown,
+[57:34] but here beta is the unknown.
+[57:35] We're not solving for X. We're solving for beta.
+[57:38] X just means it's the thing that varies along the X axis.
+[57:41] It's not the unknown that you're solving for.
+[57:43] I've, I myself have been confused by this.
+[57:46] So pay attention.
+[57:47] We're solving for beta.
+[57:51] Okay.
+[57:51] X just means it's the thing that varies on the X axis.
+[57:54] There's more than one X axis now.
+[57:56] We're in d dimensions, d plus one dimensions, really.
+[58:00] Okay.
+[58:01] Yeah.
+[58:01] I want to emphasize this again.
+[58:02] Matrix notation is essential.
+[58:05] Okay.
+[58:06] So in matrix notation, this gets actually a lot easier to do these derivations.
+[58:11] So our model is that there's a linear response between
+[58:16] Y and these features X and the regression coefficients beta are the things we want to solve for.
+[58:21] It's just this dot product here.
+[58:24] So I can define the residual.
+[58:25] Now I'll call it e the error.
+[58:28] The residual is just this difference.
+[58:30] It's vector valued, right?
+[58:32] It is vector valued.
+[58:34] Right.
+[58:35] This is how much this is the error in the data.
+[58:38] If I evaluate this error function on a given data point for, you know, once I have some
+[58:44] candidate regression coefficients, this will tell me the error.
+[58:48] Okay.
+[58:48] So this is my error function, my signed error function.
+[58:53] And then the residual sum of squares,
+[58:56] there's a simple formula.
+[58:57] I just evaluate this guy and square it at each of the data points.
+[59:01] Okay.
+[59:02] And this is like, this is the following.
+[59:04] This is e transpose e.
+[59:06] It's just the dot product.
+[59:09] Okay.
+[59:10] So this is like yi minus X beta i.
+[59:23] Transpose dotted into itself.
+[59:28] Okay.
+[59:30] Right.
+[59:30] So I'm dotting this and then I sum overall data i.
+[59:34] Okay.
+[59:35] So the objective, so overall what we're trying to minimize now is minimize
+[59:40] overall regression coefficient speta, all real numbers,
+[59:45] you know, arrays of d-dimensional or d plus one real numbers.
+[59:48] And I want to minimize e transpose as a function of beta.
+[59:53] Okay.
+[59:54] So we can expand this objective function.
+[59:56] So we get e transpose e is like y minus X beta.
+[60:03] Transpose y minus X beta.
+[60:06] This is the same as y transpose y minus y transpose.
+[60:11] I'm just multiplying this out.
+[60:14] X beta minus X beta transpose y plus X beta transpose X beta.
+[60:25] Okay.
+[60:26] Now when I'm minimizing this expression, this is a constant.
+[60:33] Right.
+[60:33] So the minimizer, the beta that minimizes,
+[60:37] doesn't matter about this constant offset.
+[60:39] I can throw that away in fact.
+[60:41] Okay.
+[60:41] So I don't actually need to pay attention to that.
+[60:43] It doesn't, it doesn't depend on X.
+[60:45] Right.
+[60:45] Sorry.
+[60:45] It doesn't depend on beta.
+[60:49] Okay.
+[60:49] So I can rewrite this because this is symmetric.
+[60:52] Right.
+[60:53] This is, I can take the transpose here.
+[60:55] This is the same as y transpose y minus two beta.
+[61:00] Transpose X transpose y plus beta transpose X transpose X beta.
+[61:09] Okay.
+[61:10] And I could drop this since I only care about the minimal.
+[61:15] Right.
+[61:15] So to optimize, I need to take the gradient and set it equal to zero.
+[61:20] So now I have a D-dimensional gradient that I'm going to take.
+[61:24] The gradient of e transpose e and set that equal to zero.
+[61:29] So let's do that.
+[61:33] And now we see explicitly why I can drop that y transpose y term.
+[61:36] There's no beta dependence there.
+[61:42] This term is linear in X.
+[61:45] And this term is quadratic in X.
+[61:48] Okay.
+[61:53] Okay.
+[61:54] So I need to take the gradient here.
+[61:55] So this term goes away.
+[61:59] This thing is linear.
+[62:01] Right.
+[62:01] So when I differentiate, sorry, I said X, I meant beta.
+[62:04] See, I'm doing it myself.
+[62:05] Doing it myself.
+[62:06] X is not the unknown that we're solving for.
+[62:08] Beta is, oh, man.
+[62:10] Okay.
+[62:11] So that's just going to be linear.
+[62:15] Right.
+[62:16] And then this, I'm going to get, I've got two factors of beta here.
+[62:20] In general, if beta were a matrix, we'd have to be a little bit careful.
+[62:24] We'd have two different terms, one with beta and one with beta transpose.
+[62:27] But it simplifies here.
+[62:31] We're just going to get minus two X transpose y plus I get a term when I differentiate
+[62:42] using the chain rule, one with beta and then another one with beta.
+[62:45] And in both cases, I get X transpose X.
+[62:47] So I get plus two X transpose X beta.
+[62:52] Right.
+[62:53] Technically, what I get is one term like this and one term like this.
+[62:59] But I can, I can like, because this is a dot product, this is symmetric.
+[63:04] And I can combine those two terms into one term like that.
+[63:07] Okay.
+[63:10] Write that out in component notation.
+[63:12] If you didn't follow it, this is a standard trick in matrix theory.
+[63:14] If you didn't follow it and you want to refresher, write it out in component notation.
+[63:19] Okay.
+[63:22] Right.
+[63:23] So the twos, I can just cancel these twos here.
+[63:25] Right.
+[63:26] They're gone.
+[63:27] Right.
+[63:28] And then I can rearrange this equation.
+[63:31] And this is the same as X transpose X beta.
+[63:39] Now I'm going to introduce beta hat.
+[63:41] Right.
+[63:42] So when I set this equal to zero, I know I'm solving for beta hat.
+[63:45] Right.
+[63:47] Right.
+[63:48] So I want to solve this equation beta hat is a vector.
+[63:52] Right.
+[63:53] Beta hat is a vector.
+[63:54] So X transpose X is a matrix.
+[63:55] Right.
+[63:56] X was, yeah, X transpose X is a matrix.
+[64:01] So the solution to this matrix equation is the following.
+[64:08] Beta hat equals X transpose X inverse.
+[64:15] In general, somebody's going to call me on this on the, somebody, it's a pseudo inverse
+[64:20] in general.
+[64:21] You can explain what that is.
+[64:23] But it's the inverse times X transpose times Y.
+[64:27] In the regime of interest here, it will genuinely be invertible in every case of interest
+[64:31] in this linear regression context.
+[64:34] Okay.
+[64:36] So this is the solution.
+[64:40] This is the solution in general.
+[64:42] Okay.
+[64:43] So yeah, numpy matrix inverse.
+[64:46] Right.
+[64:47] That's all you would need to do here.
+[64:49] Okay.
+[64:50] Um, so that's the solution.
+[64:54] We can plug this back in and we find the Y hat is X times this regression coefficient.
+[65:06] Right.
+[65:07] So we had, I'm just plugging this back in.
+[65:11] Times Y.
+[65:13] Okay.
+[65:14] So this is a function only of things of like known quantities.
+[65:17] We get our estimates here.
+[65:19] Okay.
+[65:20] So that's the solution.
+[65:22] These are the two key formulas that we've just arrived.
+[65:26] That's linear regression.
+[65:29] The last five minutes, I've got it.
+[65:31] I'm going to be slides left three.
+[65:33] Okay.
+[65:34] Perfect.
+[65:35] This matrix is sometimes called in the literature.
+[65:38] You'll see this sometimes called the hat matrix.
+[65:41] Okay.
+[65:42] Why is it called the hat matrix?
+[65:44] Because it depends only on X, not on Y.
+[65:47] First of all, that's an important fact.
+[65:48] It depends only on X, not on Y.
+[65:52] But you apply it to Y in order to put the hat onto Y to derive the statistical estimate
+[65:58] that you've gotten from the data for Y.
+[66:01] Okay.
+[66:02] So this is the predictor.
+[66:03] This is the thing which is generating the predictions.
+[66:06] Okay.
+[66:08] It is also sometimes called in the literature.
+[66:10] You'll see it called an influence matrix.
+[66:13] And that's because it has an interpretation.
+[66:16] H-I-J is the rate at which the I-fitted value changes as we vary the j-th observation.
+[66:25] Okay.
+[66:26] So this is why I mentioned before, I was like, you can sometimes have outliers in your data.
+[66:32] Maybe something I didn't emphasize when I was drawing that picture of linear regression.
+[66:37] Right.
+[66:38] I had this sort of picture that looked like this.
+[66:41] And you know, there's a line that goes right through it.
+[66:44] What happens if there's one data point that's like way down here?
+[66:48] Right.
+[66:49] So you might try to draw a best fit line which minimizes the sum of these squares.
+[66:54] And that line might do something like this because of this outlier.
+[66:58] Okay.
+[66:59] You can try to use this influence matrix to detect these outliers and say, oh,
+[67:04] there are other ways to detect outliers.
+[67:06] But this point is having an undue influence where the name comes from on my linear regression.
+[67:13] So you can find points that have high influence on the fit.
+[67:16] You can also find points that have very little influence.
+[67:19] Like maybe they're dense in some set of other points in your buy.
+[67:22] And so any individual point isn't very influential.
+[67:25] Okay.
+[67:26] So this matrix does have some other ways you can like, you can, you know,
+[67:29] crack this thing open and look at it and try to understand what's actually going on with your data.
+[67:35] Okay.
+[67:37] So yeah, I mean, this is an important property.
+[67:40] There are some other important properties that are maybe a little bit more mathematical.
+[67:45] Oh, yeah.
+[67:46] I should add it's symmetric.
+[67:47] It's positive.
+[67:51] And in particular, it's item potent.
+[67:53] Positive means all of its eigenvalues are non negative.
+[67:57] But it's even stronger than that.
+[67:59] It's item potent.
+[68:00] Does anybody here know what item potent means?
+[68:03] Big math word.
+[68:04] If you're a math major, you're like, oh, yes.
+[68:07] I know exactly what item potent means.
+[68:11] No.
+[68:13] Nobody, somebody online.
+[68:16] Item potent just means H squared equals H.
+[68:20] A matrix is item potent if it squares to itself.
+[68:23] Okay.
+[68:24] And what that means is applying it more than once is the same as if I had applied it once.
+[68:29] And what that means is.
+[68:32] It is a projection.
+[68:38] Okay.
+[68:39] It's a projection.
+[68:40] Right.
+[68:41] If you project something onto a plane or some subspace.
+[68:45] Right.
+[68:46] And then I project again.
+[68:47] I can't, it's not doing more projection.
+[68:50] It doesn't project.
+[68:51] It does.
+[68:52] It's not like even more projected.
+[68:54] You are already projected.
+[68:55] Okay.
+[68:56] So this is a projector.
+[68:57] Even.
+[68:58] Okay.
+[68:59] So this is a projection matrix.
+[69:02] It projects Y into the values, the Y values into the space spanned by the X values.
+[69:09] Okay.
+[69:10] Reapplying this projection doesn't change anything.
+[69:13] That's what item potent means.
+[69:14] So all the fitted values are fixed in this subspace.
+[69:17] So there's a nice geometric thing that's happening.
+[69:19] Yeah.
+[69:20] Oh, yeah.
+[69:21] Somebody wrote it, but they were too slow typing.
+[69:23] Sorry.
+[69:24] Apologies.
+[69:25] Somebody wrote the correct answer in the chat.
+[69:27] And I didn't see it in time.
+[69:28] But yeah.
+[69:29] So somebody got it.
+[69:30] Okay.
+[69:31] So then the last thing.
+[69:32] Here is the output.
+[69:33] I'm not going to switch back over and show you.
+[69:36] Or maybe I will actually the very last thing that I'll show you.
+[69:39] I'll switch back over to the, to the data set.
+[69:44] This is a linear regression.
+[69:46] From the NYC taxi fare data set.
+[69:49] It doesn't look so hot.
+[69:50] Does it?
+[69:51] No.
+[69:52] No, it doesn't.
+[69:53] So we have more work to do if we want to actually understand this data set.
+[69:57] Okay.
+[69:58] So linear regression is a good first tool.
+[70:00] If anybody here is taking this class in there in the social sciences,
+[70:03] often linear regression is like the only thing you can do.
+[70:06] I mean, economics or something or, or, or.
+[70:11] I mean, economics.
+[70:12] They sometimes have more complicated models.
+[70:14] But like.
+[70:16] Yeah, linear regression is sometimes the only thing you can do.
+[70:19] But it's also often the best thing that you can do.
+[70:22] And sometimes it works extremely well.
+[70:24] I will show you.
+[70:27] I'm flood.
+[70:30] This.
+[70:31] Let me show you the data set really quick.
+[70:37] Where is it?
+[70:39] Where is it?
+[70:49] Here it is.
+[70:52] Okay.
+[70:53] So.
+[70:55] Yeah, this is the NYC taxi cab data set.
+[71:02] Play with this notebook.
+[71:04] Download this notebook.
+[71:05] Like play with this notebook.
+[71:06] And then I will see if I can ever see.
+[71:09] Once I publish it, sorry.
+[71:12] I shouldn't have hit refresh.
+[71:14] Okay.
+[71:15] It's running through.
+[71:16] It's going to take about a minute.
+[71:19] I need to figure out how I can share both things simultaneously.
+[71:23] Sorry.
+[71:24] Whatever.
+[71:28] Okay.
+[71:30] And still see.
+[71:36] Okay.
+[71:37] So it's, yeah, it's importing something.
+[71:43] Oh, God.
+[71:45] Sorry, this, yes, you can have all the permissions.
+[71:52] Okay.
+[71:54] So, yeah, so there's a bunch of, so it loads.
+[71:58] The training data, you're gonna have to organize
+[71:59] your file folders appropriately.
+[72:01] So I put them in a subfolder here.
+[72:04] So you'll have to, if you use colab or, you know,
+[72:06] pay attention here.
+[72:08] Like in these lines when I read these in,
+[72:10] you're gonna get an error message
+[72:11] if your data isn't in the correct folder.
+[72:14] So you'll have to edit these lines.
+[72:16] You know, here we're looking at the first few points
+[72:19] in the spreadsheet.
+[72:21] Sorry.
+[72:25] You know, here are those plots that I showed, right?
+[72:28] So I'm generating all of these plots, feature engineering.
+[72:31] So you can define whatever function you want.
+[72:33] Go ahead, define your own function.
+[72:35] Right here was the great circle distance.
+[72:37] You know, pick a function that you can define, play with it.
+[72:40] Right now you're doing machine learning.
+[72:43] Right, your engineering features,
+[72:44] your quitting distance, Manhattan distance.
+[72:46] Try to rotate the grid to align
+[72:48] with the actual grid in Manhattan and running again,
+[72:51] and see if it improves.
+[72:52] Right, it should improve the fit.
+[72:55] When you do this, correlation functions,
+[72:58] here are all those beautiful plots.
+[72:59] They look a little bit better when they're larger scale.
+[73:05] Here's the combined data set
+[73:07] that includes both the pickups and the drop offs.
+[73:10] Really beautiful.
+[73:12] And here are some regressions.
+[73:13] Here's that last plot that I showed.
+[73:15] Okay, so download this.
+[73:17] I will change the permissions
+[73:18] as soon as I get back to my office.
+[73:21] Right, any questions?
+[73:25] So that's linear regression.
+[73:26] One, we will keep talking about linear regression
+[73:29] all next week.
+[73:30] Homework one will be up before Tuesday.
+[73:36] Any questions about today's lecture or about anything?
+[73:42] Yeah.
+[73:45] Uh-huh.
+[73:46] Oh, I just sampled it randomly.
+[73:49] Yeah, so I just, you know, you just pick us,
+[73:53] a random sample of a million points.
+[73:58] You might, so, okay, this is a great question.
+[74:01] This is a great question.
+[74:02] So the question was, how did I reduce,
+[74:04] I got to remember to repeat these questions
+[74:06] in case people online can't hear.
+[74:08] The question was, how did I reduce
+[74:10] from 55 million to 1 million?
+[74:13] So just a random sample of a subset of 1 million, okay?
+[74:19] But in general, if you want a down sample,
+[74:22] sometimes you have to be a little bit careful.
+[74:23] Why?
+[74:24] It again has to do with outliers, right?
+[74:27] So if there are rare events that are important, okay?
+[74:32] So we saw some of those fares were really expensive,
+[74:36] and we want to be able to predict those things reliably, in fact.
+[74:40] Right?
+[74:41] It's actually, you could imagine the reason why they had
+[74:44] this competition is because some taxi cab company
+[74:46] wants to maximize their profit.
+[74:48] Right? So if you are that taxi cab company,
+[74:50] it's extremely important to get reliable predictions
+[74:52] for the outlier fares where somebody's like, oh, yeah.
+[74:55] I want to go from Staten Island all the way through Manhattan
+[74:58] over to like, Coney Island, which is like,
+[75:00] I don't know, probably takes two hours or something, right?
+[75:03] So you want to be able to predict those things.
+[75:06] Oh, yeah.
+[75:07] And I will also update the course summary.
+[75:09] Yes, thanks.
+[75:10] So, yes, I will do those updates as well.
+[75:12] Thanks.
+[75:13] Sorry.
+[75:14] And what was your question again?
+[75:15] I got distracted.
+[75:16] Oh, reduce the data set.
+[75:17] Yeah.
+[75:18] So sometimes you have to sample in a way, which retains outliers.
+[75:21] Right?
+[75:22] So this is an art form to sample representative data.
+[75:26] If you just sample data,
+[75:28] you can see that there are a lot of data that are not available.
+[75:31] So I'm going to go back to the data set.
+[75:33] So it's an art form to sample representative data.
+[75:36] If you just sample a relatively small amount of data,
+[75:39] you might get only those peaks that were sort of Gaussian
+[75:43] around whatever those typical fares were, like $10 to $100 or whatever.
+[75:48] Right?
+[75:49] You may need to take a special separate sample
+[75:53] that tries to find things that also capture other features.
+[75:57] Right?
+[75:58] So, you know, I didn't try to do that.
+[76:01] And maybe I got lucky here because I got, you know,
+[76:04] a couple weird outliers, like $209 or whatever it was,
+[76:08] passengers, right?
+[76:10] I got some of those large fares.
+[76:11] But if you down sample for convenience and you miss features
+[76:15] of the data, that could be bad.
+[76:18] Right?
+[76:19] So there's a bit of an art form here.
+[76:21] So that's a great question.
+[76:31] Okay.
+[76:32] Yes, I will update those things as soon as I can.
+[76:39] It will probably actually be tomorrow because I have an appointment
+[76:43] right away, actually.
+[76:44] But I'll take two minutes and I'll change the permissions,
+[76:48] but I'm not going to do the other updates until tomorrow.
+[76:51] Okay.
+[76:52] Thanks, everybody.
+[76:53] See you all on Tuesday.
+[76:55] Bye.

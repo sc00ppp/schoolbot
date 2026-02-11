@@ -1,0 +1,308 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 1: What is AI?
+Fall 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by 
+Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully 
+acknowledge their contributions.]
+AI-generated 
+image of a 
+futuristic 
+robot. Created 
+using 
+Microsoft 
+Copilot, 
+August 2025.
+
+
+--- Page 2 ---
+Outline
+What is the real-world impact of AI?
+What is artificial intelligence?
+What should we build?
+2
+
+
+--- Page 3 ---
+AI’s Real World Impact: Image Generation
+Public imagination
+Text assistants
+Image generation
+3
+
+
+--- Page 4 ---
+AI’s Real World Impact: Public Imagination
+• How is AI portrayed in 
+popular media (e.g., ChatGPT, 
+generative AI in movies, 
+deepfakes)?
+• Does public perception align 
+with the actual capabilities 
+and limitations of AI?
+• What risks arise when public 
+imagination drives hype, fear, 
+or unrealistic expectations?
+4
+
+
+--- Page 5 ---
+Global AI Market Size and Growth 2025 to 2034
+The global artificial intelligence (AI) market size was USD 638.23 billion in 2024, 
+calculated at USD 757.58 billion in 2025 and is expected to reach around USD 
+3,680.47 billion by 2034, expanding at a CAGR of 19.20% from 2025 to 2034.
+5
+
+
+--- Page 6 ---
+U.S. AI Market Size and Growth 2025 to 2034
+The U.S. artificial intelligence (AI) market size was estimated at USD 146.09 
+billion in 2024 and is predicted to be worth around USD 851.46 billion by 
+2034, at a CAGR of 19.33% from 2025 to 2034.
+6
+
+
+--- Page 7 ---
+AI’s Impact on Economy
+AI is expected to add huge 
+value to the stock market, 
+push the S&P 500 higher, and 
+change how trading works by 
+using automation, smart 
+computer programs, and 
+tools that read market 
+sentiment.
+7
+
+
+--- Page 8 ---
+AI’s Impact on Economy
+AI has the potential to 
+reshape the U.S. economy 
+by influencing growth, 
+jobs, wages, and income 
+distribution, with 
+uncertain effects on the 
+federal budget.
+8
+
+
+--- Page 9 ---
+AI’s Impact on Politics
+Election Campaigning:  Reshaping 
+voter outreach
+Disinformation: Threatening trust
+Regulation: Privacy-preserving, safe, 
+and secure AI
+Public Trust: Fair or transparent AI
+Global Competition: AI-driven power 
+competition
+Workforce: Debates on job loss, 
+inequality, and retraining or income 
+policies.
+9
+
+
+--- Page 10 ---
+AI’s Impact on Law
+Intellectual Property (IP) & 
+Copyright: e.g., AI-generated 
+art works
+Liability & Accountability: 
+e.g., Autonomous driving, 
+medical decision
+Bias, Discrimination & Civil 
+Rights: e.g., AI-driven hiring 
+tools
+Privacy & Data Protection
+And more
+10
+
+
+--- Page 11 ---
+AI’s Impact on Labor
+1. Big Data Specialists
+2. FinTech Engineers
+3. AI and Machine Learning Specialists
+4. Software and Applications Developers
+5. Security Management Specialists
+6. Data Warehousing Specialists
+7. Autonomous and Electric Vehicle Specialists
+8. UI and UX Designers
+9. Light Truck or Delivery Services Drivers
+10.Internet of Things (IoT) Specialists
+11
+Especially globally, is AI creating jobs 
+we want?
+
+
+--- Page 12 ---
+AI’s Impact on Labor
+1. Postal Service Clerks
+2. Bank Tellers and Related Clerks
+3. Data Entry Clerks
+4. Cashiers and Ticket Clerks
+5. Administrative Assistants and Executive 
+Secretaries
+6. Printing and Related Trades Workers
+7. Accounting, Bookkeeping, and Payroll 
+Clerks
+8. Material-Recording and Stock-Keeping 
+Clerks
+9. Transportation Attendants and Conductors
+10.Door-to-Door Sales Workers, News and 
+Street Vendors, and Related
+12
+
+
+--- Page 13 ---
+AI’s Impact on Sciences
+13
+
+
+--- Page 14 ---
+AI’s Impact on Education
+14
+
+
+--- Page 15 ---
+So, What is AI?
+Four Approaches to AI
+Systems that think like humans
+Systems that act like humans
+Systems that think rationally
+Systems that act rationally
+These perspectives help define the goals and methodologies of AI.
+Q: Are humans rational?
+15
+Think like 
+humans
+Act like 
+humans
+Think 
+Rationally
+Act Rationally
+AI
+
+
+--- Page 16 ---
+Acting Humanly: The Turing Test
+Alan Turing (1912-1954) proposed 
+testing machine intelligence through 
+imitation.
+A system is intelligent if it can fool a 
+human for 5 minutes.
+Emphasizes behavior over inner 
+workings.
+Core AI components: knowledge, 
+reasoning, language understanding, 
+learning.
+16
+
+
+--- Page 17 ---
+Thinking Humanly: Cognitive Science
+1960s "cognitive revolution": information-processing 
+psychology (like human mind) replaced prevailing 
+orthodoxy of behaviorism (only observed behaviors 
+should be studied)
+Requires scientific theories of internal activities of the 
+brain
+• What level of abstraction? 
+• How to validate? 
+17
+
+
+--- Page 18 ---
+Thinking Humanly: Cognitive Science
+Level of Abstraction – Where do we describe “intelligence”?
+• High-level (Knowledge):
+Look at the mind in terms of concepts like memory, reasoning, problem-
+solving, and language. Example: “Humans store facts in long-term 
+memory and retrieve them when solving a problem.”
+• Low-level (Circuits):
+Look at the brain’s actual physical workings—neurons firing, electrical 
+signals, and circuits. Example: “This cluster of neurons activates when 
+recognizing a face.”
+Example: Do we explain a computer by describing its software (programs, 
+knowledge) or its hardware (wires, circuits)?
+18
+
+
+--- Page 19 ---
+Thinking Humanly: Cognitive Science
+How to Validate (Test the Theory)?
+• Top-down (Predicting & Testing Behavior; Deductive Reasoning):
+• Start from a theory about mental processes (e.g., memory has short-term and long-
+term parts).
+• Design experiments with human subjects to test predictions.
+• Example: Give people lists of words to remember; test recall to see if short-term 
+memory has a capacity limit.
+• Bottom-up (Neurological Data; Inductive Reasoning):
+• Start from brain activity data (e.g., fMRI scans, EEG recordings).
+• Try to directly identify patterns that correspond to mental processes.
+• Example: Observe which brain regions light up when solving math problems.
+19
+
+
+--- Page 20 ---
+Thinking Humanly: Cognitive Science
+Both (Cognitive Science and 
+Cognitive Neuroscience) share with 
+AI the following characteristic: the 
+available theories do not explain (or 
+engender) anything resembling 
+human-level general intelligence
+Hence, all three fields share one 
+principal direction!
+20
+
+
+--- Page 21 ---
+Thinking Rationally: Laws of Thought
+• Normative focus: Prescribes how we ought to think, not actually think.
+• Aristotle’s question: What constitutes a correct reasoning process?
+• Greek contributions: Schools of thought developed early logic—notations 
+and rules for deriving valid conclusions, with some envisioning 
+mechanization.
+• Legacy: Provides a direct intellectual lineage from philosophy and 
+mathematics to modern AI.
+Challenges:
+• Not all intelligent behavior relies on explicit logical reasoning.
+• Raises deeper questions: What is the purpose of thinking? Out of all possible 
+thoughts, which ones are worth having?
+21
+
+
+--- Page 22 ---
+Acting Rationally
+Rational behavior: doing the right thing
+The right thing: that which is expected to maximize goal 
+achievement, given the available information
+Doesn't necessarily involve thinking, e.g., blinking reflex, but 
+thinking should be in the service of rational action
+Aristotle (Nicomachean Ethics):
+o Every art and every inquiry, and similarly every action and pursuit, is 
+thought to aim at some good
+22
+
+
+--- Page 23 ---
+What Should We Build?
+Should we make machines that…
+Think like people?
+Act like people?
+Think rationally?
+Act rationally?
+23
+
+
+--- Page 24 ---
+Review
+What is the real-world impact of AI?
+What is artificial intelligence?
+What should we build?
+24

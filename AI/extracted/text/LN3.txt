@@ -1,0 +1,750 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 3: Uninformed Search
+Spring 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully acknowledge their contributions.]
+1
+
+
+--- Page 2 ---
+Outline
+Search Problems
+State Space Graphs
+Search Trees in Action
+Uninformed Search Algorithms
+• Depth-First Search (DFS)
+• Breadth-First Search (BFS)
+• Iterative Deepening Search (IDS)
+• Uniform Cost Search (UCS)
+2
+
+
+--- Page 3 ---
+Search Problems
+A search problem consists of:
+A state space
+A successor function
+(with actions, costs)
+A start state and a goal test
+A solution is a sequence of actions (a plan) which 
+transforms the start state to a goal state.
+“N”, 1.0
+“E”, 1.0
+3
+
+
+--- Page 4 ---
+Example: Traveling in Romania
+State space:
+Cities
+Successor function:
+Roads: Go to adjacent city with 
+cost = distance
+Start state:
+Arad
+Goal test:
+Is state == Bucharest?
+Solution?
+4
+
+
+--- Page 5 ---
+What’s in a State Space?
+Problem: Pathing
+States: (x,y) location
+Actions: NSEW
+Successor: update location 
+only
+Goal test: is (x,y)=END
+Problem: Eat-All-Dots
+States: {(x,y), dot booleans}
+Actions: NSEW
+Successor: update location 
+and possibly a dot boolean
+Goal test: dots all false
+The world state includes every last detail of the environment
+A search state keeps only the details needed for planning (abstraction)
+Why (x, y, dot count) 
+is a wrong example?
+5
+
+
+--- Page 6 ---
+State Space Sizes?
+World state:
+Agent positions: 120 (non-wall cells)
+Food count: 30 (present or eaten)
+Ghost positions: 12
+Agent facing: NSEW
+6
+How many
+World states?
+120x(230)x(122)x4
+States for pathing?
+120
+States for eat-all-dots?
+120x(230)
+
+
+--- Page 7 ---
+Quiz: Safe Passage
+Problem: eat all dots while keeping the ghosts “perma-scared” (can eat the ghosts)
+What does the state space have to specify?
+(agent position, dot booleans, power pellet booleans, remaining scared time)
+7
+
+
+--- Page 8 ---
+State Space Graphs
+State space graph: A mathematical 
+representation of a search problem
+Nodes are (abstracted) world configurations
+Arcs represent successors (action results)
+The goal test is a set of goal nodes (maybe only one)
+In a state space graph, each state occurs only 
+once!
+We can rarely build this full graph in memory 
+(it’s too big), but it’s a useful idea.
+8
+
+
+--- Page 9 ---
+State Space Graphs
+State space graph: A mathematical 
+representation of a search problem
+Nodes are (abstracted) world configurations
+Arcs represent successors (action results)
+The goal test is a set of goal nodes (maybe only one)
+In a state space graph, each state occurs only 
+once!
+We can rarely build this full graph in memory 
+(it’s too big), but it’s a useful idea.
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+Tiny state space graph for a tiny 
+search problem
+9
+
+
+--- Page 10 ---
+Search Trees
+A search tree:
+A “what if” tree of plans and their outcomes.
+The start state is the root node.
+Children correspond to successors.
+Nodes show states, but correspond to plans that achieve those states.
+For most problems, we can never actually build the whole tree due to exponential growth, memory 
+limitations, complexity, etc.
+Different plans achieving the same state will be different nodes in the tree.
+“E”, 1.0
+“N”, 1.0
+This is now / start
+Possible futures
+10
+
+
+--- Page 11 ---
+State Space Graphs vs. Search Trees
+Each node in the 
+search tree 
+represents a state 
+reached via a 
+specific path in the 
+state space graph.
+•
+SSG Example: The graph includes the start state S, the goal 
+state G, and intermediate states a, b, c, d, e, f, h, p, q, r.
+•
+Notice that the graph may contain cycles (e.g., actions can 
+return to a previously visited state) and shared successors
+(different actions or paths may lead to the same state).
+ST Example:
+•
+The root is the start state S. Expanding S generates its 
+immediate successor states (i.e., nodes) d, e, and p.
+•
+As the search continues, further expansions generate 
+additional states, and the same state may appear 
+multiple times in the tree (e.g., a or q) via different 
+action (i.e., edge) sequences.
+•
+This is why the search tree is often much larger than 
+the state space graph.
+11
+
+
+--- Page 12 ---
+State Space Graph vs. Search Tree
+Why both?
+SSG is for analyzing problems (abstract structure).
+ST to searching sequences of actions, not just end states.
+Efficiency Issue: A large size of ST motivates the need for graph 
+search algorithms tracking visited states.
+State Space Graph (SSG)
+Search Tree (ST)
+Nodes = unique states
+Nodes = paths (action sequences)
+Each state appears once
+Same state may appear many times
+Compact representation of the problem
+Expanded representation of all possible plans
+Edges = actions between states
+Branches = action choices at each step
+Good for analyzing structure
+Good for simulating exploration
+12
+
+
+--- Page 13 ---
+Quiz: State Space Graphs vs. Search Trees
+S
+G
+b
+a
+Consider this 4-state graph: 
+Important: Lots of repeated structure in the search tree!
+How big is its search tree (from S)?
+s
+b
+b
+G
+a
+a
+G
+a
+G
+b
+G
+…
+…
+13
+A tiny state space graph with cycles
+can generate an infinite search tree 
+because the same states are reached 
+via infinitely many paths.
+
+
+--- Page 14 ---
+Search Example: Romania
+14
+
+
+--- Page 15 ---
+Searching with a Search Tree
+Search:
+Expand out potential plans (tree nodes).
+Maintain a fringe of partial plans (where to search next) under 
+consideration.
+Try to expand as few tree nodes as possible.
+15
+
+
+--- Page 16 ---
+General Tree Search
+Important ideas:
+Fringe: The set of generated but not yet expanded nodes
+Expansion: Taking a fringe node and generating all of its successor 
+nodes
+Exploration strategy: selecting which fringe node to expand next
+Main question: which fringe nodes to explore?
+16
+
+
+--- Page 17 ---
+Example: Tree Search
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+17
+
+
+--- Page 18 ---
+Example: Tree Search
+a
+a
+p
+q
+h
+f
+r
+q
+c
+G
+a
+q
+q
+p
+q
+a
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+f
+d
+e
+r
+S
+d
+e
+p
+e
+h
+r
+f
+c
+G
+b
+c
+s
+s d
+s e
+s p
+s d b
+s d c
+s d e
+s d e h
+s d e r
+s d e r f
+s d e r f c
+s d e r f G
+18
+
+
+--- Page 19 ---
+Depth-First Search
+S
+a
+b
+d
+p
+a
+c
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+q
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+q
+p
+h
+f
+d
+b
+a
+c
+e
+r
+Strategy: expand a 
+deepest node first
+Implementation: 
+Fringe is a LIFO (Last 
+In First Out) stack
+19
+
+
+--- Page 20 ---
+Search Algorithm Properties
+Completeness: Guaranteed to find a solution if one exists?
+Optimality: Guaranteed to find the least cost path?
+Time complexity: How many nodes does the algorithm expand in the worst case?
+Space complexity: How much memory is required to store the fringe + explored nodes?
+Cartoon of search tree:
+𝑏is the branching factor
+𝑚is the maximum depth
+solutions at various depths
+Number of nodes in entire tree?
+1 + 𝑏+ 𝑏2 + … . 𝑏𝑚= 𝑂(𝑏𝑚)
+…
+b
+1 node
+b nodes
+b2 nodes
+bm nodes
+m tiers
+20
+
+
+--- Page 21 ---
+Depth-First Search (DFS) Properties
+…
+b
+1 node
+b nodes
+b2 nodes
+bm nodes
+m tiers
+What nodes DFS expand?
+Expands a leftmost prefix of the tree.
+Could process the whole tree!
+If m is finite, takes time 𝑂(𝑏𝑚)
+Data structure: Stack (LIFO)
+How much space does the fringe take?
+Only has siblings on path to root, so 𝑂(𝑏𝑚)
+Is it complete?
+𝑚could be infinite, so only if we prevent 
+that.
+Is it optimal?
+No, it finds the “leftmost” solution, 
+regardless of depth or cost
+21
+
+
+--- Page 22 ---
+Breadth-First Search (BFS)
+S
+a
+b
+d
+p
+a
+c
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+q
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+Search
+Tiers
+•
+Expands the oldest / 
+shallowest nodes first
+•
+Data structure: Queue (FIFO)
+22
+
+
+--- Page 23 ---
+Breadth-First Search (BFS) Properties
+What nodes does BFS expand?
+Processes all nodes above shallowest solution.
+Let depth of shallowest solution be 𝑠
+Search takes time 𝑂(𝑏𝑠)
+Data structure: Queue (FIFO)
+How much space does the fringe take?
+Has roughly the last tier, so 𝑂(𝑏𝑠)
+Is it complete?
+𝑠must be finite if a solution exists, so yes!
+Is it optimal?
+Only if costs are all 1 (more on costs later).
+…
+b
+1 node
+b nodes
+b2 nodes
+bm nodes
+s tiers
+bs nodes
+23
+
+
+--- Page 24 ---
+Quiz: DFS vs BFS
+When will BFS outperform DFS?
+• When the shallowest solution is not too deep
+• When branching factor 𝑏is small
+• When we want an optimal solution (and costs are uniform, e.g., 1)
+BFS is better if the goal is near the top of the tree.
+When will DFS outperform BFS?
+• When the solution is deep (far from root)
+• When memory is limited (DFS’s 𝑂(𝑏𝑚) space vs. BFS’s 𝑂(𝑏𝑑) space)
+• When we only need any solution, not necessarily the best
+DFS is better if the goal is far down or memory efficiency matters.
+24
+
+
+--- Page 25 ---
+Iterative Deepening Search (IDS)
+IDS Process: behaves like DFS in memory, 
+but like BFS in solution quality
+Depth limit 0: Expand only S. No goal.
+Depth limit 1: Expand S, A, B, C. No goal.
+Depth limit 2: Expand S, A, D, G. Goal found! 🎯
+Isn’t that wastefully redundant?
+Generally most work happens in the lowest level searched, so not so bad!
+Branching factor 𝑏= 10, solution depth 𝑑= 5:
+BFS: σ𝑖=0
+𝑑
+𝑏𝑖= 100 + 101 + 102 + 103 + 104 + 105 = 111,111 𝑂(𝑏𝑑)
+IDS: σ𝑖=0
+𝑑(𝑑−𝑖+ 1)𝑏𝑖= 6(100)+5(101)+4(102) +3(103) +2(104)+1(105) =123,456 𝑂(𝑏𝑑)
+Goal = G (at depth 2)
+25
+
+
+--- Page 26 ---
+Cost-Sensitive Search
+BFS guarantees the shortest path by action count,
+but not the lowest-cost path.
+Next: an algorithm that does guarantee the least-cost path.
+START
+GOAL
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+2
+9
+2
+8
+1
+8
+2
+3
+2
+4
+4
+15
+1
+3
+2
+2
+26
+
+
+--- Page 27 ---
+Uniform Cost Search
+S
+a
+b
+d
+p
+a
+c
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+q
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+Strategy: expand a 
+cheapest node first:
+Fringe is a priority queue 
+(priority: cumulative cost)
+S
+G
+d
+b
+p
+q
+c
+e
+h
+a
+f
+r
+3
+9
+1
+16
+4
+11
+5
+7
+13
+8
+10
+11
+17
+11
+0
+6
+3
+9
+1
+1
+2
+8
+8
+2
+15
+1
+2
+Cost 
+contours
+2
+27
+The path to G is the 
+least-cost path.
+Low cost
+High cost
+
+
+--- Page 28 ---
+Uniform Cost Search (UCS) Properties
+What nodes does UCS expand?
+Processes all nodes with cost less than the cheapest 
+solution!
+If the optimal solution costs 𝐶∗(minimum total path cost) 
+and arcs cost at least 𝜖(minimum positive edge (or step) 
+cost), then the “effective depth” is roughly 𝐶∗/𝜖
+Takes time 𝑂(𝑏𝐶∗/𝜖) (exponential in effective depth)
+How much space does the fringe take?
+Has roughly the last tier, so 𝑂(𝑏𝐶∗/𝜖)
+Is it complete?
+Assuming best solution has a finite cost and minimum arc 
+cost is positive, yes!
+Is it optimal?
+Yes!  (Proof in the next lecture via A*)
+28
+
+
+--- Page 29 ---
+Uniform Cost Issues
+Remember: UCS explores increasing cost 
+contours.
+The good: UCS is complete and optimal!
+The bad:
+Explores options in every “direction”
+No information about goal location!
+We’ll fix that soon! (i.e., A* algorithm)
+Start
+Goal
+…
+c 3
+c 2
+c 1
+29
+
+
+--- Page 30 ---
+The One Queue
+All search algorithms differ only in their 
+fringe strategy.
+Conceptually, the fringe is a priority queue 
+(nodes + priorities).
+Using a true priority queue costs 𝑂(log 𝑛) per 
+insert/remove (recall: heap sort is in 
+𝑂(𝑛log 𝑛))
+For DFS and BFS, we can avoid this overhead by 
+using simple stacks (LIFO) or queues (FIFO).
+In practice, one implementation can handle all 
+strategies by varying the queuing object.
+30
+
+
+--- Page 31 ---
+Comparison of Uninformed Search Algorithms
+31
+
+
+--- Page 32 ---
+Review: Key Takeaways
+A search problem is defined by states, successor functions (i.e., actions, 
+legal moves, output states), a start state, and a goal test.
+State space graph vs. search tree: graphs compactly represent unique 
+states; trees represent action sequences (often much larger).
+Search is driven by the fringe, the frontier of unexplored nodes,  with 
+strategy differences defining BFS, DFS, IDS, and UCS.
+DFS, BFS, IDS, and UCS differ in completeness, optimality, and time/space 
+complexity tradeoffs.
+UCS finds the least-cost path, unlike BFS which only guarantees the 
+shortest path by steps.
+32

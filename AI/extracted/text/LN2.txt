@@ -1,0 +1,727 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 2: Intelligent Agent
+Spring 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully acknowledge their contributions.]
+1
+
+
+--- Page 2 ---
+Outline
+Rational Decisions
+What is Intelligence?
+History of AI
+What can AI do?
+What is an agent?
+What is an intelligent agent?
+2
+
+
+--- Page 3 ---
+Rational Decisions
+We’ll use the term rational in a very specific, technical way:
+Rational: maximally achieving pre-defined goals.
+Goals are expressed in terms of the utility of outcomes.
+World is uncertain, so we’ll use expected utility.
+Being rational means acting to maximize your expected utility.
+3
+
+
+--- Page 4 ---
+Perspectives on Intelligence
+Skills-based perspective
+Skills are necessary for intelligence, but not sufficient.
+“A system is only intelligent if it can do [X].”
+Play chess?
+Learn from experience?
+Use words properly?
+Make mistakes?
+Not make mistakes?
+4
+
+
+--- Page 5 ---
+Embodiment Perspective on Intelligence (Rodney Brooks)
+Skills are Not Even necessary: Brooks’ Challenge
+"Elephants don’t play chess" but … they are intelligent!— Rodney Brooks 
+(Leading roboticist, MIT)
+• Context: Critique of symbolic AI (logic, rules, chess-like reasoning).
+• Point: Intelligence ≠ abstract problem solving; real-world survival matters 
+more.
+• Elephants’ Lesson: High intelligence can emerge from perception, 
+adaptation, and embodied action.
+• Implication for AI: Useful systems may focus on sensory-motor 
+interaction, not only abstract logic, as real-world survival tactics.
+5
+
+
+--- Page 6 ---
+Embodiment Perspective on Intelligence
+Key Idea: Intelligence emerges from being in a body that 
+interacts with the world.
+• Beyond Symbols: Traditional (Symbolic) AI treated 
+intelligence as abstract computation (“brains in a box”).
+• Situated Action: Cognition depends on perception, 
+movement, and real-world interaction.
+• Body Shapes Mind: Intelligence is constrained and 
+enabled by morphology (sensors, effectors, proportions).
+• Embodiment Matters: Just as human reasoning is tied to 
+our bodies, robotic intelligence is grounded in physical 
+presence and action.
+“We are not disembodied minds—intelligence requires a 
+body.”
+Build agents that act first, think later
+robot Vitruvian Man
+6
+
+
+--- Page 7 ---
+Embodiment Perspective on Intelligence
+• Body over Brain: The Roomba doesn’t rely on 
+complex reasoning; its intelligence comes from 
+sensors, wheels, and simple rules.
+• Situated Action: It “thinks” by moving, bumping, 
+and adjusting in real time.
+• Morphology Matters: Its round, low design 
+enables floor cleaning but limits climbing or 
+reaching.
+• Key Idea: Intelligence emerges from a robot’s 
+physical form + environment interaction, not 
+from abstract computation alone.
+Roomba - build agents that act 
+first, think later
+7
+
+
+--- Page 8 ---
+Psychometric Perspective on Intelligence (François Chollet)
+• Key Idea: Intelligence = the ability to acquire new skills efficiently across 
+diverse tasks.
+• Human Parallel: Similar to IQ tests, which measure abstraction, reasoning, 
+and problem-solving beyond memorized knowledge.
+• ARC Benchmark (2019): Chollet’s Abstraction and Reasoning Corpus (ARC) 
+tests AI systems on novel puzzles requiring pattern recognition and 
+generalization, not task-specific training.
+• Contrast to Embodiment: Focuses on cognitive adaptability rather than 
+physical interaction with the world.
+“True intelligence is measured by generalization, not performance on a 
+fixed task.” — François Chollet
+8
+
+
+--- Page 9 ---
+Psychometric Perspective on Intelligence (François Chollet)
+• Input → Output: Learn the hidden rule (blue → red).
+• New Input: A different grid is given.
+• Expected Output: Apply the same rule to solve the new case.
+9
+
+
+--- Page 10 ---
+Human-Compatible Perspective on Intelligence (Stuart Russell)
+• Goal of AI: Machines should act to maximize human well-being, not 
+fixed objectives.
+• Uncertainty: AI must remain uncertain about human preferences, 
+avoiding rigid or unsafe goals.
+• Learning from Humans: Preferences must be inferred from human 
+behavior, choices, and guidance.
+• Alignment Principle: True intelligence = being 
+provably beneficial to humans.
+• “The machine’s purpose is not its own—it is to 
+serve human values, even when those values 
+are uncertain.”
+10
+
+
+--- Page 11 ---
+Perspectives on Intelligence
+A human being should be able to change a diaper, plan an invasion,
+butcher a hog, conn a ship, design a building, write a sonnet, balance
+accounts, build a wall, set a bone, comfort the dying, take orders, give
+orders, cooperate, act alone, solve equations, analyze a new problem,
+pitch manure, program a computer, cook a tasty meal, fight efficiently,
+die gallantly. Specialization is for insects.
+—Robert A. Heinlein 
+(1907–1988; Science fiction writer)
+A well-rounded human being should be versatile and capable of handling 
+a wide range of tasks—practical, intellectual, emotional, and social.
+11
+Artificial General Intelligence (AGI)?
+general-purpose, flexible, human-level (or 
+broader) intelligence.
+
+
+--- Page 12 ---
+What About the Brain?
+• Human brains are excellent at rational decision-
+making — but not perfect.
+• Unlike modular software, brains are highly 
+interconnected → difficult to reverse-engineer.
+• AI already outperforms brains in certain 
+specialized tasks (e.g., Alpha Go in 2016).
+• “Brains are to intelligence as wings are to flight.”
+• Scale gap: ~100T synapses in the brain vs. ~1.8T 
+parameters in GPT-4.
+• The brain remains a powerful source of inspiration 
+for AI research.
+12
+
+
+--- Page 13 ---
+AI History: 1940s–50s Foundations Laid
+1943: McCulloch & Pitts – A Logical Calculus of Ideas Immanent in Nervous 
+Activity
+• Who they were: Warren McCulloch (neurophysiologist) & Walter Pitts (logician).
+• What they did: Proposed the first simplified neuron model – on/off switches like 
+logic gates.
+•
+Showed networks of these units could compute any Boolean function.
+• Why it matters:
+•
+First bridge between neuroscience and computer science.
+•
+Laid groundwork for perceptrons (1958) → modern deep learning.
+•
+Sparked the idea that brains are computational machines.
+1950: Alan Turing – “Can machines think?”
+• Published Computing Machinery and Intelligence.
+• Introduced the Turing Test as a criterion for machine intelligence.
+13
+
+
+--- Page 14 ---
+AI History: 1950s Optimism & Logic-Driven AI
+The First AI Programs (1950s):
+• Arthur Samuel’s Checkers Program: learning for performance improvement
+• Newell & Simon’s Logic Theorist: mathematical theorems; “first AI program.”
+• Herbert Gelernter’s Geometry Engine — applied symbolic reasoning to geometry 
+proofs; Machines mimic human problem-solving and reasoning.
+The Dartmouth Conference (1956):
+• First use of the term “Artificial Intelligence,” considered as a field.
+• Marked the official birth of AI as a research field and set the stage for 
+decades of optimism.
+• Early AI = big ideas + early demos, driven by logic and optimism about 
+replicating human thinking.
+14
+
+
+--- Page 15 ---
+AI History: 1970s – 1990s Logic and Knowledge Driven AI
+1950s–70s: Logic-Driven Excitement
+• Early AI programs: Samuel’s Checkers, Newell & Simon’s Logic Theorist, 
+Gelernter’s Geometry Engine
+• 1956: Dartmouth workshop — term “Artificial Intelligence” coined
+• 1969: Minsky & Papert show perceptrons cannot learn XOR/parity
+1970s–90s: Knowledge-Based AI
+• 1969–79: Knowledge-based systems emerge
+• 1980–88: Expert systems boom; backpropagation enables multi-layer 
+neural nets
+• 1988–93: Expert systems collapse → AI Winter
+15
+
+
+--- Page 16 ---
+AI History: 1990s–2010s From Statistics to Deep Learning
+1990s–2010: Statistical & Agent-Based AI
+• Rise of probabilistic methods and uncertainty modeling
+• Growth of agents and learning systems → “AI Spring?”
+• 1992: TD-Gammon reaches human-level play in backgammon
+• 1997: Deep Blue defeats Garry Kasparov at chess
+• 2002: Embodied AI enters homes with the Roomba
+2010–2017: Big Data, GPUs, Deep Learning
+• 2011: Apple launches Siri, bringing AI to consumer devices
+• 2012: AlexNet wins ImageNet — deep learning breakthrough
+• 2015: DeepMind achieves human-level Atari gameplay
+• 2016: AlphaGo defeats Lee Sedol at Go
+• 2016: Google Translate adopts neural networks → massive accuracy gains
+16
+
+
+--- Page 17 ---
+AI History: 2017–Present: Scaling Up & Large Language Models
+2017: Google introduces the Transformer 
+architecture → foundation of modern LLMs
+2017: DeepStack & Libratus defeat humans at poker 
+(imperfect information games)
+2018–2020: AlphaFold predicts protein structures 
+with unprecedented accuracy
+2021–2022: Rise of text-to-image models (DALL·E, 
+Stable Diffusion, Midjourney)
+2022: OpenAI releases ChatGPT, popularizing LLMs 
+worldwide
+2023: Widespread chatbot releases by major tech 
+companies
+17
+
+
+--- Page 18 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+18
+
+
+--- Page 19 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+Google’s AlphaGo beats Lee Sedol at Go in 2016
+But … a plot twist in 2023!
+19
+
+
+--- Page 20 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+20
+
+
+--- Page 21 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+21
+
+
+--- Page 22 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Whole Food?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real 
+time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+22
+
+
+--- Page 23 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Whole Food?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real 
+time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+23
+
+
+--- Page 24 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Whole Food?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+24
+
+
+--- Page 25 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+25
+
+
+--- Page 26 ---
+What Can AI Do?
+Quiz: Which of the following can be done at present?
+Win against any human at chess?
+Win against the best humans at Go?
+Play a decent game of table tennis?
+Unload any dishwasher in any home?
+Drive safely along the highway?
+Drive safely along streets of San Francisco?
+Buy a week's worth of groceries on the web?
+Buy a week's worth of groceries at Berkeley Bowl?
+Discover and prove a new mathematical theorem?
+Perform a surgical operation?
+Translate spoken Chinese into spoken English in real time?
+Win an art competition?
+Write an intentionally funny story?
+Construct a building?
+26
+
+
+--- Page 27 ---
+What is an Agent?
+Definition: An agent is anything that perceives
+its environment through sensors and acts
+upon that environment through actuators.
+Agent-Environment Interaction
+o Percepts: Information (raw input) the agent 
+receives (e.g., images, signals)
+o Actions: Decisions or behaviors the agent performs
+o Goal: Maximize success or utility based on percept 
+history
+27
+
+
+--- Page 28 ---
+Designing Rational Agents
+An agent is an entity that perceives and acts.
+A rational agent selects actions that maximize 
+its (expected) utility.
+Characteristics of the percepts, environment, 
+and action space dictate techniques for 
+selecting rational actions.
+We will learn in the rest of this course:
+Utility, Decision, and Game Theories (L11 & L12)
+Reinforcement Learning (L17 & L18)
+Agent
+?
+Sensors
+Actuators
+Environment
+Percepts
+Actions
+28
+
+
+--- Page 29 ---
+Key Concepts of Intelligent Agent Systems
+29
+
+
+--- Page 30 ---
+The Agent Function vs. Agent Program
+Agent Function:
+o An abstract mapping from percept sequences to actions
+o What the agent should ideally do (e.g., what the algorithm is trying to 
+achieve)
+o Not concerned with how it is implemented
+Agent Program:
+o A concrete implementation of the agent function (e.g., algorithm or 
+code to be executed)
+o Executed on physical architecture
+o Approximating the agent function in practice
+30
+
+
+--- Page 31 ---
+Example: Vacuum Cleaner Agent
+Agent Function:
+o For every possible percept 
+sequence, return the correct 
+action (e.g., suck, move 
+left/right)
+Agent Program:
+o A rule-based system like: “If 
+current square is dirty → 
+Suck; else → Move left”
+31
+Example: Chess-Playing Agent
+Agent Function: choose the move that maximizes the 
+probability of winning.
+Agent Program: e.g., Minimax with alpha–beta pruning
+
+
+--- Page 32 ---
+PEAS Framework (Russell & Norvig, 1995)
+Performance Measure: Defines the criterion for success.
+Environment: The external context in which the agent operates.
+Actuators: The mechanisms the agent uses to act upon the 
+environment.
+Sensors: The mechanisms the agent uses to perceive the 
+environment.
+32
+
+
+--- Page 33 ---
+Example Applications of the PEAS Framework
+Agent
+Performance 
+Measure
+Environment
+Actuators
+Sensors
+Robotic Arm
+Precision, speed, 
+task completion
+Factory floor
+Motors, joints, 
+gripper
+Force sensors, 
+cameras
+Search Engine
+Relevance of 
+results, response 
+time
+The Internet
+Displayed search 
+results
+Query input, click 
+data
+Autonomous 
+Vehicle
+Safety, travel time, 
+fuel efficiency
+Roads, traffic
+Steering, throttle, 
+brakes
+Cameras, LiDAR, 
+radar, GPS
+33
+
+
+--- Page 34 ---
+Environment Types
+Type 1
+Example
+Type 2
+Example
+Observable
+Chess (all pieces 
+visible)
+Partially Observable
+Poker (opponents' cards 
+hidden)
+Deterministic
+Robotic arm in a 
+controlled setting
+Stochastic
+Driving in traffic 
+(unpredictable agents)
+Episodic
+Image classification 
+(independent inputs)
+Sequential
+Chess (each move 
+depends on history)
+Static
+Crossword puzzle
+Dynamic
+Robot navigation with 
+moving people
+Discrete
+Checkers (finite actions)
+Continuous
+Robot motion planning 
+in physical space
+Single-Agent
+Sudoku solver
+Multi-Agent
+Multi-robot warehouse 
+coordination
+34
+
+
+--- Page 35 ---
+Types of Intelligent Agents
+Agent Type
+Input/Output Style
+Key Characteristics
+Example
+Simple Reflex Agent
+Percept → Action
+Uses condition-action 
+rules; no internal state
+Automatic door, simple 
+robot vacuum
+Model-Based Reflex 
+Agent
+Percept + Internal State
+→ Action
+Maintains internal state 
+to handle partial 
+observability
+Thermostat tracking 
+recent temperatures
+Goal-Based Agent
+Percept + State + Goal
+→ Action
+Selects actions to 
+achieve specified goals
+GPS route planner
+Utility-Based Agent
+Percept + State + Utility 
+Function → Action
+Chooses best action 
+based on utility 
+evaluation
+Self-driving car 
+balancing safety/speed
+Learning Agent
+Percept + Feedback → 
+Updated Behavior
+Learns and adapts 
+based on outcomes and 
+experiences
+News recommender, 
+adaptive spam filter
+35
+
+
+--- Page 36 ---
+Complexity and Adaptability of Intelligent Agents
+• Higher layers add more intelligence and flexibility.
+• Each agent builds on the abilities of those below it.
+Simple 
+Reflex Agent
+Model-based 
+Reflex Agent
+Goal-based 
+Agent
+Utility-based 
+Agent
+Learning 
+Agent
+36
+
+
+--- Page 37 ---
+Search
+Agents that Plan Ahead
+Search Problems
+Uninformed (Blind) Search Methods
+Depth-First Search
+Breadth-First Search
+Uniform-Cost Search (like Dijkstra’s Algorithm finding the 
+shortest path where a graph is weighted)
+37
+
+
+--- Page 38 ---
+Reflex Agents
+• Select actions based only on current percepts (and 
+sometimes a limited internal state).
+• May use a simple model or memory of the current 
+world state.
+• Do not reason about future consequences of their 
+actions.
+• Focus only on how the world is now, not future.
+Can a reflex agent be rational?
+• Yes — in simple, fully observable environments
+• No — in complex or partially observable environments
+38
+
+
+--- Page 39 ---
+Planning Agents
+Planning Agents: 
+• Ask “What if?” before acting.
+• Base decisions on hypothesized consequences of 
+actions.
+• Require a model of how the world evolves.
+• Must define a goal test to measure success.
+• Consider how the world would be, not just how it is.
+Key distinctions:
+• Optimal vs. Complete Planning → best solution 
+(find the best plan) vs. guaranteed solution (find a 
+plan)
+• Planning vs. Replanning → one-time plan vs. 
+adapting when conditions change.
+39
+
+
+--- Page 40 ---
+Key Takeaways
+Rational Decisions
+What is Intelligence?
+Skills-based, Embodiment, Psychometric, & 
+Human-Compatible
+History of AI
+What can AI do?
+What is an agent?
+What is an intelligent agent?
+Reflex Agents
+Planning Agents (Replanning and Mastermind)
+40

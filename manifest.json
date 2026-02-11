@@ -1,0 +1,220 @@
+{
+  "processed_files": {
+    "AI\\lectures\\LN1.pdf": {
+      "hash": "fdffc4f5498b639fa4d9cb0571cae0cb",
+      "processed_at": "2026-02-08T12:33:37.706371",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN1.txt",
+      "images_dir": "AI\\extracted\\images\\LN1",
+      "num_pages": 24,
+      "num_images": 26,
+      "char_count": 7697
+    },
+    "AI\\lectures\\LN2.pdf": {
+      "hash": "63f83daddf2f7391bfe88d5e821548b5",
+      "processed_at": "2026-02-08T12:33:37.980860",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN2.txt",
+      "images_dir": "AI\\extracted\\images\\LN2",
+      "num_pages": 40,
+      "num_images": 31,
+      "char_count": 20360
+    },
+    "AI\\lectures\\LN3.pdf": {
+      "hash": "b3487338044dd10750b45e0a11371458",
+      "processed_at": "2026-02-08T12:33:38.279564",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN3.txt",
+      "images_dir": "AI\\extracted\\images\\LN3",
+      "num_pages": 32,
+      "num_images": 33,
+      "char_count": 11975
+    },
+    "AI\\lectures\\LN4.pdf": {
+      "hash": "a96dd18c31870419c23d703136331e7d",
+      "processed_at": "2026-02-08T12:33:38.559468",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN4.txt",
+      "images_dir": "AI\\extracted\\images\\LN4",
+      "num_pages": 22,
+      "num_images": 32,
+      "char_count": 6855
+    },
+    "AI\\lectures\\LN5.pdf": {
+      "hash": "b12b1949b287dbdab96d5d30d6489f24",
+      "processed_at": "2026-02-08T12:33:39.341284",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN5.txt",
+      "images_dir": "AI\\extracted\\images\\LN5",
+      "num_pages": 31,
+      "num_images": 101,
+      "char_count": 12363
+    },
+    "AI\\lectures\\LN6.pdf": {
+      "hash": "137e205f247c52995d4a4be9c21ca80d",
+      "processed_at": "2026-02-08T12:33:39.591589",
+      "course": "AI",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\text\\LN6.txt",
+      "images_dir": "AI\\extracted\\images\\LN6",
+      "num_pages": 35,
+      "num_images": 19,
+      "char_count": 17038
+    },
+    "ML\\lectures\\lecture01.pdf": {
+      "hash": "a8800e1b31ec07ed9d003891a0014e44",
+      "processed_at": "2026-02-08T12:33:39.748340",
+      "course": "ML",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\text\\lecture01.txt",
+      "images_dir": "ML\\extracted\\images\\lecture01",
+      "num_pages": 33,
+      "num_images": 17,
+      "char_count": 8414
+    },
+    "ML\\lectures\\lecture02.pdf": {
+      "hash": "9ed2593a8f0694378fe8282e3ba4b2e0",
+      "processed_at": "2026-02-08T12:33:40.840940",
+      "course": "ML",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\text\\lecture02.txt",
+      "images_dir": "ML\\extracted\\images\\lecture02",
+      "num_pages": 34,
+      "num_images": 16,
+      "char_count": 6736
+    },
+    "ML\\lectures\\lecture03.pdf": {
+      "hash": "458b54ff1b46249229ee38e02ecda3ee",
+      "processed_at": "2026-02-08T12:33:41.036375",
+      "course": "ML",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\text\\lecture03.txt",
+      "images_dir": "ML\\extracted\\images\\lecture03",
+      "num_pages": 27,
+      "num_images": 4,
+      "char_count": 5983
+    },
+    "ML\\lectures\\lecture04.pdf": {
+      "hash": "fbe61f6449f0e78164c9a1d0734d41be",
+      "processed_at": "2026-02-08T12:33:41.490925",
+      "course": "ML",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\text\\lecture04.txt",
+      "images_dir": "ML\\extracted\\images\\lecture04",
+      "num_pages": 41,
+      "num_images": 15,
+      "char_count": 9318
+    },
+    "ML\\lectures\\lecture05.pdf": {
+      "hash": "baeda77dcadf3a33d7a9813d836400e1",
+      "processed_at": "2026-02-08T12:33:41.878769",
+      "course": "ML",
+      "category": "lecture",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\text\\lecture05.txt",
+      "images_dir": "ML\\extracted\\images\\lecture05",
+      "num_pages": 27,
+      "num_images": 8,
+      "char_count": 6352
+    },
+    "ML\\assignments\\hw1\\Assignment1.pdf": {
+      "hash": "ad580b1c532a89ff2680be32f551710a",
+      "processed_at": "2026-02-08T12:33:41.903561",
+      "course": "ML",
+      "category": "assignment",
+      "file_type": "pdf",
+      "text_file": "ML\\extracted\\assignment\\text\\Assignment1.txt",
+      "images_dir": null,
+      "num_pages": 3,
+      "num_images": 0,
+      "char_count": 5507
+    },
+    "ML\\recordings\\video01.mp4": {
+      "processed_at": "2026-02-08T12:56:26.788127",
+      "course": "ML",
+      "category": "recording",
+      "file_type": "video",
+      "transcript_file": "ML\\extracted\\transcripts\\video01.txt",
+      "detailed_file": "ML\\extracted\\transcripts\\video01_timestamps.txt",
+      "duration_seconds": 4663.1,
+      "char_count": 66820
+    },
+    "ML\\recordings\\video02.mp4": {
+      "processed_at": "2026-02-08T13:03:58.395644",
+      "course": "ML",
+      "category": "recording",
+      "file_type": "video",
+      "transcript_file": "ML\\extracted\\transcripts\\video02.txt",
+      "detailed_file": "ML\\extracted\\transcripts\\video02_timestamps.txt",
+      "duration_seconds": 4616.14,
+      "char_count": 60991
+    },
+    "ML\\recordings\\video03.mp4": {
+      "processed_at": "2026-02-08T13:10:22.616144",
+      "course": "ML",
+      "category": "recording",
+      "file_type": "video",
+      "transcript_file": "ML\\extracted\\transcripts\\video03.txt",
+      "detailed_file": "ML\\extracted\\transcripts\\video03_timestamps.txt",
+      "duration_seconds": 3857.36,
+      "char_count": 52041
+    },
+    "ML\\recordings\\video04.mp4": {
+      "processed_at": "2026-02-08T13:19:48.971526",
+      "course": "ML",
+      "category": "recording",
+      "file_type": "video",
+      "transcript_file": "ML\\extracted\\transcripts\\video04.txt",
+      "detailed_file": "ML\\extracted\\transcripts\\video04_timestamps.txt",
+      "duration_seconds": 4684.8,
+      "char_count": 64775
+    },
+    "ML\\recordings\\video05.mp4": {
+      "processed_at": "2026-02-08T13:27:44.949906",
+      "course": "ML",
+      "category": "recording",
+      "file_type": "video",
+      "transcript_file": "ML\\extracted\\transcripts\\video05.txt",
+      "detailed_file": "ML\\extracted\\transcripts\\video05_timestamps.txt",
+      "duration_seconds": 3954.04,
+      "char_count": 52916
+    },
+    "AI\\lectures\\ReviewSession1_notes.pdf": {
+      "hash": "f93c54fa18f1932f4f4b265a7e07cc73",
+      "processed_at": "2026-02-10T20:42:58.713166",
+      "course": "AI",
+      "category": "other",
+      "file_type": "pdf",
+      "text_file": "AI\\extracted\\other\\text\\ReviewSession1_notes.txt",
+      "images_dir": "AI\\extracted\\other\\images\\ReviewSession1_notes",
+      "num_pages": 6,
+      "num_images": 29,
+      "char_count": 1070
+    },
+    "AI\\recordings\\ReviewSession1.mp4": {
+      "processed_at": "2026-02-10T21:04:12.766893",
+      "course": "AI",
+      "category": "recording",
+      "transcript_file": "AI\\extracted\\recording\\transcripts\\ReviewSession1.txt",
+      "detailed_file": "AI\\extracted\\recording\\transcripts\\ReviewSession1_detailed.txt",
+      "duration_seconds": 2208.28,
+      "char_count": 15670
+    }
+  },
+  "last_updated": "2026-02-10T21:04:12.766945"
+}

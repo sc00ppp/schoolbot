@@ -1,0 +1,1090 @@
+[00:00] Okay, everybody.
+[00:06] Welcome back to CS5805.
+[00:11] Today is lecture five.
+[00:13] We're going to talk about classification.
+[00:19] I do before we dive into classification, I want to talk in a little bit more detail about
+[00:28] some of the things that we talked about last time related to, well, I want to just very,
+[00:34] very briefly review some things that we talked about last time and talk in a tiny bit
+[00:39] more detail about some notions related to underfitting and overfitting because I think
+[00:45] that they are important.
+[00:48] Okay, make sure I'm not missing anybody in the chat, sorry in the waiting room or whatever.
+[00:55] Okay.
+[00:57] We spend a long time talking about linear regression and I tried to justify this as sort
+[01:01] of foundational for everything that we do in machine learning.
+[01:05] We talked about how you can solve them.
+[01:08] You can solve linear regression tasks exactly with so-called direct methods.
+[01:13] So we talked about the hat matrix or basically matrix inversion or other sort of methods
+[01:17] like this or with iterative methods.
+[01:19] So we talked about the method of successive orthogonalization.
+[01:24] But I was thinking by iterative methods something more like gradient descent because with
+[01:27] gradient descent, you can run it for some period of time and you could like checkpoint
+[01:32] your code and come back to it like a week later.
+[01:35] So if you look up at how they do training for like Chatchy PT or something like they'll
+[01:41] like run gradient descent on some model for some amount of time and then they'll like
+[01:45] pause it and release that model and then they go back and do it some more, right?
+[01:50] You can't really do that with matrix inversion.
+[01:54] So it's important that we understand these iterative methods as well, even though it's
+[01:58] not the method of choice when you're solving a genuine linear regression problem.
+[02:01] A problem whose solution is genuinely linear and has a closed form solution nonetheless.
+[02:08] We talked about a few different metrics for evaluating performance of linear regression.
+[02:12] We talked about the residual sum of squares or mean squared error.
+[02:14] We talked about the R squared coefficient, things like this.
+[02:17] And we talked about things like splitting not just into a training and test data set,
+[02:22] but a training validation and test data set where more generally you have like K folds
+[02:26] and you do cross validation.
+[02:29] And then we spent some time talking about bias variance trade off this distinction between
+[02:33] underfitting a model and overfitting a model.
+[02:37] And then we talked a little bit about this thing which I called a sort of second order
+[02:41] effect, double descent, where the test error decreases then it starts to increase, which
+[02:46] is what you expect from the bias variance trade off.
+[02:48] But then it decreases again as you increase the number of parameters, but you maybe have
+[02:53] some other constraint that you're applying to your estimators such as finding the minimal
+[02:58] norm solution consistent with regression in some ways.
+[03:06] And so I tried to give an explanation for this, but I also tried to emphasize that it's
+[03:11] not completely understood phenomena that it's kind of a rather complex phenomena.
+[03:15] So we talked about this notion of parameters versus I think I briefly mentioned a word
+[03:21] flexibility.
+[03:22] I want to just give a little bit more insight into this why it's kind of a hard problem
+[03:25] because I think it's cool.
+[03:29] So what is a functional form?
+[03:30] So we gave a last class an example or several examples of families of polynomials organized
+[03:37] by degree.
+[03:39] And these are classic examples where you can really see visually the distinction between
+[03:44] like underfitting and overfitting.
+[03:45] You have some wavy lines and you try to fit them with a polynomial of two low degree
+[03:50] than your underfitting.
+[03:52] And at least to a point, we did also see double descent in that notebook on the Chebyshev
+[03:56] polynomials.
+[03:57] But if you start to fit with two high degree polynomial, you start to overfit.
+[04:02] So what is a functional form?
+[04:04] One answer to this question would be something like the degree of a polynomial.
+[04:08] So I take the set of all lines.
+[04:10] Those are all the degree one polynomials.
+[04:12] The set of all degree two polynomials.
+[04:15] The set of all degree three polynomials.
+[04:17] So I'm adding some notion of complexity or expressability when I increase the degree.
+[04:23] Right.
+[04:25] And so if I maybe add too much of this, it's intuitive that maybe we would start to overfit.
+[04:34] But in several of you asked this and I don't know that I satisfactorily answered it.
+[04:38] But then again, in my defense, I don't know that anybody has a completely satisfactory
+[04:41] answer to this.
+[04:44] Is complexity the same as the number of parameters?
+[04:47] The brief answer is no, not always.
+[04:51] So I want to show you some really extreme examples of this.
+[04:55] So there's a quote.
+[04:57] It was said by Enrico Fermi, but it's attributed to John Fennoyman.
+[05:01] He said he was quoting Fennoyman.
+[05:04] With four parameters, I can fit an elephant and with five, I can make him wiggle his trunk.
+[05:08] So apparently another physicist, Freeman Dyson, was saying, oh, I can explain these observations
+[05:12] that you have.
+[05:13] I just have like this four parameter model.
+[05:16] And he goes, come on, four parameters.
+[05:19] You can fit anything with four parameters.
+[05:22] That's what this joke is.
+[05:25] With five parameters, you can make the elephant wiggle his trunk.
+[05:29] So what I'll try to convince you of is that there is a sense in which this notion of complexity,
+[05:37] almost becomes a philosophical question, the complexity of functions.
+[05:41] In fact, it's tied to extremely deep notions in mathematics and formal computation theory,
+[05:51] which we're not going to get into.
+[05:54] But yeah, so this is a crazy example.
+[06:00] So this is a paper by this guy, Pianta Dozy, who showed that this
+[06:06] function here, so this is a, I forget what R is, R is, so it says one parameter.
+[06:14] I think R is some kind of, maybe it's like the size of some box that you're allowing
+[06:19] or something.
+[06:20] It's some sort of like cut off size.
+[06:22] But basically, this is a one parameter function.
+[06:25] Okay, so it's a function of X and you get to choose theta and then you plot the integer
+[06:30] values of this function.
+[06:32] Okay.
+[06:33] When you do it, it will plot out anything you like.
+[06:37] Okay.
+[06:38] Like basically any bitmap image that fits inside this square, it will print it out.
+[06:44] Okay.
+[06:45] And so here is a figure from that paper where this choice of theta plotted at integer values
+[06:52] of this function gives you this elephant right here.
+[06:58] Okay.
+[06:59] And another one is Joan Mero's signature, which apparently looks like this, although I
+[07:05] didn't know that.
+[07:06] And I guess they use R equals eight.
+[07:08] Yeah, I didn't look at the paper to figure out what R equals eight was.
+[07:10] Maybe I should have.
+[07:12] I sort of looked at this and thought I figured out what was going on.
+[07:14] Basically, somehow it's happening is you're like bit mapping this data and the sign in
+[07:19] a sense cancels this arc sign, but not quite because there's this two here.
+[07:24] And so what you're doing is like you're encoding in the bit values of this.
+[07:27] You can imagine taking this and expanding it in binary.
+[07:31] And this is somehow spitting out zeros and ones for all of those values.
+[07:35] And then you've kind of rasterized this image.
+[07:38] That's what I assume is happening.
+[07:39] I actually didn't read the paper.
+[07:41] So I could be wrong about that.
+[07:42] But that's what I think something like this is happening.
+[07:45] They're basically using the binary expansion of this number to plot out where this thing
+[07:54] is zero or non-zero as you kind of raster trace this image.
+[07:58] That's somehow what's happening here.
+[08:00] So this is crazy, right?
+[08:01] This is really crazy.
+[08:04] And it's obviously the case, right?
+[08:05] I mean, your immediate intuitive objection is correct.
+[08:09] So the intuitive objection here, does anybody want to try to spell it out?
+[08:12] What's the objection to this?
+[08:13] To doing this?
+[08:16] What is one objection?
+[08:17] It can be very intuitive.
+[08:18] It's fine.
+[08:19] I don't think there's a wrong answer here.
+[08:22] Why is this offensive to the notion of learning?
+[08:29] Anyone?
+[08:30] Somebody in Blacksburg want to unmute?
+[08:39] How do you know what your end goal is?
+[08:40] Well, I tell you, yeah, I have this theory that this thing is an elephant.
+[08:44] So I fit to it.
+[08:46] So you just do some kind of regression.
+[08:48] And I say, yeah, I think this function describes all elephants.
+[08:53] What's wrong with that?
+[08:54] I'm just challenging you.
+[08:55] What's wrong with that?
+[08:56] That's true.
+[09:06] That's true.
+[09:07] So, yeah, so he's, so I think what you say is right.
+[09:14] And maybe, sorry, I should be repeating this for the people in Blacksburg.
+[09:19] Somebody in Blacksburg writes, finding the function is the hard part.
+[09:22] I think actually it's finding this parameter value is the hard part.
+[09:25] So when else adds, you're basically just coding it.
+[09:29] You aren't doing any machine learning.
+[09:31] So I think these are getting close to the correct point.
+[09:34] The point is you've somehow memorized this, right?
+[09:37] Like this thing is doing a lot of heavy lifting, this value theta, right?
+[09:42] So theta is somehow something which is extremely fine tuned, right?
+[09:49] Like if you were going to change that theta by some amounts, it would presumably change
+[09:55] these pictures quite dramatically, right?
+[09:58] So I didn't actually try to implement this.
+[10:00] I think it would be fun to try to do that.
+[10:02] If anybody does it, please share, share with everyone.
+[10:07] If anybody wants to go and do this.
+[10:11] But somehow this parameter is fine tuned to express what's actually happening here.
+[10:18] So it feels like you're overfitting, but there's only one parameter, right?
+[10:26] And it gets crazier.
+[10:27] So there's another paper.
+[10:29] This author shows even more pictures along these lines and then doesn't even crazier
+[10:36] encoding where they add additional dimensions.
+[10:41] So they add like they sort of rostrize in an additional dimension and encode color.
+[10:52] And then they're able to come up with these images.
+[10:57] These look like the kind of blurry capture type images that you see or in this like C4,
+[11:01] 10, these like classes where you're supposed to classify as a truck.
+[11:05] A boat, a bird, cat, deer, dog, horse, whatever.
+[11:11] And up here are the first five digits or so of the string on this one parameter function
+[11:16] that generates these images.
+[11:18] So it's crazy, right?
+[11:19] It's crazy.
+[11:21] So there is a real sense in which one parameter is enough.
+[11:24] But then the flip side of this is that one parameter can encode basically everything, right?
+[11:32] So one parameter can encode essentially everything.
+[11:36] So the answer is that the complexity of a model is a much deeper question than simply
+[11:43] counting parameters.
+[11:45] Okay, a parameter is not, it is a well-defined thing for some models, but it's not always,
+[11:54] sometimes that parameter is doing some extremely heavy lifting that you did not intend.
+[11:59] Okay.
+[12:00] So merely counting parameters can lead to very counterintuitive results if you're not
+[12:05] careful.
+[12:06] It's still not such a bad heuristic to use in many cases, but there are extreme pathologies.
+[12:12] If you take this idea too seriously.
+[12:14] Okay.
+[12:15] So you should just be aware of this.
+[12:17] Yeah, this one parameter is not generalizing from the data, but is somehow capturing the
+[12:22] full data.
+[12:23] It's not even compressing.
+[12:24] Okay.
+[12:25] That's really what's happening.
+[12:26] It's memorizing.
+[12:27] Okay.
+[12:29] There are other measures that people use for complexity.
+[12:32] Some of them are extremely, most of them actually are extremely hard to compute.
+[12:35] There's these notions, things called comb-legorov complexity, minimum description length, logical
+[12:40] depth.
+[12:41] We're not going to talk about these in this course.
+[12:42] I just mentioned them here on this slide in case you want to go read about this stuff
+[12:45] on like Wikipedia or something.
+[12:48] This is in general, describing what it means for something to be complex or multifaceted
+[12:56] in some precise way is generally a research question.
+[13:01] So going back, so this notion that we talked about at the end of last class of bias versus
+[13:08] variance, the two ends of the spectrum are intuitively characterized still intuitively
+[13:13] by functional forms that are either rigid and stable or flexible and adaptive when you're
+[13:20] trying to find a balance between these two concerns.
+[13:23] To be more precise than this, mathematically, is extremely difficult.
+[13:29] It's why this subject is so rich actually is that you have to strike an intuitive balance
+[13:36] between these things.
+[13:37] There is not necessarily a right answer.
+[13:40] But the other point that I do just want to go back to because several, somebody in here,
+[13:44] I don't remember, somebody in person asked like, oh, should we be worried about double
+[13:48] descent and this and the other?
+[13:50] I said no, no.
+[13:52] To a first order approximation, do not worry about double descent.
+[13:56] When you graduate and you get your job at meta or whatever in your training on petabytes
+[14:01] of data or something, maybe then you need to worry more about double descent.
+[14:05] Double descent is something you just need to be aware of.
+[14:07] This is always the picture you should have in mind at first.
+[14:11] So in medicine, I mentioned my wife as a doctor, right?
+[14:15] And so I know that there's this saying in medicine, when you see somebody presenting
+[14:20] with various symptoms, you should be thinking of horses not zebras, right?
+[14:24] The point is, you know, you see some list of symptoms.
+[14:27] Anybody who's ever Googled their own symptoms, like, oh, I wonder what this cough is that I
+[14:32] have or like what this rash is on my arm or something.
+[14:35] And then it's like, oh, it could be some incredibly rare disease that you're going to die from
+[14:39] in 48 hours.
+[14:40] And everybody's like, oh, my God.
+[14:42] It's not that.
+[14:43] It's the most certainly the most common thing that you've seen.
+[14:46] So that's what this expression means.
+[14:47] Horses not zebras.
+[14:49] If you're doing internal medicine or something, same in machine learning, okay?
+[14:54] Horses not zebras.
+[14:55] It's most likely the case that your model, you're not experiencing double descent.
+[14:59] You shouldn't be worried about it.
+[15:01] This is the thing that you should have in mind.
+[15:03] Okay, you should be aware that zebras exist, right?
+[15:07] My wife has told me about rare diagnoses that she's seen.
+[15:10] So it happens.
+[15:11] You're in this game long enough.
+[15:12] You're going to see a zebra, a statistical zebra.
+[15:15] Okay, so you should be aware of it, but you should always be thinking horses not zebras.
+[15:20] Okay.
+[15:21] So that's all I wanted to say about that ends discussion of regression and the sort of
+[15:29] basics of regression and the bias variance trade off.
+[15:33] Are there any questions about that?
+[15:37] Okay.
+[15:38] All right.
+[15:39] Well, let's move on to classification.
+[15:42] All right.
+[15:44] So classification, let me contrast it first with regression.
+[15:51] So in regression, we found that as long as the response variable y was continuous, we
+[15:58] could actually accommodate a lot of things along the x variables, right?
+[16:04] So we found actually the x variable could be binary.
+[16:09] It could be categorical, something like month, right?
+[16:12] There are lots of ways to encode it as long as the response y is continuous, it makes sense
+[16:18] for me to do linear regression on those data or on those features.
+[16:23] Okay.
+[16:24] So discrete features that live in a discrete space or a continuous space as long as I'm
+[16:29] predicting a continuous output, then linear regression is potentially up to the task.
+[16:37] Classification, by comparison, the response is discrete.
+[16:41] Okay.
+[16:42] So I've already given some examples, which candidate will you vote for, which product
+[16:46] or brand will you buy, which flavor will you buy?
+[16:51] What are some other examples of classifiers that you can think of that come up?
+[16:57] Through or false, sure.
+[16:59] Other examples?
+[17:01] Sure, predicting a state.
+[17:05] Okay.
+[17:06] I'm trying to think, well, so here's one, here's one.
+[17:09] Should I give this person a loan or not, right?
+[17:13] This is a classifier, right?
+[17:16] So something like that is, so, you know, in finance, people, you know, should I buy this
+[17:24] stock or not, right?
+[17:26] These are questions that are classifiers.
+[17:28] Okay.
+[17:29] You might run a regression to try to predict some kind of price or something.
+[17:32] Yeah, a diagnosis.
+[17:33] Thank you.
+[17:34] That was actually the next one I was going to say.
+[17:36] So someone online says a diagnosis, exactly.
+[17:38] Yes.
+[17:39] So which of several diagnoses is it?
+[17:41] Okay.
+[17:43] So these are all discrete things that you have to pick.
+[17:48] And I should point out, so, or maybe I should ask, are there any issues with this?
+[17:54] Is this discrete versus continuous?
+[17:55] Can anybody think of, is this, so here's a classification problem.
+[18:01] Are there only two categories, continuous and discrete?
+[18:12] Is this kind of everything or is that just lack of imagination?
+[18:19] So, who can think of something that stretches the definition of discrete here?
+[18:30] So, you can have lots and lots of categories and it could still be discrete, right?
+[18:41] So medical diagnoses with vague symptoms, there could be hundreds, right?
+[18:47] I mean, technically speaking, just because you have A, doesn't mean you don't also have B, right?
+[18:52] So in some sense, it should be like all possible, all possible things.
+[18:55] So it should be two to the number of things consisting with the symptoms.
+[18:58] Yeah.
+[18:59] We have something to say, but we know all the possible answers.
+[19:02] We're really looking.
+[19:03] Yeah.
+[19:04] So there could be some huge number of discrete outcomes.
+[19:08] And it might start to blur the line between continuous and discrete.
+[19:14] Okay.
+[19:15] In some ways, it can become a question of modeling, right?
+[19:20] As it gets more and more continuous, you start to think, well, I should model this continuously.
+[19:24] But there's not necessarily a distinct boundary where you're like, oh yeah, this should be
+[19:28] a problem for a classifier.
+[19:29] This should be a problem for regression because the output is continuous.
+[19:34] There are cases where it's a modeling decision, which one of these you choose to do.
+[19:40] For a couple of toy examples, for these things like true false, candidate A, candidate
+[19:45] B, do I reject the loan application or accept the loan application?
+[19:49] There's two outcomes.
+[19:50] It's pretty clear, right?
+[19:51] But it can get blurry, let's say.
+[19:55] Okay.
+[19:57] Right.
+[20:00] So today we're going to talk about logistic regression classifiers.
+[20:05] Okay.
+[20:06] Sometimes people just call this logistic regression, but it's really a classifier.
+[20:11] So it's because what we're going to do is we're going to approach classifiers.
+[20:15] We're going to use this philosophy.
+[20:16] Oh, sorry, there's a question.
+[20:18] Can you unmute?
+[20:20] Yes.
+[20:22] Just want to clarify something.
+[20:23] So if you are given a classification tax problem in any data sets, let's say your input
+[20:29] features, for instance, continuous, the continuous.
+[20:35] If you say that there is that need for you to encode, to do some encoding because in
+[20:41] regression, if your data set, all your input features are categorical, there is a need
+[20:48] for you to do some encoding.
+[20:49] So in the case of classification, could you be given a data set, but they are continuous?
+[20:58] So if the dataset, so in regression, if the data set is continuous or discrete on the
+[21:05] feature side, right?
+[21:07] Exactly.
+[21:08] Then either of those, we talked about several different strategies for encoding in order
+[21:16] to enable regression so that the output variable is continuous.
+[21:20] For classifiers, you could still use those types of encodings, but you still want to classify
+[21:26] at the end of the day what the output is.
+[21:30] So it's okay if your features are your X variables are continuous or discrete.
+[21:37] The goal and the distinction between regression and classification is whether or not the output
+[21:42] variable is continuous or discrete.
+[21:44] Right?
+[21:45] And so in all the examples that we're going to continue, that we're going to consider,
+[21:50] it's clear cut, like two or three or something like this or some small number, but I did
+[21:55] just want to highlight that there are some ambiguities when deciding whether or not the
+[21:59] output variable should be modeled as continuous or discrete.
+[22:04] But you can always use the encoding strategies that we described two lectures ago to try
+[22:09] to take discrete or categorical variables that are features and learn from them.
+[22:19] Okay, good question.
+[22:22] Okay.
+[22:23] So, right.
+[22:25] So linear, sorry, excuse me, logistic regression is actually a classifier, but it's using regression
+[22:31] to build the classifier.
+[22:34] And what it's essentially doing is it's like faking classification by using linear regression.
+[22:39] So this is exactly in line with our philosophy that like linear regression is somehow foundational
+[22:44] to all of this.
+[22:45] Okay.
+[22:46] And the idea, the simplest case is just given two classes, find a linear hyperplane that
+[22:54] separates them.
+[22:55] So what do I mean by a class?
+[22:56] So I might have two sets of data.
+[22:59] I'll give first an example.
+[23:01] Let me give, you know, right.
+[23:05] So here's, here's the first set of data.
+[23:10] And those are the other data, right.
+[23:16] And so I can draw a little box around this.
+[23:18] This is like example one.
+[23:22] So in example one, right, how would you separate these?
+[23:26] So what our goal is going to be is to find a linear hyperplane.
+[23:32] So in this case, it's just a line.
+[23:34] A hyperplane in two dimensions is not hyper at all.
+[23:37] It's just a line.
+[23:38] I'm going to try to find a line that separates these two.
+[23:41] And if a data point falls on one side of the line, I call it in this case red triangle.
+[23:46] Otherwise I call it blue circle, right.
+[23:48] So you know, the line might not even be unique, right.
+[23:52] So here's an example of such a line.
+[23:54] That line could be not unique.
+[23:56] There could be multiple lines that are consistent with complete classification if these are labeled
+[24:02] examples, right.
+[24:06] And now let me undo those last two.
+[24:08] So those are, or I'll do undo that last one.
+[24:11] So, so that's one example where there's a clear line.
+[24:15] So there are also examples that look, you know, something more like this.
+[24:25] Right.
+[24:29] So here's example two.
+[24:33] Right.
+[24:34] So is there a line?
+[24:37] Is there a separating line or hyperplane that splits these data into two sets?
+[24:46] With small error, with small error.
+[24:50] Obviously I can draw any line I want, but I'll be making a lot of errors in the classification
+[24:54] if I just draw a straight line, right.
+[24:58] Any thoughts?
+[24:59] A line that encloses the circles.
+[25:05] So like, like that line, it wouldn't be linear.
+[25:14] But we're trying to do linear regression.
+[25:20] So there's no line that separates these data sets, not in Cartesian coordinates, right.
+[25:30] So indeed, yeah, I understood what you said.
+[25:33] I deliberately took the most pessimistic interpretation of your suggestion to enclose
+[25:40] it with a line.
+[25:43] But I think you had the correct intuition, which was, you know, there's a line in like
+[25:49] radial coordinates that separates these, right.
+[25:54] So I could have a transformation, a nonlinear transformation on the data themselves, and
+[26:03] then apply a linear classifier.
+[26:07] Now it may not be at all obvious, which nonlinear transformation I should apply.
+[26:13] It's not obvious, I would say, that such a transformation exists.
+[26:17] However, it turns out there is a theorem, which we're not going to prove in this class,
+[26:23] that actually if you go to a large, enough dimensional space, in general, it needs to be
+[26:27] an infinite dimensional space.
+[26:29] There's always a transformation on any data set that will always admit a linear separating
+[26:34] hyperplane.
+[26:36] So that's kind of a crazy theorem.
+[26:38] It sounds like Star Trek or something, like go to some infinite dimensional hyperspace,
+[26:42] draw your linear separator, and then come back.
+[26:45] Yeah, question.
+[26:46] Will the X's have to be mutually exclusive?
+[26:53] Well, you'll be transforming, right.
+[26:54] So you'll have a bunch of features, and then you take a function of them, f of X.
+[27:00] So X is potentially multivariate, X1, X2, X3, and you have a bunch of these data.
+[27:07] You apply a function to that, f of X, and that function is allowed to be essentially arbitrarily
+[27:15] nonlinear.
+[27:19] And you can prove that if there is any relationship at all in the data, then I mean, basically
+[27:26] just imagine I put things down randomly, right?
+[27:29] Like, I just do something like this, right?
+[27:32] And if I were to color these randomly, I might have to draw some funky line that does like,
+[27:37] yeah, I don't know, like some weird thing, right?
+[27:42] But that thing is linear if I, if whoops, I guess you saw it briefly.
+[27:47] But like that thing could be linear in a high enough dimensional space, is the point.
+[27:50] So it's a bit, it's a bit, it's a bit like an order of limits thing.
+[27:55] Like you pick the relationship that the data respects, then I can always find a high enough
+[28:01] dimensional space to represent that relationship linearly.
+[28:07] So as long as I get to go second, I win the game, right?
+[28:10] And so you can sort of do this formally by going to infinite dimensions.
+[28:14] This is a real technique, by the way.
+[28:15] I'm not making this up like, actually there is a practical heuristic that does this.
+[28:19] It's not literally infinite when you apply it, but like that applies this idea or this
+[28:24] machinery.
+[28:25] So you know, the way I'm describing it makes it sound a little bit.
+[28:31] Maybe impractical.
+[28:33] But actually, oftentimes there are some heuristics that you can use to try to apply some transformations
+[28:40] to the data that maybe you expect because of some features that you've already seen,
+[28:47] or some intuitions like we talked about things like seasonal variables, right?
+[28:51] Like if you expect that something has some seasonal period, that might be a good case where
+[28:56] if something were naively written down, you were trying to classify it, it might look
+[29:00] nonlinear, but then you do some sort of sign or cosine or Fourier type transform.
+[29:04] It might have a linear classifier after doing an appropriate transformation.
+[29:09] Yeah, question.
+[29:10] What's the use case for going through an interesting T by a linear separator rather than
+[29:15] like trans-animal?
+[29:16] Oh, because linear things.
+[29:18] I mean, I'm exaggerating when I say this, but like pretty much the only thing we can really
+[29:23] do is linear stuff.
+[29:25] It's not really true, right?
+[29:28] But like if you can map a problem to something linear, it's just such a huge advantage, right?
+[29:33] Things that have exact solutions or are linear or are small perturbations of something linear.
+[29:38] It's just such a huge advantage to start from those points and then move away and then
+[29:44] build an understanding from a solid foundation like that.
+[29:47] So if there are small transformations, you can apply to your features that would linearize
+[29:51] them or get them even just closer to linear, it's probably something you want to explore
+[29:56] doing.
+[29:57] And there's heuristics for how to do this.
+[29:59] There's also algorithms that try to automate that so that you don't have to think as much.
+[30:03] I mean, we like thinking, but we also like trying to avoid thinking.
+[30:09] Okay.
+[30:10] So yeah, so linear doesn't have to mean literally linear in the features as given.
+[30:15] It might be that you need to think outside the box a little bit and apply a transformation
+[30:19] to your features.
+[30:20] In this case, these were separable by something that was just linear, but in radial coordinates.
+[30:27] Okay.
+[30:28] So the line at, you know, R equals one or whatever separated these things.
+[30:35] Okay.
+[30:36] Right.
+[30:39] So.
+[30:40] Okay.
+[30:41] So what we, what I mentioned, you know, we're trying to do classification, but sort of faking
+[30:47] it by actually doing linear regression.
+[30:52] So we're going to model the separation between classes via some hyperplane.
+[30:56] In general, this is in a higher dimensional space.
+[31:01] And then we just need to our output basically is the hyperplane.
+[31:06] Okay.
+[31:07] That's going to be our classifier is the hyperplane.
+[31:10] If you're on one side of it, then you're, you know, red, if you're on the other side
+[31:15] of it, you're blue or like whatever the two things are.
+[31:17] Okay.
+[31:18] So for now, this is just, we're just considering binary classification.
+[31:22] We're not considering, you know, multi-way classification or, you know, QARI classification
+[31:29] more generally.
+[31:30] Not yet.
+[31:31] We will talk about that next class.
+[31:34] So yeah.
+[31:35] So with the hyperplane, depending on which side you're on, you just output like zero or
+[31:39] one, red or blue, whatever it is.
+[31:40] Okay.
+[31:41] So we have to learn this linear structure, this hyperplane.
+[31:45] Okay.
+[31:46] So concretely, how are we going to do this?
+[31:51] Well, this is a sketch of what we're going to do.
+[31:55] We'll basically say, I'm going to associate any real number.
+[32:01] Okay.
+[32:02] I'm just going to associate some real number to my data.
+[32:06] And then I'm going to shift and rescale.
+[32:08] Actually, it'll turn out we don't even need to shift.
+[32:12] Okay.
+[32:13] But as a strategy, you might think I've got some real number.
+[32:15] I'm going to try to squish that real number into some number between zero and one.
+[32:22] Okay.
+[32:23] And I'll think of this as like the probability that I guessed the answer correctly.
+[32:27] All right.
+[32:28] And then I'm going to threshold this value to be either zero or one.
+[32:32] I'll split it, say, right down the middle at a half.
+[32:34] Okay.
+[32:35] So if there was a greater than a half chance that it was, you know, if the probability
+[32:40] of seeing this number was like greater than a half, I'll assign it one.
+[32:43] Otherwise, I'll assign it zero.
+[32:45] Okay.
+[32:46] And it'll turn out like I said that we actually won't even need to shift to do this.
+[32:49] Yeah.
+[32:50] Where is the output?
+[32:52] The output.
+[32:53] Oh, yeah.
+[32:54] So I haven't explained how we're going to do that.
+[32:55] So we're going to, we're going to just define a procedure to try to get a real number
+[33:00] from our data, some procedure.
+[33:02] Okay.
+[33:03] And we're going to draw inspiration from linear regression and linear already more generally
+[33:07] when we do this.
+[33:09] Okay.
+[33:12] So what are we going to use to get our, so it's on the title of the slide.
+[33:20] So that was the correct question.
+[33:22] The correct, the question was, it's not headed towards transformation of functions.
+[33:27] So someone in the chat asks, is this headed toward transformation functions?
+[33:31] Well, I realize maybe I'm not sure what you mean by transformation functions, but I'm
+[33:37] going to write down a procedure for just generating some real number associated to our
+[33:41] data.
+[33:42] Okay.
+[33:45] And I kind of gave it away with the title of the slide.
+[33:48] Right.
+[33:49] What are we going to do?
+[33:50] We're just going to pick some linear combination.
+[33:52] Right.
+[33:53] So with linear regression, right, with linear regression, we had this, you know, we've all gotten
+[34:00] very used to seeing this formula, right, where I had beta zero, beta one through beta
+[34:08] D, right.
+[34:10] And this is how we gave predictions for linear regression.
+[34:14] The typical way that we write formulas in classification.
+[34:18] So this is linear regression.
+[34:21] And over here is classification.
+[34:26] Typically we do it slightly differently, although it is just, it is just exactly the same
+[34:34] math.
+[34:36] Well, sorry, should be like one.
+[34:42] Whoops.
+[34:44] Sorry, I made some mistakes.
+[34:46] X one, X two, X D. Okay.
+[34:51] So before we had these regression coefficients beta, now we're going to call these things
+[34:57] weights.
+[34:58] Okay.
+[34:59] It's just terminology.
+[35:01] These things are now in the context of classifying.
+[35:08] These are called weights as opposed to the context of linear regression, where they're
+[35:12] called regression coefficients.
+[35:15] And it's also just a convention and unfortunate convention.
+[35:18] Well, actually, you know, it's unfortunate that the two conventions don't match, but it's
+[35:22] often the convention that you have like X transpose, you have like X on the left dotted
+[35:28] into beta.
+[35:29] Whereas in the context of classification, you usually have the weights are a row vector.
+[35:35] Okay.
+[35:36] And then the X variables or the features are like a column vector.
+[35:40] Okay.
+[35:41] So these two conventions are often misaligned in the literature.
+[35:44] So just be a little bit careful.
+[35:45] So which linear combination are we going to choose in order to generate real numbers?
+[35:49] I don't know.
+[35:50] Or, you know, which functional transformation are we going to use on the data to generate
+[35:53] real numbers?
+[35:54] Just some linear combination.
+[35:55] And we're just going to pick some weights.
+[35:58] And that's where we'll start, just some weights.
+[36:00] Okay.
+[36:01] I mean, it sounds really, it sounds just too simple, right?
+[36:06] Like also, I'm skipping the obvious question here.
+[36:09] How do I choose these weights?
+[36:11] Right?
+[36:12] Like clearly this is not going to work if I just pick random weights.
+[36:14] Right?
+[36:15] Like I have to do something smart on these weights if I expect a reasonable answer.
+[36:19] So we'll figure out a good way to choose those weights in a minute.
+[36:23] But for now, we're just going to pick some weights.
+[36:25] Yes.
+[36:26] So why I want to predict things is like the probability of a pass success for a dual pass
+[36:31] fail?
+[36:32] I have that exact example.
+[36:34] Yeah, we're going to do exactly that example.
+[36:37] Like, what is the call?
+[36:42] Yes.
+[36:43] Yeah.
+[36:44] So any encoding of any feature into numbers, into like real numbers, right?
+[36:47] So it might be our study number of homeworks completed, something like this, right?
+[36:54] And so then I'm going to wait those factors and then I'm going to turn that into some
+[36:57] real number.
+[36:58] Okay.
+[36:59] So I just take linear combinations of those factors.
+[37:00] That's it.
+[37:01] That's it.
+[37:02] The X's are the number of hours that, you know, you studied and the number of homeworks
+[37:07] you completed, right?
+[37:09] And that's it.
+[37:10] So yeah, I'll do it.
+[37:11] I'll do exactly that.
+[37:13] And so now we don't even need to scale it.
+[37:16] We're going to take, so now we have this Y, which is a weight vector dotted, it's dot
+[37:23] product into X.
+[37:25] Okay.
+[37:26] So W transpose X.
+[37:28] And now I'm going to convert this into something like I said, I can interpret it as a probability.
+[37:34] Okay.
+[37:35] Because it's going to be a number between zero and one.
+[37:37] I can always interpret that as a probability.
+[37:39] So I'll write that explicitly as the probability that Y is one given the vector X, right?
+[37:47] This is somehow tuned, you know, tuned for the weights W, right?
+[37:52] Although I'm not going to write the weights explicitly in here.
+[37:55] But this is the probability given the X's that I measure, right?
+[38:00] So I measure Luke's amount of time studying.
+[38:04] And I want to predict, is he going to pass or fail the test?
+[38:06] And I'm going to assign a functional form to that in order to take any real number and
+[38:11] map it to the interval zero to one.
+[38:13] And the functional form that I'm going to choose is this.
+[38:17] Okay.
+[38:18] Okay.
+[38:19] It's called the logistic function.
+[38:26] Okay, it's a famous function.
+[38:28] So you can check if this is negative infinity, if W transpose X goes to negative infinity,
+[38:36] e to the positive infinity is infinity.
+[38:39] One over infinity is zero.
+[38:40] So this goes to zero.
+[38:41] Okay.
+[38:43] If this goes to positive infinity, e to the minus infinity is zero.
+[38:48] One over one is one.
+[38:50] One over one plus zero is one.
+[38:53] So this goes to one.
+[38:55] Okay.
+[38:56] And it's smooth in between those two.
+[38:58] Okay.
+[38:59] So this is what the function looks like if you plot it, right?
+[39:03] It's a smooth function.
+[39:05] It smoothly interprets, interpolates any real number.
+[39:09] I mean, yeah, this axis is X, but it might as well be W dot X, right?
+[39:14] And just any parameter that parameterizes the real numbers from minus infinity to infinity.
+[39:20] So it's smooth function and it crosses over right when zero e to the minus zero.
+[39:25] Like e to the zero is one.
+[39:27] One over one plus one is a half.
+[39:29] So it crosses a half right at the origin.
+[39:32] Or raise it crosses, raise X crosses the origin.
+[39:35] The Y value is a half.
+[39:38] Okay.
+[39:41] Okay. So that's the logistic function.
+[39:43] So how do I compute these probabilities?
+[39:46] So these probabilities are now the probability that Y equals one, right?
+[39:50] Classified as one given X.
+[39:54] I use this formula, this logistic formula.
+[39:56] One plus e to the minus W transpose X.
+[40:00] So there's a couple of ways to compute the probability that Y equals zero.
+[40:04] Since we're doing binary classification, there's only one thing it can be.
+[40:10] It must be one minus the probability that Y equals one, right?
+[40:14] There's only two binary outcomes.
+[40:16] So it has to be this.
+[40:20] So it has to be that.
+[40:22] So I multiply top and bottom on the one by one plus e to the minus Wt.
+[40:28] So I get one plus e to the minus W, sorry, not T, W transpose X minus one.
+[40:35] All over one plus e to the minus W transpose X.
+[40:40] So this minus one cancels this positive one.
+[40:46] And I get e to the minus W transpose X over one plus e to the minus W transpose X.
+[40:55] So that's one useful formula.
+[40:58] So you can see that this is, there's a couple other formulas for this.
+[41:01] This is e to the minus W transpose X times the probability that Y equals one given X.
+[41:12] Right?
+[41:14] It's also sometimes useful in calculations e to the plus W transpose X.
+[41:22] Right? Because I just, I just go in here and I multiply through by e to the plus W.
+[41:28] And that cancels that and that and I get e to the plus W here.
+[41:31] Okay?
+[41:32] So that's a few different formulas for this.
+[41:37] Okay? But I guess maybe this one and this one are the most interesting ones.
+[41:47] Because it lets me define something called the odds ratio.
+[41:51] Okay?
+[41:52] So the odds ratio, it's exactly what it sounds like.
+[41:56] It's the ratio of the probability that I equals one given X divided by the probability,
+[42:05] oops, excuse me, Y equals zero given X.
+[42:08] And by that formula that we had before, the probability that Y equals zero was proportional to the probability that Y equals one.
+[42:18] Right? It was just, it was like the probability that Y equals one given X.
+[42:26] Right? So these probabilities cancel and I get the one over e to the minus is just e to the plus.
+[42:38] Okay? So this is the odds ratio.
+[42:43] Okay? Now, if I take a log of the odds ratio,
+[42:52] I get something linear.
+[43:08] I get something linear in these weights.
+[43:13] Right? That's nice.
+[43:16] That's nice.
+[43:18] So why are we using this logistic function?
+[43:21] This is Y. This is Y. There's not, again, there's not necessarily something that has a right, unique, correct answer.
+[43:29] Right? Why did we use residual sum of squares as our cost function for linear regression?
+[43:34] It's because it did what we wanted it to do and had a bunch of nice properties.
+[43:39] So we defined that to be the thing we were interested in.
+[43:42] There were lots of other examples everybody came up with, the sum of the absolute values.
+[43:47] There were other examples that people described.
+[43:49] You could try to do this with other functions.
+[43:52] That's fine. This one's just really nice.
+[43:55] That's all. It has nice properties.
+[43:57] It's not some kind of God-given, unique function or right, absolute, correct way to do this.
+[44:04] It's just convenient and nobody's found a more convenient way to do it.
+[44:10] So that's why we use it.
+[44:13] Okay.
+[44:15] It's also linear. It's bilinear. It's linear in W and in X, although that's maybe less important.
+[44:23] Okay.
+[44:25] Right. So the log of the odds ratio is linear.
+[44:29] Right? So that's great.
+[44:31] That means we can use this for the logistic regression classifier.
+[44:35] Now, how are we going to learn our classifier,
+[44:39] given these facts that we've just observed,
+[44:42] and this strategy that we're pursuing where we map our features to some real numbers,
+[44:46] we apply this logistic regression,
+[44:50] and then we compute these log odds ratios.
+[44:54] Well, because we had to do certain functional transformations in order to get here,
+[44:58] there is not, unfortunately, a closed form solution.
+[45:02] Right? So very few things in the world have closed form solutions.
+[45:06] It's like linear regression in physics.
+[45:08] It's the harmonic oscillator.
+[45:10] And then that's like, that's like it.
+[45:12] Nothing else in the world has closed form solutions.
+[45:15] Right? It's not quite true, but it's close.
+[45:18] So there's no closed form solution.
+[45:20] So what do we do when there's no closed form solution?
+[45:22] Oh, it's on the slide. I should have hidden it.
+[45:25] Don't, don't, don't look.
+[45:27] Don't look at that. What's the answer?
+[45:30] Too late. As soon as you say, don't look, everybody looks.
+[45:33] The answer is gradient descent.
+[45:36] Okay.
+[45:38] It's just an all purpose tool.
+[45:40] So we're going to train or learn by just doing gradient descent.
+[45:46] Okay, we're going to start with a guess for the weights,
+[45:49] take gradients and try to iteratively improve those weights.
+[45:53] Okay, that's the idea.
+[45:55] Okay, any questions?
+[46:02] Okay.
+[46:04] Right. So what does our error function look like that we're going to use gradient descent on?
+[46:09] So it looks like the following.
+[46:12] If the class is one, so let's, let's design our error function.
+[46:18] Our error function is going to have some nice properties, but it's not going to be as nice as our,
+[46:24] as our other function.
+[46:27] So if the class is one, we want the probability, the class truly is one, like given x,
+[46:33] then we want the probability that our classifier, why outputs one, we want that probability to be as high as possible.
+[46:41] Similarly, if the data x really are zero, right, really came from zero, we want our classifier to output zero.
+[46:50] So we want the probability of zero.
+[46:51] This is probabilistic interpretation to be as high as possible.
+[46:56] Okay. So that suggests writing down an error function that does this.
+[47:03] That takes into account all of the data that we've observed.
+[47:06] So we're going to sum over all the data, D is data.
+[47:11] And we're going to take the deep data, right, and then we're going to multiply that y value times the probability that y equals one given,
+[47:26] the associated x data, plus,
+[47:34] this,
+[47:42] right, and we're just going to sum this up. Okay.
+[47:45] This is inside parentheses. Yeah, that's the sum.
+[47:48] So what is this doing? If y is one and the probability is high,
+[47:55] wait, if y is, did I do this correctly? Hold on.
+[47:59] Wait a second.
+[48:01] Surely this is correct. Wait.
+[48:08] I'm suddenly feeling like I may have switched zero and one.
+[48:12] It's correct. Wait.
+[48:18] Is this an error function or hold on?
+[48:32] Let me think for a second.
+[48:36] I need to pause the recording so that I'm not embarrassed at how long this is taking on film.
+[48:45] Okay. I'm going to rather than debug this in real time.
+[48:50] I'm going to post on canvas whether or not this is a mistake because I'm suddenly thinking like I'm in a mistake and it's going to be blindingly obvious as soon as I'm not under the hot spotlight.
+[49:01] I'm not under the hot spotlight of recorded zoom lecture.
+[49:05] That's always the case.
+[49:07] So I think this is correct, but I'm suddenly nervous about it.
+[49:11] So either this or the one where I switched these two, one of those two is correct.
+[49:17] But this is correct.
+[49:21] Right. I want this probability to be high if the class truly is one.
+[49:25] I want this probability to be low.
+[49:27] And so I want to quantify this in some error function or some what's called a likelihood function.
+[49:33] Okay.
+[49:35] Let's see how this works in an example.
+[49:38] Okay.
+[49:40] So this is exactly the example that Luke mentioned.
+[49:44] So we build a classifier.
+[49:46] So let's take a really simple one.
+[49:48] There's a single feature.
+[49:50] Okay.
+[49:51] A single feature.
+[49:52] Number of hours studied.
+[49:54] Okay.
+[49:56] And I'm trying to classify is the student likely to pass or fail.
+[50:01] So I want to try to predict success on some exam or in some course.
+[50:05] Okay.
+[50:06] Based solely on one feature.
+[50:08] Okay.
+[50:09] So this is a classifier because the output variable is discrete zero one pass fail.
+[50:17] Yeah.
+[50:18] So someone asked I so apparently I broke up for a bit.
+[50:21] And I was just wondering if I was going to be able to do this.
+[50:24] Yeah.
+[50:25] I wasn't sure if I made a typo in writing this.
+[50:28] If.
+[50:29] If this should be zero and this should be one or vice versa.
+[50:35] And.
+[50:42] And maybe I should just work it out. Right.
+[50:45] So if Y is.
+[50:49] And this is.
+[50:52] Small.
+[50:55] Then this is one.
+[50:57] And I pay.
+[50:59] A high price.
+[51:00] I think it's backwards.
+[51:02] Or.
+[51:03] Yeah.
+[51:04] I think I got it backwards.
+[51:05] I think maybe it's the red thing.
+[51:07] Yeah.
+[51:08] But that's just that's just what I type set.
+[51:10] So somebody posted from the completed slides.
+[51:14] Yeah.
+[51:15] I think I might have a typo or maybe I just confused myself with my notation.
+[51:20] I will resolve this and I will send a.
+[51:23] The example is actually clearer than this formula.
+[51:26] Okay.
+[51:27] So I want to actually I'd rather spend the time doing the example.
+[51:30] Then fretting about which of these two formulas.
+[51:32] What I want to say about the formula.
+[51:35] Is.
+[51:36] Is mostly encapsulated here in this box.
+[51:40] Right.
+[51:41] That what we're trying to do is.
+[51:44] Penalize deviations.
+[51:47] From.
+[51:48] This.
+[51:49] Right.
+[51:50] So if I miss classify, I want to pay a price for that.
+[51:54] And then I'm going to try to minimize such a function.
+[51:57] Conceptually, that's what's happening.
+[51:59] I tried to write down such a function.
+[52:01] And I fear that I may have made a typo.
+[52:03] I will fix the typo later.
+[52:05] And then I'm going to try to minimize such a function.
+[52:08] I will fix the typo later.
+[52:10] As long as you get the purpose of what I'm trying to do is write down a function that penalizes
+[52:14] misclassification in some specific way.
+[52:17] Okay.
+[52:18] That's what's happening here.
+[52:20] That's what's happening.
+[52:22] So apologies for the confusion.
+[52:24] I will fix this and post something on canvas.
+[52:26] Like I said, it always happens to teachers like as soon as you make some mistake on your slide.
+[52:31] And then like as soon as you stop the lecture, it's blindingly obvious.
+[52:34] But you're somehow, it's impossible to see it when you're staring at your slides.
+[52:39] Classic.
+[52:40] Anyway, let's do the example, which I think clarifies how these classifiers are actually used.
+[52:47] So we will push on despite the potential typo on the previous slide.
+[52:50] Hours studied.
+[52:51] That's our feature.
+[52:52] And we're trying to predict a discrete output pass or fail.
+[52:56] Okay.
+[52:57] So what do we do?
+[52:58] We pick some linear combination of the feature.
+[53:03] Right.
+[53:04] So there's only one feature.
+[53:05] So the only linear combinations that I can pick are an offset and a constant times the number of hours studied.
+[53:12] All right.
+[53:13] That's it.
+[53:14] That's the most general linear combination when there's one feature.
+[53:17] And so the probability of, let's say one is pass is going to be the logistic function on this slide.
+[53:23] I've called it sigma of z for some argument z.
+[53:27] And this is my logistic function.
+[53:29] This is the probability that given this number of hours studied.
+[53:35] And I've specified already some weights.
+[53:39] That's the probability.
+[53:40] Right.
+[53:41] So now I want to try to learn good weights to help classify to improve my classifier to make it, you know, useful.
+[53:49] Right.
+[53:50] Obviously, if I just pick random weights or if I pick very wrong weights, I'm not going to do a good job.
+[53:55] I need to choose those weights based on training data.
+[53:58] So let's give some toy training data.
+[54:01] So if the number of hours studied is zero, you're probably not going to pass.
+[54:07] For one, you know, so maybe I have these four students took the class last semester.
+[54:12] One of them studied zero hours, one of them studied one hour.
+[54:15] And those two students did not pass one of them studied two hours, one of them studied three hours and they both passed.
+[54:21] Okay.
+[54:22] Right.
+[54:23] So this makes sense.
+[54:25] If these weights are large and positive, then I predict if the linear combination with the number of hours studied is large and positive, then I predict pass.
+[54:35] If it's large and negative, then I predict fail.
+[54:38] Okay.
+[54:39] So I can, you know, eventually we're going to do gradient descent on this.
+[54:43] Right.
+[54:44] So I'll be able to improve these weights.
+[54:46] But, you know, so in practice, I could even just pick zero zero for the initial weights.
+[54:52] Right.
+[54:53] But you can probably see that, you know, because there's like a positive response here, I want to choose the sign of this, particularly relative to this negative sign.
+[55:05] So I actually want to pick, whoops, sorry.
+[55:09] So I actually want to pick that weight coefficient to be positive.
+[55:13] Okay.
+[55:14] So let me make, let me make a smart choice to pick the W1 weight coefficient to be a positive number.
+[55:21] So let's pick it to be two.
+[55:23] Okay.
+[55:24] That smart because it correlates with the direction that we know studying goes.
+[55:28] Okay.
+[55:29] Right.
+[55:31] So then I'm going to define for, to make my life a little easier, I'm going to define Z to be exactly that linear combination.
+[55:37] So this is exactly what we had, W transpose dot x.
+[55:43] Okay.
+[55:44] So these are my initial weights.
+[55:47] Okay.
+[55:48] So what are these probabilities?
+[55:50] Well, I wrote them down.
+[55:52] Right.
+[55:53] They're just going to be, I have to compute what are these dot products.
+[55:57] So if x was zero, I didn't study it all.
+[56:03] I did not pass.
+[56:05] Right.
+[56:06] So Z, this linear combination is minus three.
+[56:10] So this is going to be one over one plus e to the minus three.
+[56:14] Sorry, e to the minus minus three, e to the plus three.
+[56:19] And this is about 0.047.
+[56:21] It's easy to make sign mistakes with this, by the way, because of the sign conventions.
+[56:26] So this is small.
+[56:28] My threshold is a half.
+[56:30] Right.
+[56:31] I'm going to round anything that's less than a half.
+[56:33] I'll round it down and call it zero.
+[56:35] So I predict this person will not pass.
+[56:37] Good.
+[56:38] This one is one over one plus e to the minus minus one.
+[56:42] That's one over one plus e.
+[56:44] This is about 0.269.
+[56:47] All right.
+[56:48] That's less than a half.
+[56:49] I predict zero.
+[56:51] One over one plus e to the minus plus one.
+[56:56] So one over one plus one over e.
+[57:00] This is about 0.731.
+[57:04] This rounds to one.
+[57:06] And then the last one is one plus e to the minus three.
+[57:10] And it went over one plus e to the minus three.
+[57:13] And this is about 0.953.
+[57:16] So I predict pass.
+[57:18] Okay.
+[57:19] So here the decision boundary occurs when Z is zero.
+[57:23] Okay.
+[57:24] So this dot product here, w transpose dot x.
+[57:28] And when that vanishes, that's the decision boundary
+[57:31] because one over one plus e to the zero.
+[57:34] E to the zero is one.
+[57:35] One over one plus one.
+[57:37] That's a half.
+[57:38] That's the decision boundary.
+[57:39] Okay.
+[57:40] So that hyperplane is exactly the decision boundary.
+[57:43] Yes.
+[57:44] So we'll talk about multi classification next class.
+[57:55] So yeah, you have to it becomes trickier.
+[58:07] So yeah, let's focus on binary classification only today.
+[58:12] And we'll get to that next class.
+[58:14] So it's a great question.
+[58:15] Yeah.
+[58:16] Yes, question.
+[58:18] So basically for the decision boundaries at thresholds, like.
+[58:23] What indicates that you need to push your threshold up from 0.5?
+[58:28] Well, if you were pushing that threshold,
+[58:31] that would be like shifting on the W zero.
+[58:36] Like changing W zero would change where that threshold was.
+[58:39] So that's still that can still be modeled within this framework
+[58:42] using this specific function.
+[58:44] Of course, like I said,
+[58:46] logistic regression isn't the only way to build a binary classifier.
+[58:50] So this is just one way to do it.
+[58:53] But shifting the threshold is encompassed in this modeling by using the constant offset.
+[59:01] Right.
+[59:02] Because like, let me scroll back actually for a minute.
+[59:06] Right. If I were to shift this and instead of plotting x, I plot x minus delta.
+[59:11] Right. Then what's that going to look like?
+[59:13] It's going to look like shifting this function.
+[59:16] By some amount and then my decision boundary would be like down here.
+[59:19] Well, okay.
+[59:20] I wasn't.
+[59:21] Yeah.
+[59:22] Something like that, right.
+[59:25] Right.
+[59:26] So, I mean,
+[59:29] it's equivalent to shifting your boundary and shifting that x-axis.
+[59:33] By some constant is equivalent.
+[59:38] Okay.
+[59:40] Okay.
+[59:41] So did people follow that example of how we would do this?
+[59:45] So I didn't say yet how we might improve those weights.
+[59:49] Right. So how do we improve those weights?
+[59:52] We use gradient descent.
+[59:54] Okay.
+[59:57] So we use gradient descent.
+[59:59] I think I made it, maybe made a sign error.
+[60:02] Which is somehow got confused.
+[60:05] This formula I'm more confident about actually than the previous one.
+[60:08] I think I might have a typo on the previous one.
+[60:10] But I like I said, I'll let you know on canvas.
+[60:12] And I will update the slides if I did.
+[60:17] So this is called the log likelihood, or sometimes called the cross entropy.
+[60:23] Okay. This function actually has a lot of nice properties.
+[60:26] Minus the log likelihood function.
+[60:30] It's a convex function.
+[60:32] So although it's not shaped the same way that our paraboloid was when we were doing linear regression,
+[60:41] it's sort of conceptually similar in that it has like a bowl shaped basin of attraction.
+[60:47] And if you follow gradients, you'll eventually get down to, in fact, a global minimum.
+[60:52] It's not quite as nice because towards the boundaries, when this sigmoid function,
+[60:57] the logistic function goes to zero.
+[61:00] The log actually diverges.
+[61:03] Right. So there's a problem.
+[61:05] The logarithm at zero is not well defined.
+[61:08] It's singular. Right. The log of zero is singular.
+[61:11] Okay.
+[61:12] So it's not it doesn't have a finite second derivative everywhere.
+[61:18] The second derivative diverges.
+[61:20] This causes certain pathologies for numerical solvers.
+[61:23] Psychit learned handles this stuff pretty well.
+[61:26] Right. But aside from that pathology, it's conceptually very similar.
+[61:30] It's convex. It's like a bowl.
+[61:32] It has a global minimum.
+[61:34] It's a very nice function.
+[61:36] Okay.
+[61:37] In fact, it's nice enough that we can actually take the gradient explicitly of this function as a function of the weights W.
+[61:44] So what is that gradient?
+[61:47] So I'll take the derivative of L of W with respect to, let's say, the jith entry.
+[61:54] Okay. And you should all be practicing taking gradients and be experts in the chain rule by now.
+[62:02] Or at least experts in getting Wolfram out to do it for you or something.
+[62:09] But you shouldn't be shying away from taking gradients.
+[62:13] So if we do this, we actually get sigma W transpose X of D minus Y D.
+[62:23] Y D times X D.
+[62:28] Okay.
+[62:30] And here I'm using X0, D.
+[62:35] It's one.
+[62:37] X1, D.
+[62:39] It's just X.
+[62:41] D.
+[62:42] Okay. So I've specialized to the sort of one feature case.
+[62:46] Okay.
+[62:47] And you can do it more generally, but this is specialized to the one feature case.
+[62:54] Right.
+[62:57] So the intuition here from this term, this term, right?
+[63:01] Like, and again, I'm defining Z to be this dot product.
+[63:04] Okay.
+[63:05] So if a point has Y equals one, but sigma of Z is too small, right?
+[63:10] Then this difference is negative.
+[63:12] And the gradient increases the Z to push the sigmoid up.
+[63:17] Right.
+[63:18] Whereas if the point has Y equals zero, but this is too large, this thing is positive.
+[63:24] And the gradient decreases and it's pushing sigma of Z downward.
+[63:28] Okay.
+[63:29] So learning is going to move this threshold until the probabilities match the labels as well as possible.
+[63:35] Okay.
+[63:36] At least with respect to this model.
+[63:38] And that's sort of the thing the gradient descent excels at.
+[63:42] Okay.
+[63:44] That's my last slide.
+[63:46] So there's a notebook.
+[63:48] Check out the notebook online.
+[63:50] It's already uploaded.
+[63:51] So this notebook is one from a very famous study called the Framingham Heart Study,
+[63:57] where they studied a large number of people for many, many years.
+[64:02] And they're trying to predict heart disease or heart attacks and things like this.
+[64:09] So they're trying to determine people's risk factors for how people's risk factors for heart disease.
+[64:18] In fact, whether or not they're going to get it at some point.
+[64:21] So they measured a ton of different risk factors as well as behavioral and demographic features of this patient population.
+[64:30] So, you know, male or female, how old they were, their education, how many cigarettes they smoke per day,
+[64:38] whether or not they have diabetes, things like this.
+[64:41] These are all known risk factors for heart disease.
+[64:46] So there's a notebook where you can play around with this linear regression classifier.
+[64:52] Psychic learn does these things for you.
+[64:55] You can see there's just a few lines in the notebook where you can learn with linear regression classifiers.
+[65:03] And the data I also uploaded this data set, this is from Kagle.com.
+[65:07] You can of course go online and get the data set yourself from there as well.
+[65:11] Okay, any questions about binary classifiers and logistic regression classifiers for today?
+[65:23] Okay. Okay, if not, I will go back to my office and sort out the potential typo on my slide.
+[65:30] I will post about that on Canvas and upload the lectures. Don't forget homework is due Monday just before midnight.
+[65:39] And I'll see everybody Tuesday and I should have the newest assignment up Monday or Tuesday as well.
+[65:45] Okay. All right. Thanks everybody.
+[65:52] Thank you.

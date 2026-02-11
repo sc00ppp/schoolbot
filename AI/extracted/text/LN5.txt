@@ -1,0 +1,689 @@
+
+--- Page 1 ---
+CS 5804: Introduction to AI
+Lecture 5: Graph Search & Tree Search
+Spring 2026
+Jin-Hee Cho, CS@Virginia Tech
+[These slides are adapted from materials originally created by Professors Dan Klein and Pieter Abbeel for CS188: Introduction to 
+Artificial Intelligence at UC Berkeley (ai.berkeley.edu). We gratefully acknowledge their contributions.]
+1
+
+
+--- Page 2 ---
+Outline: Graph Search & Tree Search
+Trivial Heuristics and Dominance
+Tree Search vs. Graph Search
+Graph Search Algorithms
+A* Search and Heuristics
+Optimality and Memory Efficient Variants
+Search and Models
+2
+
+
+--- Page 3 ---
+Dominance of Heuristics
+• A heuristic ℎ𝑎𝑎​ is said to dominate another heuristic ℎ𝑐𝑐 if:
+∀𝑛𝑛 ℎ𝑎𝑎𝑛𝑛≥ℎ𝑐𝑐𝑛𝑛 (dominance)
+Recall:  0 ≤ℎ𝑐𝑐(𝑛𝑛) ≤ℎ𝑎𝑎(𝑛𝑛) ≤ℎ∗(𝑛𝑛) (admissibility)                                    
+• Intuition: If ℎ𝑎𝑎​ always gives estimates at least as high as ℎ𝑐𝑐, then 
+ℎ𝑎𝑎 is a better heuristic (it gives tighter, more informative 
+estimates of the true cost).
+• Dominant heuristics generally lead to fewer node expansions in 
+A* search.
+3
+
+
+--- Page 4 ---
+Heuristics Form a Semi-Lattice
+• You can combine heuristics:
+ℎ𝑛𝑛= max (ℎ𝑎𝑎𝑛𝑛, ℎ𝑏𝑏𝑛𝑛)
+• If both ℎ𝑎𝑎(𝑛𝑛) and ℎ𝑏𝑏(𝑛𝑛) are admissible heuristics, then their max 
+is also admissible.
+• This means we can build stronger heuristics by taking the 
+maximum of multiple admissible heuristics.
+4
+
+
+--- Page 5 ---
+Trivial Heuristics
+• Bottom of the lattice: The zero heuristic 𝒉𝒉𝒏𝒏= 𝟎𝟎.
+• Admissible, but gives no guidance (search degenerates to 
+Uniform Cost Search).
+• Top of the lattice: The exact heuristic (the true cost-to-go).
+• This would make A* expand only the nodes along the optimal 
+path — but of course, computing it defeats the purpose.
+Key Takeaways
+• Exact heuristic = perfect guidance, but useless in practice
+• Real heuristics give an underestimate of the true cost: not 
+perfect, but good enough to prune large parts of the search 
+space.
+5
+
+
+--- Page 6 ---
+Designing a Heuristic: Knight’s Moves
+Minimum number of knight’s moves to get from S to G?
+h1 = (Manhattan distance)/3 
+h1
+’ = h1 rounded up to correct parity (even if S, G same color, odd otherwise)
+h2 = (Euclidean distance)/ 5
+h2
+’ = h2 rounded up to correct parity
+h3 = (maximum horizontal or vertical distance)/2
+h3
+’ = h3 rounded up to correct parity
+h(n) = max( h1
+’(n), h2
+’ (n), h3
+’ (n)) is admissible!
+S
+G
+L-shape move rule: 2 steps 
+in one direction + 1 step 
+perpendicular.
+• Good heuristics use problem geometry to give lower bounds 
+of the true costs.
+• Taking the max of multiple admissible heuristics yields a 
+stronger admissible heuristic.
+6
+
+
+--- Page 7 ---
+If a search algorithm does not detect repeated states, it wastes 
+exponential effort by solving the same subproblems multiple times.
+Search Tree
+State Graph
+Tree Search: Extra Work!
+Only 4 states; shared subproblems; look 
+back to the same states
+Same states as new nodes; multiple same states; 
+grows much larger than the actual state graph
+7
+
+
+--- Page 8 ---
+Graph Search
+In BFS, we shouldn’t expand the circled 
+nodes because:
+1. Shortest path already found: BFS explores 
+level by level, so the first time a state is 
+reached is along the shortest path. Any later 
+occurrence of the same state must be longer.
+2. Redundant work: Expanding repeated states 
+only regenerates successors we have already 
+considered, wasting time and space.
+3. Preserves optimality and efficiency: By 
+skipping repeated states, BFS remains 
+optimal while avoiding exponential blow-up.
+S
+a
+b
+d
+p
+a
+c
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+q
+e
+p
+h
+f
+r
+q
+q
+c
+G
+a
+Reminded of dynamic programing (DP)?
+8
+
+
+--- Page 9 ---
+Graph Search
+• Core Idea: Never expand the same state more than once.
+• How to Implement:
+• Maintain a closed set of already expanded states.
+• When generating a node, check whether its state is in the closed set:
+• If yes → skip expansion.
+• If no → expand it and add it to the closed set.
+• Key Detail: Store the closed set as a set (hash table), not a list, 
+for fast membership checking.
+9
+
+
+--- Page 10 ---
+Graph Search: Completeness and Optimality
+• Does graph search remain complete?
+• Yes: if the branching factor is finite and the goal is reachable; BFS and 
+UCS are complete due to systematic exploration.
+• Does graph search remain optimal?
+• Yes, under standard conditions: Graph search remains optimal for BFS 
+(unit-cost edges), UCS (positive costs), and A* with consistent 
+heuristics, because the first time a state is expanded, it is guaranteed to 
+be reached via the shortest/least-cost path.
+• Outside BFS/UCS/consistent A*, graph search must allow cost updates 
+or state reopening to remain optimal.
+10
+
+
+--- Page 11 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B
+Can A* fail when using graph search?
+A* expands by 𝒇𝒇(𝒏𝒏) = 𝒈𝒈(𝒏𝒏) + 𝒉𝒉(𝒏𝒏).
+11
+
+
+--- Page 12 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B C
+SBCG (6+0)
+SBCB (5+1)
+Can A* fail when using graph search?
+A* expands by 𝒇𝒇(𝒏𝒏) = 𝒈𝒈(𝒏𝒏) + 𝒉𝒉(𝒏𝒏).
+12
+
+
+--- Page 13 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B C
+SBCG (6+0)
+SBCB (5+1)
+SAC (2+1)
+Can A* fail when using graph search?
+A* expands by 𝒇𝒇(𝒏𝒏) = 𝒈𝒈(𝒏𝒏) + 𝒉𝒉(𝒏𝒏).
+13
+
+
+--- Page 14 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B C G
+SBCG (6+0)
+SBCB (5+1)
+SAC (2+1)
+Can A* fail when using graph search?
+Yes, if the heuristic is not consistent. Inconsistency can 
+cause premature closing of nodes, missing better paths later.
+A* expands by 𝒇𝒇(𝒏𝒏) = 𝒈𝒈(𝒏𝒏) + 𝒉𝒉(𝒏𝒏).
+14
+
+
+--- Page 15 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B
+Can A* fail when using graph search?
+15
+
+
+--- Page 16 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B
+SBCG (6+0)
+SBCB (5+1)
+SBCA (4+4)
+Can A* fail when using graph search?
+16
+
+
+--- Page 17 ---
+A* Graph Search Gone Wrong?
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=4
+h=1
+h=0
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+State space graph
+Search tree
+Closed set
+{                      }
+S B C
+SBCG (6+0)
+SBCB (5+1)
+SAC (2+1)
+SBCA (4+4)
+A
+Yes, if the heuristic is not consistent. Inconsistent heuristics can 
+generate duplicate states and re-expansions, wasting effort and 
+sometimes blocking cheaper paths.
+Can A* fail when using graph search?
+17
+
+
+--- Page 18 ---
+Consistency of Heuristics
+Main idea: estimated heuristic costs ≤ actual costs
+Admissibility: heuristic estimates never overestimate 
+true cost-to-go.
+ 
+ ℎ(𝐴𝐴) ≤ 𝑎𝑎𝑎𝑎𝑎𝑎𝑎𝑎𝑎𝑎𝑎𝑎 𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝑐 𝑓𝑓𝑓𝑓𝑓𝑓𝑓𝑓 𝐴𝐴 𝑡𝑡𝑡𝑡 𝐺𝐺= ℎ∗(𝐴𝐴) 
+Consistency: for every edge (A, C), the heuristic at A is no 
+greater than the step cost to C plus the heuristic at C.
+        ℎ(𝐴𝐴) –  ℎ(𝐶𝐶) ≤ 𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝐴𝐴 𝑡𝑡𝑡𝑡 𝐶𝐶
+Consequences of consistency:
+The 𝑓𝑓 value along a path never decreases
+   ℎ(𝐴𝐴) ≤𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝐴𝐴 𝑡𝑡𝑡𝑡 𝐶𝐶+  ℎ(𝐶𝐶)
+A* graph search is optimal.
+3
+A
+C
+G
+h=4
+h=1
+1
+h=2
+18
+
+
+--- Page 19 ---
+Optimality of A*
+• Tree Search
+• A* is optimal if the heuristic is admissible (never overestimates).
+• UCS is a special case with ℎ(𝑛𝑛) = 0 (only uses 𝑔𝑔(𝑛𝑛)).
+• Graph Search
+• A* is optimal if the heuristic is consistent (satisfies triangle 
+inequality, i.e., ℎ(𝐴𝐴) ≤𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝑐𝐴𝐴 𝑡𝑡𝑡𝑡 𝐶𝐶+  ℎ(𝐶𝐶)).
+• Consistency ⇒ admissibility (but not vice versa).
+• UCS is optimal since ℎ= 0 is consistent.
+19
+
+
+--- Page 20 ---
+Admissible but Inconsistent Heuristics in Graph Search
+Check admissibility
+Check Consistency
+20
+
+
+--- Page 21 ---
+Optimality of A*: Lessons & Takeaway
+• Key Lessons
+• Consistency ⇒ Admissibility, but not vice versa.
+• With admissible but inconsistent heuristics, tree search remains 
+optimal, but graph search can fail.
+• Most practical admissible heuristics (especially, those derived from 
+relaxed problems) are also consistent.
+• Takeaway
+• A* is guaranteed optimal with admissible heuristics in tree search, and 
+with consistent heuristics in graph search.
+21
+
+
+--- Page 22 ---
+Summary of A*
+• Admissibility is enough for tree search, but graph search requires 
+consistency.
+• Consistency implies admissibility, so most natural heuristics are safe to 
+use with both.
+Tree Search
+Graph Search
+Condition
+Heuristic must be admissible
+Heuristic must be consistent
+Special case
+UCS = A* with ℎ(𝑛𝑛) = 0 (zero heuristic 
+is admissible)
+UCS = A* with ℎ(𝑛𝑛) = 0 (zero heuristic is 
+also consistent)
+Guarantee
+First solution found is optimal
+First solution found is optimal
+Risk if violated
+Overestimates may miss the optimal 
+solution
+Inconsistency may cause premature 
+pruning, leading to losing the optimal 
+solution
+22
+
+
+--- Page 23 ---
+A* Graph Search with Consistent Heuristic
+ℎ𝐴𝐴≤𝑐𝑐𝐴𝐴, 𝐶𝐶+ ℎ𝐶𝐶→ 4 ≰1 +
+1 → violation of triangle inequality.
+Change: 𝒉𝒉𝑨𝑨= 𝟐𝟐→ The heuristic 
+becomes consistent:
+• ℎ𝐴𝐴= 2 ≤𝑐𝑐𝐴𝐴, 𝐶𝐶+ ℎ𝐶𝐶= 1 +
+1 = 2 → This holds with equality.
+• Now every edge respects the triangle 
+inequality, so the heuristic is both 
+admissible and consistent.
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=1
+h=0
+State space graph
+h=4
+h=2
+23
+
+
+--- Page 24 ---
+A* Graph Search with Consistent Heuristic
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=1
+h=0
+S (0+2)
+SA (1+2)
+SB (1+1)
+State space graph
+Search tree
+Closed set
+{                      }
+S B A
+SAC (2+1)
+SBC (3+1)
+SBS (2+2)
+h=4
+h=2
+SACA (3+2)
+SACB (4+1)
+SACG (5+0)
+C
+24
+
+
+--- Page 25 ---
+Consistency => Non-Decreasing 𝑓𝑓-score
+Inconsistent
+S (0+2)
+SA (1+4)
+SB (1+1)
+SBC (3+1)
+SBS (2+2)
+SBCG (6+0)
+SBCB (5+1)
+SAC (2+1)
+SBCA (4+4)
+S (0+2)
+SA (1+2)
+SB (1+1)
+SAC (2+1)
+SBC (3+1)
+SBS (2+2)
+SACA (3+2)
+SACB (4+1)
+SACG (5+0)
+S
+A
+B
+C
+G
+1
+1
+1
+2
+3
+h=2
+h=1
+h=1
+h=0
+h=4
+Consistent
+h=2
+25
+
+
+--- Page 26 ---
+Optimality of A* Graph Search
+Fact 1: With a consistent heuristic, A* 
+expands nodes in non-decreasing 𝒇𝒇-value 
+order (like growing outward in 𝑓𝑓-contours).
+Fact 2: For any state 𝑠𝑠, A* will expand the 
+path that reaches 𝑠𝑠 optimally before any 
+path that reaches 𝑠𝑠 suboptimally.
+Result: Once a node is expanded, its cost is 
+final → A* with a consistent heuristic is 
+guaranteed optimal.
+…
+f ≤ 3
+f ≤ 2
+f ≤ 1
+26
+
+
+--- Page 27 ---
+But… A* Has a Memory Problem
+• Limitation:
+• A* must keep all explored nodes in memory.
+• For large problems → memory exhaustion happens long before runtime 
+becomes the issue 
+.
+• Memory-Efficient Variants:
+• IDA* (Iterative Deepening A*): Like iterative deepening, but with an 𝑓𝑓-limit instead 
+of depth.
+• RBFS (Recursive Best-First Search): Depth-first strategy that tracks the best 
+alternative 𝑓𝑓-value at each point.
+• SMA* (Simplified Memory-Bounded A*): When available memory for the queue is 
+full, drop the worst node but stores its 𝑓𝑓-value in the parent.
+27
+
+
+--- Page 28 ---
+Search and Models
+• Search uses models, not the real world.
+• The agent doesn’t actually try actions in reality.
+• All reasoning happens inside a model of the 
+environment.
+• Planning = Simulation.
+• Search explores possible futures “in the agent’s head” 
+before acting.
+• Limits of search.
+• The quality of your solution depends on how accurate your model (an agent’s 
+internal representation of the world) is.
+• Bad models → bad plans, no matter how good the algorithm.
+28
+
+
+--- Page 29 ---
+Search Gone Wrong?
+29
+
+
+--- Page 30 ---
+Search Gone Wrong?
+30
+
+
+--- Page 31 ---
+Review: Key Takeaways
+• Tree Search can expand the same state multiple times, leading to inefficiency.
+• Graph Search avoids redundancy by tracking expanded states using a closed set.
+• A* search is optimal when the heuristic is:
+• Admissible (Tree Search)
+• Consistent (Graph Search)
+• Consistency ⇒ Admissibility, but not vice versa.
+• Heuristic design is critical, often derived from relaxed problems.
+• Memory-bounded variants of A* (e.g., IDA*, RBFS, SMA*) trade off optimality for 
+practicality.
+• Planning uses models, not real-world actions; model accuracy shapes search 
+effectiveness.
+31

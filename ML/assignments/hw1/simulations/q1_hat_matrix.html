@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q1: Hat Matrix Explorer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        h1 { text-align: center; color: #4fc3f7; margin-bottom: 10px; font-size: 1.8em; }
+        .subtitle { text-align: center; color: #90a4ae; margin-bottom: 30px; }
+
+        .panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .panel h2 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: #4fc3f7;
+            color: #1a1a2e;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .data-table th {
+            background: rgba(79, 195, 247, 0.2);
+            padding: 10px;
+            text-align: left;
+            color: #4fc3f7;
+        }
+
+        .data-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .data-table input {
+            width: 70px;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            text-align: right;
+        }
+
+        .matrix-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            font-family: 'Consolas', monospace;
+        }
+
+        .matrix-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .matrix-label {
+            font-size: 0.85em;
+            color: #90a4ae;
+            margin-bottom: 8px;
+        }
+
+        .matrix-grid {
+            display: inline-grid;
+            gap: 4px;
+            padding: 10px;
+            border: 2px solid;
+            border-radius: 6px;
+        }
+
+        .matrix-grid.input { border-color: #ff9800; }
+        .matrix-grid.output { border-color: #4caf50; }
+        .matrix-grid.result { border-color: #9c27b0; }
+
+        .matrix-cell {
+            min-width: 55px;
+            padding: 6px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            text-align: right;
+        }
+
+        .matrix-cell.highlight {
+            background: rgba(255, 152, 0, 0.3);
+            border: 1px solid #ff9800;
+        }
+
+        .operator { font-size: 1.5em; color: #90a4ae; }
+
+        .calc-breakdown {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .calc-breakdown h3 {
+            color: #ffb74d;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .calc-step {
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 3px solid #4fc3f7;
+        }
+
+        .calc-step .label {
+            color: #4fc3f7;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .calc-step .formula {
+            font-family: 'Consolas', monospace;
+            color: #fff;
+            font-size: 0.95em;
+        }
+
+        .highlight-orange { color: #ff9800; }
+        .highlight-green { color: #4caf50; }
+        .highlight-purple { color: #ba68c8; }
+        .highlight-blue { color: #4fc3f7; }
+
+        .insight-box {
+            background: linear-gradient(135deg, rgba(79, 195, 247, 0.1), rgba(129, 199, 132, 0.1));
+            border-left: 4px solid #4fc3f7;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .why-box {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(255, 193, 7, 0.1));
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .why-box h4 {
+            color: #ff9800;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .real-world {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(129, 199, 132, 0.1));
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .real-world h4 {
+            color: #4caf50;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .reveal-btn {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+
+        .reveal-btn:hover { transform: translateY(-2px); }
+
+        .hidden { display: none; }
+
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .progress-step.active { background: #4fc3f7; color: #1a1a2e; }
+        .progress-step.completed { background: #81c784; color: #1a1a2e; }
+
+        .progress-line {
+            width: 50px; height: 2px;
+            background: rgba(255,255,255,0.2);
+            align-self: center;
+        }
+
+        .progress-line.completed { background: #81c784; }
+
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover { background: rgba(255,255,255,0.2); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .proof-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .proof-box h4 {
+            color: #ff9800;
+            margin-bottom: 15px;
+        }
+
+        .proof-line {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-family: 'Consolas', monospace;
+        }
+
+        .proof-line:last-child { border-bottom: none; }
+
+        .proof-annotation {
+            color: #90a4ae;
+            font-size: 0.85em;
+            margin-left: 20px;
+        }
+
+        .check-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            background: #2e7d32;
+            color: #fff;
+            margin-left: 10px;
+        }
+
+        .link-btn {
+            color: #4fc3f7;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1em;
+        }
+
+        .equation-big {
+            font-size: 1.3em;
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Consolas', monospace;
+        }
+
+        .analogy {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .analogy-arrow {
+            color: #90a4ae;
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Linear Regression: Step by Step</h1>
+        <p class="subtitle">Understanding the WHY behind each step (not just the formulas)</p>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <a href="matrix_basics.html" class="link-btn">New to matrix multiplication? Start here →</a>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-step active" onclick="goToStep(0)">1</div>
+            <div class="progress-line" id="line0"></div>
+            <div class="progress-step" onclick="goToStep(1)">2</div>
+            <div class="progress-line" id="line1"></div>
+            <div class="progress-step" onclick="goToStep(2)">3</div>
+            <div class="progress-line" id="line2"></div>
+            <div class="progress-step" onclick="goToStep(3)">4</div>
+            <div class="progress-line" id="line3"></div>
+            <div class="progress-step" onclick="goToStep(4)">5</div>
+        </div>
+
+        <!-- STEP 1: DATA -->
+        <div class="step-content active" id="step0">
+            <div class="panel">
+                <h2><span class="step-number">1</span> Your Data</h2>
+                <p style="color: #b0bec5; margin-bottom: 15px;">You have house data. Goal: predict price from size.</p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr><th>House</th><th>Size (sq ft)</th><th>Price ($k)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>House 1</td><td><input type="number" id="size0" value="1000" onchange="updateAll()"></td><td><input type="number" id="price0" value="200" onchange="updateAll()"></td></tr>
+                        <tr><td>House 2</td><td><input type="number" id="size1" value="1500" onchange="updateAll()"></td><td><input type="number" id="price1" value="280" onchange="updateAll()"></td></tr>
+                        <tr><td>House 3</td><td><input type="number" id="size2" value="2000" onchange="updateAll()"></td><td><input type="number" id="price2" value="350" onchange="updateAll()"></td></tr>
+                        <tr><td>House 4</td><td><input type="number" id="size3" value="1200" onchange="updateAll()"></td><td><input type="number" id="price3" value="230" onchange="updateAll()"></td></tr>
+                    </tbody>
+                </table>
+
+                <div class="equation-big">
+                    predicted_price = <span class="highlight-purple">β₀</span> + <span class="highlight-orange">β₁</span> × size
+                </div>
+
+                <div class="real-world">
+                    <h4>What do β₀ and β₁ actually mean?</h4>
+                    <p><strong class="highlight-purple">β₀ (intercept)</strong> = Base price of a house, regardless of size</p>
+                    <ul style="margin-left: 20px; margin-top: 5px; color: #b0bec5;">
+                        <li>Land value</li>
+                        <li>Permits, fees, foundation</li>
+                        <li>Basic structure costs</li>
+                        <li>Even a tiny house costs something!</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong class="highlight-orange">β₁ (slope)</strong> = Price per square foot</p>
+                    <ul style="margin-left: 20px; margin-top: 5px; color: #b0bec5;">
+                        <li>Cost of additional materials</li>
+                        <li>More labor for bigger space</li>
+                        <li>Each extra sq ft adds this much to the price</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: MATRICES -->
+        <div class="step-content" id="step1">
+            <div class="panel">
+                <h2><span class="step-number">2</span> Organize into Matrices</h2>
+
+                <div class="matrix-visual">
+                    <div class="matrix-box">
+                        <div class="matrix-label">X (design matrix)</div>
+                        <div class="matrix-grid input" style="grid-template-columns: repeat(2, 1fr);">
+                            <div class="matrix-cell highlight">1</div><div class="matrix-cell" id="x01"></div>
+                            <div class="matrix-cell highlight">1</div><div class="matrix-cell" id="x11"></div>
+                            <div class="matrix-cell highlight">1</div><div class="matrix-cell" id="x21"></div>
+                            <div class="matrix-cell highlight">1</div><div class="matrix-cell" id="x31"></div>
+                        </div>
+                        <div style="font-size: 0.8em; color: #90a4ae; margin-top: 5px;">4×2: 4 houses, 2 features</div>
+                    </div>
+
+                    <span class="operator">×</span>
+
+                    <div class="matrix-box">
+                        <div class="matrix-label">β (unknowns)</div>
+                        <div class="matrix-grid result" style="grid-template-columns: 1fr;">
+                            <div class="matrix-cell">β₀ = <span class="highlight-purple">?</span></div>
+                            <div class="matrix-cell">β₁ = <span class="highlight-purple">?</span></div>
+                        </div>
+                    </div>
+
+                    <span class="operator">=</span>
+
+                    <div class="matrix-box">
+                        <div class="matrix-label">y (actual prices)</div>
+                        <div class="matrix-grid output" style="grid-template-columns: 1fr;">
+                            <div class="matrix-cell" id="y0"></div>
+                            <div class="matrix-cell" id="y1"></div>
+                            <div class="matrix-cell" id="y2"></div>
+                            <div class="matrix-cell" id="y3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="why-box">
+                    <h4>Why the column of 1s? (highlighted in orange)</h4>
+                    <p>Watch what happens when we multiply one row:</p>
+                    <div class="equation-big">
+                        [<span class="highlight-orange">1</span>, 1000] × [β₀, β₁]ᵀ = <span class="highlight-orange">1</span>×β₀ + 1000×β₁ = <span class="highlight-purple">β₀</span> + 1000×β₁
+                    </div>
+                    <p style="margin-top: 10px;">The <strong class="highlight-orange">1</strong> makes β₀ just get added! Without it, our formula would be:</p>
+                    <div class="analogy">
+                        <span>price = β₁ × size</span>
+                        <span class="analogy-arrow">→</span>
+                        <span style="color: #ef5350;">A 0 sq ft house costs $0 (wrong!)</span>
+                    </div>
+                    <p style="margin-top: 10px;">With the 1s column:</p>
+                    <div class="analogy">
+                        <span>price = β₀ + β₁ × size</span>
+                        <span class="analogy-arrow">→</span>
+                        <span style="color: #81c784;">A 0 sq ft house costs β₀ (the base price!)</span>
+                    </div>
+                </div>
+
+                <div class="real-world">
+                    <h4>Real world meaning</h4>
+                    <p>The 1s column isn't just a math trick - it captures the reality that:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px; color: #b0bec5;">
+                        <li>Houses have a base cost (land, permits, foundation)</li>
+                        <li>Price doesn't start at $0 just because size is small</li>
+                        <li>The intercept β₀ represents all the "fixed costs"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: SOLVE FOR BETA -->
+        <div class="step-content" id="step2">
+            <div class="panel">
+                <h2><span class="step-number">3</span> Solve for β</h2>
+
+                <div class="why-box">
+                    <h4>The Problem</h4>
+                    <p>We want: <strong>Xβ = y</strong></p>
+                    <p style="margin-top: 10px;">But we have 4 equations (one per house) and only 2 unknowns (β₀, β₁).</p>
+                    <p style="margin-top: 10px; color: #ef5350;"><strong>Usually there's NO perfect solution</strong> - the data doesn't lie exactly on a line.</p>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Step 3a: The Trick - Multiply Both Sides by Xᵀ</h3>
+
+                    <div class="equation-big">
+                        Xβ = y <span style="color: #90a4ae;">(can't solve - X isn't square)</span>
+                    </div>
+                    <div style="text-align: center; font-size: 1.5em; color: #90a4ae;">↓ multiply both sides by Xᵀ</div>
+                    <div class="equation-big">
+                        <span class="highlight-orange">Xᵀ</span>Xβ = <span class="highlight-orange">Xᵀ</span>y <span style="color: #81c784;">(CAN solve - XᵀX is square!)</span>
+                    </div>
+
+                    <div class="why-box">
+                        <h4>Why does multiplying by Xᵀ work?</h4>
+                        <p><strong>1. Makes it solvable:</strong></p>
+                        <ul style="margin-left: 20px; color: #b0bec5;">
+                            <li>X is 4×2 (rectangular) - can't invert</li>
+                            <li>XᵀX is 2×2 (square) - CAN invert!</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>2. Finds the "closest" answer:</strong></p>
+                        <p style="color: #b0bec5; margin-left: 20px;">When no perfect solution exists, this gives you the β that minimizes the total squared error. It's like asking "get as close as possible."</p>
+
+                        <div class="analogy" style="margin-top: 15px;">
+                            <div>
+                                <strong>Analogy:</strong> You're throwing darts at a target (y), but you can only throw in certain directions (the columns of X).
+                            </div>
+                        </div>
+                        <div class="analogy">
+                            <span><strong>Xβ = y</strong></span>
+                            <span class="analogy-arrow">→</span>
+                            <span>"Hit the target exactly" (usually impossible)</span>
+                        </div>
+                        <div class="analogy">
+                            <span><strong>XᵀXβ = Xᵀy</strong></span>
+                            <span class="analogy-arrow">→</span>
+                            <span>"Get as close as possible" (always works!)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Step 3b: Compute Xᵀ (transpose)</h3>
+                    <div class="matrix-visual">
+                        <div class="matrix-box">
+                            <div class="matrix-label">X (4×2)</div>
+                            <div class="matrix-grid input" style="grid-template-columns: repeat(2, 1fr); font-size: 0.85em;">
+                                <div class="matrix-cell">1</div><div class="matrix-cell" id="x01b"></div>
+                                <div class="matrix-cell">1</div><div class="matrix-cell" id="x11b"></div>
+                                <div class="matrix-cell">1</div><div class="matrix-cell" id="x21b"></div>
+                                <div class="matrix-cell">1</div><div class="matrix-cell" id="x31b"></div>
+                            </div>
+                        </div>
+                        <span class="operator">→ flip →</span>
+                        <div class="matrix-box">
+                            <div class="matrix-label">Xᵀ (2×4)</div>
+                            <div class="matrix-grid input" style="grid-template-columns: repeat(4, 1fr); font-size: 0.85em;">
+                                <div class="matrix-cell">1</div><div class="matrix-cell">1</div><div class="matrix-cell">1</div><div class="matrix-cell">1</div>
+                                <div class="matrix-cell" id="xt10"></div><div class="matrix-cell" id="xt11"></div><div class="matrix-cell" id="xt12"></div><div class="matrix-cell" id="xt13"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="why-box">
+                        <h4>Why transpose?</h4>
+                        <p>Transpose flips rows ↔ columns. This makes the dimensions work out:</p>
+                        <ul style="margin-left: 20px; margin-top: 10px; color: #b0bec5;">
+                            <li>X is 4×2, Xᵀ is 2×4</li>
+                            <li>Xᵀ × X = (2×4) × (4×2) = <strong>2×2</strong> (square!)</li>
+                            <li>Square matrices can be inverted</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Step 3c: Compute XᵀX</h3>
+                    <button class="reveal-btn" onclick="revealXtX()">Calculate XᵀX →</button>
+                    <div id="xtx-calc" class="hidden">
+                        <div class="calc-step">
+                            <div class="label">XᵀX[0][0] = Row 0 of Xᵀ · Column 0 of X</div>
+                            <div class="formula">[1,1,1,1] · [1,1,1,1]ᵀ = 1+1+1+1 = <span class="highlight-blue">4</span> <span style="color: #90a4ae;">(count of houses)</span></div>
+                        </div>
+                        <div class="calc-step">
+                            <div class="label">XᵀX[0][1] = Row 0 of Xᵀ · Column 1 of X</div>
+                            <div class="formula" id="xtx01-calc"></div>
+                        </div>
+                        <div class="calc-step">
+                            <div class="label">XᵀX[1][1] = Row 1 of Xᵀ · Column 1 of X</div>
+                            <div class="formula" id="xtx11-calc"></div>
+                        </div>
+                        <div class="matrix-visual" style="margin-top: 15px;">
+                            <div class="matrix-box">
+                                <div class="matrix-label">XᵀX =</div>
+                                <div class="matrix-grid result" style="grid-template-columns: repeat(2, 1fr);">
+                                    <div class="matrix-cell" id="xtx00">4</div>
+                                    <div class="matrix-cell" id="xtx01"></div>
+                                    <div class="matrix-cell" id="xtx10"></div>
+                                    <div class="matrix-cell" id="xtx11"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="real-world">
+                            <h4>What XᵀX actually contains</h4>
+                            <ul style="color: #b0bec5;">
+                                <li><strong>[0][0] = 4</strong> → number of data points</li>
+                                <li><strong>[0][1] = [1][0]</strong> → sum of all sizes</li>
+                                <li><strong>[1][1]</strong> → sum of sizes squared</li>
+                            </ul>
+                            <p style="margin-top: 10px;">It's capturing statistics about your data!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Step 3d: Compute (XᵀX)⁻¹ (inverse)</h3>
+                    <button class="reveal-btn" onclick="revealInverse()">Calculate Inverse →</button>
+                    <div id="inv-calc" class="hidden">
+                        <div class="why-box">
+                            <h4>What's an inverse?</h4>
+                            <p>If A × A⁻¹ = I (identity matrix), then A⁻¹ is the inverse of A.</p>
+                            <p style="margin-top: 10px;">It's like division for matrices. We need it to isolate β.</p>
+                        </div>
+                        <div class="calc-step">
+                            <div class="label">2×2 inverse formula:</div>
+                            <div class="formula">
+                                For [a,b; c,d]: inverse = (1/det) × [d, -b; -c, a]<br>
+                                where det = ad - bc
+                            </div>
+                        </div>
+                        <div class="calc-step">
+                            <div class="label">Our determinant:</div>
+                            <div class="formula" id="det-calc"></div>
+                        </div>
+                        <div class="matrix-visual" style="margin-top: 15px;">
+                            <div class="matrix-box">
+                                <div class="matrix-label">(XᵀX)⁻¹ =</div>
+                                <div class="matrix-grid result" style="grid-template-columns: repeat(2, 1fr);">
+                                    <div class="matrix-cell" id="inv00"></div>
+                                    <div class="matrix-cell" id="inv01"></div>
+                                    <div class="matrix-cell" id="inv10"></div>
+                                    <div class="matrix-cell" id="inv11"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Step 3e: Finally, β = (XᵀX)⁻¹Xᵀy</h3>
+                    <button class="reveal-btn" onclick="revealBeta()">Calculate β →</button>
+                    <div id="beta-calc" class="hidden">
+                        <div class="calc-step">
+                            <div class="label">First, Xᵀy (what does y "look like" from X's perspective):</div>
+                            <div class="formula" id="xty-calc"></div>
+                        </div>
+                        <div class="calc-step">
+                            <div class="label">Then β = (XᵀX)⁻¹ × (Xᵀy):</div>
+                            <div class="formula" id="beta-final"></div>
+                        </div>
+                        <div class="real-world" style="margin-top: 15px;">
+                            <h4>Your Model:</h4>
+                            <div id="beta-interpret" style="font-size: 1.1em;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: HAT MATRIX -->
+        <div class="step-content" id="step3">
+            <div class="panel">
+                <h2><span class="step-number">4</span> The Hat Matrix</h2>
+
+                <div class="why-box">
+                    <h4>Why do we care about H?</h4>
+                    <p>Now that we have β, predictions are: <strong>ŷ = Xβ</strong></p>
+                    <p style="margin-top: 10px;">But notice we can rewrite this:</p>
+                    <div class="equation-big">
+                        ŷ = Xβ = X<span class="highlight-blue">(XᵀX)⁻¹Xᵀ</span>y = <span class="highlight-purple">H</span>y
+                    </div>
+                    <p style="margin-top: 10px;">Where <strong>H = X(XᵀX)⁻¹Xᵀ</strong></p>
+                </div>
+
+                <div class="real-world">
+                    <h4>Why "Hat" Matrix?</h4>
+                    <p>It puts the "hat" on y → <strong>ŷ</strong> (y-hat = predictions)</p>
+                    <p style="margin-top: 10px;">H transforms actual values into predicted values:</p>
+                    <div class="analogy">
+                        <span>[actual prices]</span>
+                        <span class="analogy-arrow">→ H →</span>
+                        <span>[predicted prices]</span>
+                    </div>
+                </div>
+
+                <div class="calc-breakdown">
+                    <h3>Computing H</h3>
+                    <button class="reveal-btn" onclick="revealH()">Calculate H →</button>
+                    <div id="h-calc" class="hidden">
+                        <p style="color: #b0bec5; margin-bottom: 10px;">H = X × (XᵀX)⁻¹ × Xᵀ = 4×4 matrix (one row/col per house)</p>
+                        <div class="matrix-visual">
+                            <div class="matrix-box">
+                                <div class="matrix-label">H =</div>
+                                <div class="matrix-grid result" style="grid-template-columns: repeat(4, 1fr); font-size: 0.85em;" id="h-matrix"></div>
+                            </div>
+                        </div>
+
+                        <div class="why-box">
+                            <h4>What does each entry H[i][j] mean?</h4>
+                            <p><strong>H[i][j]</strong> = how much house j's actual price affects house i's <em>predicted</em> price</p>
+                            <p style="margin-top: 10px;"><strong>H[i][i]</strong> (diagonal) = "leverage" of house i - how much it influences its own prediction</p>
+                            <p style="margin-top: 10px; color: #b0bec5;">High leverage = that data point has a lot of power over the model</p>
+                        </div>
+
+                        <div class="calc-step">
+                            <div class="label">Verify: ŷ = Hy (each prediction is a weighted combo of ALL actual prices)</div>
+                            <div class="formula" id="hy-verify"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 5: PROOFS -->
+        <div class="step-content" id="step4">
+            <div class="panel">
+                <h2><span class="step-number">5</span> The Proofs (Q1 Answers)</h2>
+
+                <p style="color: #b0bec5; margin-bottom: 20px;">These properties are ALWAYS true for any hat matrix, not just our example.</p>
+
+                <div class="proof-box">
+                    <h4>Q1(a): H is symmetric (H = Hᵀ) <span class="check-badge">ALWAYS TRUE</span></h4>
+                    <div class="proof-line">Hᵀ = (X(XᵀX)⁻¹Xᵀ)ᵀ <span class="proof-annotation">start with definition</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= (Xᵀ)ᵀ((XᵀX)⁻¹)ᵀXᵀ <span class="proof-annotation">transpose reverses order: (ABC)ᵀ = CᵀBᵀAᵀ</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= X(XᵀX)⁻¹Xᵀ <span class="proof-annotation">(XᵀX) is symmetric, so its inverse is too</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= H ✓</div>
+                    <div class="why-box" style="margin-top: 10px;">
+                        <h4>Intuition</h4>
+                        <p>H[i][j] = how much house j affects house i's prediction</p>
+                        <p>H[j][i] = how much house i affects house j's prediction</p>
+                        <p style="margin-top: 5px;">These are always equal - influence is symmetric!</p>
+                    </div>
+                    <button class="reveal-btn" onclick="verifySymmetric()">Verify with our numbers →</button>
+                    <div id="sym-verify" class="hidden" style="margin-top: 10px;"></div>
+                </div>
+
+                <div class="proof-box">
+                    <h4>Q1(b): H is idempotent (H² = H) <span class="check-badge">ALWAYS TRUE</span></h4>
+                    <div class="proof-line">H² = H × H</div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= [X(XᵀX)⁻¹Xᵀ][X(XᵀX)⁻¹Xᵀ] <span class="proof-annotation">substitute</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= X(XᵀX)⁻¹<span class="highlight-orange">(XᵀX)(XᵀX)⁻¹</span>Xᵀ <span class="proof-annotation">regroup</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= X(XᵀX)⁻¹<span class="highlight-green">I</span>Xᵀ <span class="proof-annotation">A × A⁻¹ = I</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= X(XᵀX)⁻¹Xᵀ = H ✓</div>
+                    <div class="why-box" style="margin-top: 10px;">
+                        <h4>Intuition: Projecting twice = projecting once</h4>
+                        <p>H projects y onto the "space of predictions X can make"</p>
+                        <p style="margin-top: 5px;">If you project something that's already projected... it doesn't move!</p>
+                        <div class="analogy">
+                            <span>Shadow on wall</span>
+                            <span class="analogy-arrow">→ project again →</span>
+                            <span>Same shadow (already on wall)</span>
+                        </div>
+                    </div>
+                    <button class="reveal-btn" onclick="verifyIdempotent()">Verify with our numbers →</button>
+                    <div id="idem-verify" class="hidden" style="margin-top: 10px;"></div>
+                </div>
+
+                <div class="proof-box">
+                    <h4>Q1(c): Eigenvalues are only 0 or 1 <span class="check-badge">ALWAYS TRUE</span></h4>
+                    <div class="proof-line">Let λ be an eigenvalue: Hv = λv</div>
+                    <div class="proof-line">Apply H again: H(Hv) = H(λv) = λ(Hv) = λ²v</div>
+                    <div class="proof-line">But H² = H, so H²v = Hv = λv</div>
+                    <div class="proof-line">Therefore: λ²v = λv → λ² = λ → λ(λ-1) = 0</div>
+                    <div class="proof-line"><strong>So λ = 0 or λ = 1 ✓</strong></div>
+                    <div class="why-box" style="margin-top: 10px;">
+                        <h4>Intuition</h4>
+                        <p>Eigenvalue = "how much does this direction get stretched?"</p>
+                        <ul style="margin-left: 20px; margin-top: 5px; color: #b0bec5;">
+                            <li><strong>λ = 1:</strong> Direction is ON the projection surface → stays put</li>
+                            <li><strong>λ = 0:</strong> Direction is PERPENDICULAR to surface → gets squashed to zero</li>
+                        </ul>
+                        <p style="margin-top: 5px;">No in-between! You're either on the wall or you're not.</p>
+                    </div>
+                    <button class="reveal-btn" onclick="verifyEigenvalues()">Verify with our numbers →</button>
+                    <div id="eig-verify" class="hidden" style="margin-top: 10px;"></div>
+                </div>
+
+                <div class="proof-box">
+                    <h4>Q1(d): trace(H) = p (number of parameters) <span class="check-badge">ALWAYS TRUE</span></h4>
+                    <div class="proof-line">trace(H) = trace(X(XᵀX)⁻¹Xᵀ)</div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= trace((XᵀX)⁻¹XᵀX) <span class="proof-annotation">trace(AB) = trace(BA)</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= trace(I_p) <span class="proof-annotation">A⁻¹A = identity</span></div>
+                    <div class="proof-line">&nbsp;&nbsp;&nbsp;= p ✓ <span class="proof-annotation">trace of p×p identity = p</span></div>
+                    <div class="why-box" style="margin-top: 10px;">
+                        <h4>Intuition</h4>
+                        <p>Trace = sum of diagonal = sum of leverages = "total influence"</p>
+                        <p style="margin-top: 5px;">This equals p = number of parameters = how many "degrees of freedom" your model uses.</p>
+                        <p style="margin-top: 5px;">In our case: p = 2 (intercept + slope)</p>
+                    </div>
+                    <button class="reveal-btn" onclick="verifyTrace()">Verify with our numbers →</button>
+                    <div id="trace-verify" class="hidden" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 5;
+
+        function getData() {
+            return {
+                sizes: [0,1,2,3].map(i => parseFloat(document.getElementById(`size${i}`).value)),
+                prices: [0,1,2,3].map(i => parseFloat(document.getElementById(`price${i}`).value))
+            };
+        }
+
+        function fmt(n, d=2) { return typeof n === 'number' ? n.toFixed(d) : n; }
+
+        function goToStep(step) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step${step}`).classList.add('active');
+            document.querySelectorAll('.progress-step').forEach((el, i) => {
+                el.classList.remove('active', 'completed');
+                if (i < step) el.classList.add('completed');
+                if (i === step) el.classList.add('active');
+            });
+            document.querySelectorAll('.progress-line').forEach((el, i) => {
+                el.classList.toggle('completed', i < step);
+            });
+            currentStep = step;
+            document.getElementById('prevBtn').disabled = currentStep === 0;
+            document.getElementById('nextBtn').disabled = currentStep === totalSteps - 1;
+        }
+
+        function nextStep() { if (currentStep < totalSteps - 1) goToStep(currentStep + 1); }
+        function prevStep() { if (currentStep > 0) goToStep(currentStep - 1); }
+
+        function updateAll() {
+            const data = getData();
+            ['x01','x11','x21','x31','x01b','x11b','x21b','x31b'].forEach((id, i) => {
+                document.getElementById(id).textContent = data.sizes[i % 4];
+            });
+            ['xt10','xt11','xt12','xt13'].forEach((id, i) => {
+                document.getElementById(id).textContent = data.sizes[i];
+            });
+            ['y0','y1','y2','y3'].forEach((id, i) => {
+                document.getElementById(id).textContent = data.prices[i];
+            });
+        }
+
+        function revealXtX() {
+            const data = getData();
+            const s = data.sizes;
+            const sumS = s.reduce((a,b)=>a+b, 0);
+            const sumS2 = s.reduce((a,b)=>a+b*b, 0);
+
+            document.getElementById('xtx01-calc').innerHTML =
+                `[1,1,1,1] · [${s.join(',')}]ᵀ = ${s.join('+')} = <span class="highlight-blue">${sumS}</span> <span style="color: #90a4ae;">(sum of sizes)</span>`;
+            document.getElementById('xtx11-calc').innerHTML =
+                `[${s.join(',')}] · [${s.join(',')}]ᵀ = ${s.map(x=>x+'²').join('+')} = <span class="highlight-blue">${sumS2}</span> <span style="color: #90a4ae;">(sum of sizes²)</span>`;
+
+            document.getElementById('xtx00').textContent = '4';
+            document.getElementById('xtx01').textContent = sumS;
+            document.getElementById('xtx10').textContent = sumS;
+            document.getElementById('xtx11').textContent = sumS2;
+
+            document.getElementById('xtx-calc').classList.remove('hidden');
+        }
+
+        function revealInverse() {
+            const data = getData();
+            const s = data.sizes;
+            const sumS = s.reduce((a,b)=>a+b, 0);
+            const sumS2 = s.reduce((a,b)=>a+b*b, 0);
+            const det = 4 * sumS2 - sumS * sumS;
+
+            document.getElementById('det-calc').innerHTML =
+                `det = 4×${sumS2} - ${sumS}×${sumS} = ${4*sumS2} - ${sumS*sumS} = <span class="highlight-blue">${det}</span>`;
+
+            const inv00 = sumS2 / det, inv01 = -sumS / det;
+            const inv10 = -sumS / det, inv11 = 4 / det;
+
+            document.getElementById('inv00').textContent = fmt(inv00, 6);
+            document.getElementById('inv01').textContent = fmt(inv01, 8);
+            document.getElementById('inv10').textContent = fmt(inv10, 8);
+            document.getElementById('inv11').textContent = fmt(inv11, 8);
+
+            document.getElementById('inv-calc').classList.remove('hidden');
+        }
+
+        function revealBeta() {
+            const data = getData();
+            const s = data.sizes, p = data.prices;
+            const sumS = s.reduce((a,b)=>a+b, 0);
+            const sumS2 = s.reduce((a,b)=>a+b*b, 0);
+            const sumP = p.reduce((a,b)=>a+b, 0);
+            const sumSP = s.reduce((a,b,i)=>a+b*p[i], 0);
+            const det = 4 * sumS2 - sumS * sumS;
+
+            const inv00 = sumS2 / det, inv01 = -sumS / det;
+            const inv10 = -sumS / det, inv11 = 4 / det;
+
+            document.getElementById('xty-calc').innerHTML =
+                `Xᵀy[0] = sum of prices = ${sumP}<br>` +
+                `Xᵀy[1] = sum of (size × price) = ${sumSP}<br>` +
+                `<span style="color: #90a4ae;">This captures how price relates to size across all houses</span>`;
+
+            const beta0 = inv00 * sumP + inv01 * sumSP;
+            const beta1 = inv10 * sumP + inv11 * sumSP;
+
+            document.getElementById('beta-final').innerHTML =
+                `β₀ = ${fmt(inv00,6)}×${sumP} + ${fmt(inv01,8)}×${sumSP} = <span class="highlight-purple">${fmt(beta0)}</span><br>` +
+                `β₁ = ${fmt(inv10,8)}×${sumP} + ${fmt(inv11,8)}×${sumSP} = <span class="highlight-purple">${fmt(beta1,4)}</span>`;
+
+            document.getElementById('beta-interpret').innerHTML =
+                `<strong>price = ${fmt(beta0)} + ${fmt(beta1,4)} × size</strong><br><br>` +
+                `<span class="highlight-purple">β₀ = ${fmt(beta0)}</span> → Base price is $${fmt(beta0)}k (land, permits, etc.)<br>` +
+                `<span class="highlight-orange">β₁ = ${fmt(beta1,4)}</span> → Each sq ft adds $${fmt(beta1*1000,0)} to the price`;
+
+            document.getElementById('beta-calc').classList.remove('hidden');
+        }
+
+        function revealH() {
+            const data = getData();
+            const X = data.sizes.map(s => [1, s]);
+            const y = data.prices;
+
+            const Xm = math.matrix(X);
+            const Xt = math.transpose(Xm);
+            const XtX = math.multiply(Xt, Xm);
+            const XtXinv = math.inv(XtX);
+            const H = math.multiply(math.multiply(Xm, XtXinv), Xt);
+            const Harr = H.toArray();
+            const yhat = math.multiply(H, math.matrix(y)).toArray();
+
+            let hHtml = '';
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    hHtml += `<div class="matrix-cell">${fmt(Harr[i][j], 3)}</div>`;
+                }
+            }
+            document.getElementById('h-matrix').innerHTML = hHtml;
+
+            let verifyHtml = '';
+            for (let i = 0; i < 4; i++) {
+                const calc = Harr[i].map((h,j) => `${fmt(h,2)}×${y[j]}`).join(' + ');
+                verifyHtml += `ŷ[${i}] = ${calc}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="highlight-green">${fmt(yhat[i])}</span> (actual was ${y[i]})<br>`;
+            }
+            document.getElementById('hy-verify').innerHTML = verifyHtml;
+
+            document.getElementById('h-calc').classList.remove('hidden');
+        }
+
+        function verifySymmetric() {
+            const data = getData();
+            const X = data.sizes.map(s => [1, s]);
+            const Xm = math.matrix(X);
+            const Xt = math.transpose(Xm);
+            const XtX = math.multiply(Xt, Xm);
+            const XtXinv = math.inv(XtX);
+            const H = math.multiply(math.multiply(Xm, XtXinv), Xt).toArray();
+
+            let html = '<div class="calc-step"><div class="label">Checking H[i][j] = H[j][i]:</div><div class="formula">';
+            html += `H[0][1] = ${fmt(H[0][1],4)}, H[1][0] = ${fmt(H[1][0],4)} ✓<br>`;
+            html += `H[0][2] = ${fmt(H[0][2],4)}, H[2][0] = ${fmt(H[2][0],4)} ✓<br>`;
+            html += `H[1][2] = ${fmt(H[1][2],4)}, H[2][1] = ${fmt(H[2][1],4)} ✓`;
+            html += '</div></div><div style="color: #81c784; font-weight: bold; margin-top: 10px;">✓ All pairs match! H is symmetric.</div>';
+            document.getElementById('sym-verify').innerHTML = html;
+            document.getElementById('sym-verify').classList.remove('hidden');
+        }
+
+        function verifyIdempotent() {
+            const data = getData();
+            const X = data.sizes.map(s => [1, s]);
+            const Xm = math.matrix(X);
+            const Xt = math.transpose(Xm);
+            const XtX = math.multiply(Xt, Xm);
+            const XtXinv = math.inv(XtX);
+            const H = math.multiply(math.multiply(Xm, XtXinv), Xt);
+            const H2 = math.multiply(H, H);
+            const Harr = H.toArray(), H2arr = H2.toArray();
+
+            let html = '<div class="calc-step"><div class="label">Comparing H vs H×H:</div><div class="formula">';
+            html += `H[0][0] = ${fmt(Harr[0][0],4)}, H²[0][0] = ${fmt(H2arr[0][0],4)} ✓<br>`;
+            html += `H[1][1] = ${fmt(Harr[1][1],4)}, H²[1][1] = ${fmt(H2arr[1][1],4)} ✓<br>`;
+            html += `H[2][3] = ${fmt(Harr[2][3],4)}, H²[2][3] = ${fmt(H2arr[2][3],4)} ✓`;
+            html += '</div></div><div style="color: #81c784; font-weight: bold; margin-top: 10px;">✓ H² = H! Projecting twice = projecting once.</div>';
+            document.getElementById('idem-verify').innerHTML = html;
+            document.getElementById('idem-verify').classList.remove('hidden');
+        }
+
+        function verifyEigenvalues() {
+            const data = getData();
+            const X = data.sizes.map(s => [1, s]);
+            const Xm = math.matrix(X);
+            const Xt = math.transpose(Xm);
+            const XtX = math.multiply(Xt, Xm);
+            const XtXinv = math.inv(XtX);
+            const H = math.multiply(math.multiply(Xm, XtXinv), Xt);
+            const eig = math.eigs(H);
+            const vals = eig.values.toArray ? eig.values.toArray() : eig.values;
+
+            let html = '<div class="calc-step"><div class="label">Eigenvalues of H:</div><div class="formula">';
+            vals.forEach((v, i) => {
+                const val = typeof v === 'object' ? v.re : v;
+                const rounded = Math.abs(val) < 0.001 ? '0' : (Math.abs(val-1) < 0.001 ? '1' : fmt(val,4));
+                html += `λ${i+1} = ${fmt(val,6)} ≈ <span class="highlight-purple">${rounded}</span><br>`;
+            });
+            html += '</div></div>';
+            html += '<div style="color: #81c784; font-weight: bold; margin-top: 10px;">✓ All eigenvalues are 0 or 1!</div>';
+            document.getElementById('eig-verify').innerHTML = html;
+            document.getElementById('eig-verify').classList.remove('hidden');
+        }
+
+        function verifyTrace() {
+            const data = getData();
+            const X = data.sizes.map(s => [1, s]);
+            const Xm = math.matrix(X);
+            const Xt = math.transpose(Xm);
+            const XtX = math.multiply(Xt, Xm);
+            const XtXinv = math.inv(XtX);
+            const H = math.multiply(math.multiply(Xm, XtXinv), Xt).toArray();
+
+            let trace = 0;
+            for (let i = 0; i < 4; i++) trace += H[i][i];
+
+            let html = '<div class="calc-step"><div class="label">Sum of diagonal:</div><div class="formula">';
+            html += `trace = ${H.map((row,i) => fmt(row[i],4)).join(' + ')} = <span class="highlight-purple">${fmt(trace,4)}</span>`;
+            html += '</div></div>';
+            html += `<div style="color: #81c784; font-weight: bold; margin-top: 10px;">✓ trace(H) ≈ 2 = p (we have 2 parameters: β₀ and β₁)</div>`;
+            document.getElementById('trace-verify').innerHTML = html;
+            document.getElementById('trace-verify').classList.remove('hidden');
+        }
+
+        updateAll();
+    </script>
+</body>
+</html>

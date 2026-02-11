@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Search Algorithms — Interactive Simulation</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+.header { background: linear-gradient(135deg, #1a1a3e, #2d1b4e); padding: 24px; text-align: center; border-bottom: 2px solid #4a3a6e; }
+.header h1 { font-size: 1.6em; color: #bb86fc; }
+.header p { color: #999; margin-top: 6px; }
+.tabs { display: flex; background: #111; border-bottom: 2px solid #333; overflow-x: auto; }
+.tab { padding: 14px 20px; cursor: pointer; color: #888; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; font-size: 0.95em; }
+.tab:hover { color: #ccc; background: #1a1a2e; }
+.tab.active { color: #bb86fc; border-bottom-color: #bb86fc; background: #1a1a2e; }
+.content { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+.section { display: none; }
+.section.active { display: block; }
+.card { background: #1a1a2e; border: 1px solid #333; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+.card h3 { color: #bb86fc; margin-bottom: 12px; font-size: 1.2em; }
+.why-box { background: #1a2a1a; border: 1px solid #2a4a2a; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.why-box h4 { color: #66bb6a; margin-bottom: 8px; }
+.formula { background: #111; border: 1px solid #333; border-radius: 6px; padding: 12px; margin: 10px 0; font-family: 'Courier New', monospace; color: #ffb74d; text-align: center; font-size: 1.05em; }
+canvas { border: 1px solid #333; border-radius: 8px; background: #111; display: block; margin: 12px auto; }
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.slider-row label { width: 180px; font-size: 0.9em; }
+.slider-row input[type="range"] { flex: 1; }
+.slider-row .val { width: 100px; font-family: monospace; color: #ffb74d; }
+.highlight { color: #ffb74d; font-weight: bold; }
+.good { color: #66bb6a; }
+.bad { color: #ef5350; }
+.big-result { font-size: 2em; font-family: 'Courier New', monospace; color: #bb86fc; text-align: center; padding: 16px; margin: 12px 0; background: #111; border-radius: 8px; border: 1px solid #333; }
+.input-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.input-row label { width: 180px; font-size: 0.9em; }
+.input-row input[type="number"], .input-row select { background: #111; border: 1px solid #444; color: #e0e0e0; padding: 8px 12px; border-radius: 6px; font-size: 1em; width: 120px; }
+.input-row select { width: 250px; }
+.step { margin: 6px 0; padding: 6px 12px; border-left: 3px solid #444; font-family: 'Courier New', monospace; font-size: 0.95em; }
+.step.good-step { border-left-color: #66bb6a; }
+.step.bad-step { border-left-color: #ef5350; }
+.step.highlight-step { border-left-color: #ffb74d; }
+button.preset-btn { background: #2d1b4e; color: #bb86fc; border: 1px solid #4a3a6e; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9em; margin: 6px 4px; transition: background 0.2s; }
+button.preset-btn:hover { background: #3d2b5e; }
+button.action-btn { background: #1a3a1a; color: #66bb6a; border: 1px solid #2a5a2a; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9em; margin: 6px 4px; transition: background 0.2s; }
+button.action-btn:hover { background: #2a4a2a; }
+button.action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.extremes-box { background: #111; border: 1px solid #333; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.extremes-box p { margin: 6px 0; font-family: 'Courier New', monospace; font-size: 0.92em; }
+.checkbox-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #bb86fc; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+.info-cell { background: #111; border: 1px solid #333; border-radius: 8px; padding: 12px; text-align: center; }
+.info-cell .label { font-size: 0.8em; color: #888; margin-bottom: 4px; }
+.info-cell .value { font-size: 1.4em; font-family: 'Courier New', monospace; color: #bb86fc; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Local Search Algorithms</h1>
+    <p>Interactive exploration of simulated annealing, random restarts, gradient optimization, and hill climbing</p>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab(0)">Simulated Annealing</div>
+    <div class="tab" onclick="showTab(1)">Random-Restart Hill Climbing</div>
+    <div class="tab" onclick="showTab(2)">Gradient Optimization</div>
+    <div class="tab" onclick="showTab(3)">Hill Climbing Landscape</div>
+</div>
+
+<div class="content">
+
+<!-- ==================== TAB 1: Simulated Annealing ==================== -->
+<div class="section active" id="sec0">
+    <div class="card">
+        <h3>Simulated Annealing — Acceptance Probability Calculator</h3>
+        <p style="margin-bottom:16px;">Simulated annealing decides whether to accept a worse neighbor state using the Boltzmann probability. Enter the state values and temperature to see the calculation.</p>
+
+        <div class="input-row">
+            <label>E(x) — current state value:</label>
+            <input type="number" id="sa-ex" value="10" step="any" oninput="updateSA()">
+        </div>
+        <div class="input-row">
+            <label>E(y) — neighbor value:</label>
+            <input type="number" id="sa-ey" value="7" step="any" oninput="updateSA()">
+        </div>
+        <div class="input-row">
+            <label>T — temperature:</label>
+            <input type="number" id="sa-t-input" value="2" step="0.1" min="0.01" oninput="updateSAFromInput()">
+        </div>
+
+        <button class="preset-btn" onclick="loadSAPreset()">Load Review Q3-13</button>
+
+        <div id="sa-steps" style="margin-top:16px;"></div>
+
+        <div class="big-result" id="sa-result"></div>
+    </div>
+
+    <div class="card">
+        <h3>P(accept) vs Temperature Curve</h3>
+        <canvas id="sa-canvas" width="700" height="300"></canvas>
+        <div class="slider-row">
+            <label>Temperature T:</label>
+            <input type="range" id="sa-t-slider" min="0.1" max="20" step="0.1" value="2" oninput="updateSAFromSlider()">
+            <span class="val" id="sa-t-val">T = 2.0</span>
+        </div>
+
+        <div class="extremes-box">
+            <p><span class="highlight">T &rarr; &infin;:</span> P &rarr; 1 <span style="color:#888;">(accept everything, pure random walk)</span></p>
+            <p><span class="highlight">T &rarr; 0:</span> P &rarr; 0 <span style="color:#888;">(accept nothing worse, pure hill climbing)</span></p>
+            <p><span class="highlight">T = |&Delta;E|:</span> P = e<sup>-1</sup> &asymp; 0.368 <span style="color:#888;">(sweet spot)</span></p>
+        </div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>Simulated annealing escapes local optima by sometimes accepting worse moves. High temperature = more exploration. The cooling schedule gradually reduces T so it settles into a good solution.</p>
+    </div>
+</div>
+
+<!-- ==================== TAB 2: Random-Restart Hill Climbing ==================== -->
+<div class="section" id="sec1">
+    <div class="card">
+        <h3>Random-Restart Hill Climbing — Geometric Distribution</h3>
+        <p style="margin-bottom:16px;">If each hill climbing run succeeds with probability p, how many runs do you need?</p>
+
+        <div class="slider-row">
+            <label>p (success probability):</label>
+            <input type="range" id="rr-p" min="0.01" max="1.0" step="0.01" value="0.2" oninput="updateRR()">
+            <span class="val" id="rr-p-val">p = 0.20</span>
+        </div>
+
+        <div id="rr-steps" style="margin-top:12px;"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0;">
+            <div class="big-result" id="rr-failures"></div>
+            <div class="big-result" id="rr-total"></div>
+        </div>
+
+        <h3 style="margin-top:20px;">Expected Total Moves</h3>
+        <div class="input-row">
+            <label>Avg moves per success:</label>
+            <input type="number" id="rr-success-moves" value="21" min="1" step="1" oninput="updateRR()">
+        </div>
+        <div class="input-row">
+            <label>Avg moves per failure:</label>
+            <input type="number" id="rr-fail-moves" value="3" min="1" step="1" oninput="updateRR()">
+        </div>
+
+        <div id="rr-moves-calc" style="margin-top:12px;"></div>
+        <div class="big-result" id="rr-total-moves"></div>
+
+        <div style="margin-top:12px;">
+            <button class="preset-btn" onclick="loadRRPreset()">Load Review Q3-14</button>
+            <button class="preset-btn" onclick="loadRR8Queens()">8-Queens (no sideways, p=0.14)</button>
+            <button class="preset-btn" onclick="loadRR8QueensSideways()">8-Queens (sideways, p=0.94)</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Probability of Success on Each Run</h3>
+        <canvas id="rr-canvas" width="700" height="250"></canvas>
+        <p style="text-align:center; color:#888; font-size:0.85em;">Bar k shows P(first success on run k) = (1-p)<sup>k-1</sup> &middot; p</p>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>This follows a geometric distribution. Each restart is independent with success probability p. If hill climbing succeeds 20% of the time, you expect 4 failures before the first success, meaning 5 total runs. This is why random restarts are powerful — even with low p, you don't need many tries.</p>
+    </div>
+</div>
+
+<!-- ==================== TAB 3: Gradient Optimization ==================== -->
+<div class="section" id="sec2">
+    <div class="card">
+        <h3>Gradient Optimization — Finding Minima</h3>
+        <p style="margin-bottom:16px;">Select a function and see how to find its minimum by setting the gradient to zero.</p>
+
+        <div class="input-row">
+            <label>Function f(x):</label>
+            <select id="grad-func" onchange="updateGrad()">
+                <option value="0">(x - 4)&sup2;</option>
+                <option value="1">(x - 2)&sup2; + 3</option>
+                <option value="2">x&sup2; - 6x + 9</option>
+                <option value="3">2x&sup2; - 8x + 1</option>
+            </select>
+        </div>
+
+        <button class="preset-btn" onclick="loadGradPreset()">Load Review Q3-15</button>
+
+        <div id="grad-steps" style="margin-top:16px;"></div>
+
+        <div class="big-result" id="grad-result"></div>
+    </div>
+
+    <div class="card">
+        <h3>Function Plot &amp; Tangent Line</h3>
+        <canvas id="grad-canvas" width="700" height="350"></canvas>
+        <div class="slider-row">
+            <label>Current x:</label>
+            <input type="range" id="grad-x-slider" min="-2" max="10" step="0.1" value="0" oninput="updateGradCanvas()">
+            <span class="val" id="grad-x-val">x = 0.0</span>
+        </div>
+        <div id="grad-tangent-info" style="text-align:center; margin-top:8px;"></div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>The gradient tells you the slope. To find the minimum, set the gradient to zero and solve. Gradient descent iteratively moves x in the direction that decreases f: x<sub>new</sub> = x - &alpha; &middot; df/dx.</p>
+    </div>
+</div>
+
+<!-- ==================== TAB 4: Hill Climbing Landscape ==================== -->
+<div class="section" id="sec3">
+    <div class="card">
+        <h3>Hill Climbing Landscape — Interactive Exploration</h3>
+        <p style="margin-bottom:16px;">Click anywhere on the landscape to place a starting point, then run hill climbing or random restarts.</p>
+
+        <canvas id="hc-canvas" width="700" height="400"></canvas>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0;">
+            <button class="action-btn" id="hc-run-btn" onclick="runHillClimbing()" disabled>Run Hill Climbing</button>
+            <button class="action-btn" id="hc-restart-btn" onclick="runRandomRestarts()">Run with Random Restarts</button>
+            <button class="preset-btn" onclick="resetHC()">Reset</button>
+            <div class="checkbox-row">
+                <input type="checkbox" id="hc-sideways">
+                <label for="hc-sideways" style="width:auto;">Allow sideways moves</label>
+            </div>
+        </div>
+
+        <div class="info-grid" id="hc-info">
+            <div class="info-cell">
+                <div class="label">Current Position</div>
+                <div class="value" id="hc-pos">—</div>
+            </div>
+            <div class="info-cell">
+                <div class="label">Current Value</div>
+                <div class="value" id="hc-val">—</div>
+            </div>
+            <div class="info-cell">
+                <div class="label">Best Found</div>
+                <div class="value" id="hc-best">—</div>
+            </div>
+            <div class="info-cell">
+                <div class="label">Restarts</div>
+                <div class="value" id="hc-restarts">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="why-box">
+        <h4>Why does this matter?</h4>
+        <p>Hill climbing moves to the best neighbor. It gets stuck at local maxima because all neighbors are worse. Random restarts solve this by trying different starting points — eventually one starts in the basin of the global maximum.</p>
+    </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ======================= Tab Switching =======================
+function showTab(idx) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('sec' + idx).classList.add('active');
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+}
+
+// ======================= TAB 1: Simulated Annealing =======================
+function updateSAFromSlider() {
+    const t = parseFloat(document.getElementById('sa-t-slider').value);
+    document.getElementById('sa-t-input').value = t.toFixed(1);
+    updateSA();
+}
+
+function updateSAFromInput() {
+    let t = parseFloat(document.getElementById('sa-t-input').value);
+    if (isNaN(t) || t < 0.01) t = 0.01;
+    if (t > 20) {
+        document.getElementById('sa-t-slider').value = 20;
+    } else {
+        document.getElementById('sa-t-slider').value = t;
+    }
+    updateSA();
+}
+
+function updateSA() {
+    const ex = parseFloat(document.getElementById('sa-ex').value) || 0;
+    const ey = parseFloat(document.getElementById('sa-ey').value) || 0;
+    const t = parseFloat(document.getElementById('sa-t-input').value) || 0.01;
+
+    const deltaE = ey - ex;
+    const ratio = deltaE / t;
+    const p = Math.exp(ratio);
+    const pClamped = Math.min(p, 1);
+
+    document.getElementById('sa-t-val').textContent = 'T = ' + t.toFixed(1);
+
+    let stepsHTML = '';
+    stepsHTML += `<div class="step"><span class="highlight">Step 1:</span> &Delta;E = E(y) - E(x) = ${ey} - ${ex} = <span class="highlight">${deltaE}</span></div>`;
+
+    if (deltaE > 0) {
+        stepsHTML += `<div class="step good-step"><span class="good">Step 2:</span> Since &Delta;E > 0, this is a <span class="good">BETTER</span> move &mdash; always accepted (P = 1)</div>`;
+        stepsHTML += `<div class="step"><span class="highlight">Step 3:</span> P(accept) = 1.0</div>`;
+        document.getElementById('sa-result').innerHTML = `P(accept) = 1.0 (100%) <span class="good">&#10004; Always Accept</span>`;
+    } else if (deltaE === 0) {
+        stepsHTML += `<div class="step"><span class="highlight">Step 2:</span> Since &Delta;E = 0, this is an <span class="highlight">EQUAL</span> move &mdash; P = 1</div>`;
+        stepsHTML += `<div class="step"><span class="highlight">Step 3:</span> P(accept) = 1.0</div>`;
+        document.getElementById('sa-result').innerHTML = `P(accept) = 1.0 (100%)`;
+    } else {
+        stepsHTML += `<div class="step bad-step"><span class="bad">Step 2:</span> Since &Delta;E < 0, this is a <span class="bad">WORSE</span> move</div>`;
+        stepsHTML += `<div class="step highlight-step"><span class="highlight">Step 3:</span> P(accept) = e<sup>&Delta;E/T</sup> = e<sup>(${deltaE}/${t.toFixed(1)})</sup> = e<sup>(${ratio.toFixed(4)})</sup> &asymp; <span class="highlight">${pClamped.toFixed(4)}</span></div>`;
+        document.getElementById('sa-result').innerHTML = `P(accept worse move) = ${pClamped.toFixed(4)} (${(pClamped * 100).toFixed(2)}%)`;
+    }
+
+    document.getElementById('sa-steps').innerHTML = stepsHTML;
+
+    drawSAChart(deltaE, t);
+}
+
+function drawSAChart(deltaE, currentT) {
+    const canvas = document.getElementById('sa-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 60, padR = 30, padT = 30, padB = 50;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Axes
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // Y-axis labels
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    for (let y = 0; y <= 1; y += 0.2) {
+        const py = padT + plotH - y * plotH;
+        ctx.fillText(y.toFixed(1), padL - 8, py + 4);
+        ctx.strokeStyle = '#222';
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+    }
+
+    // X-axis labels
+    ctx.textAlign = 'center';
+    for (let t = 0; t <= 20; t += 2) {
+        const px = padL + (t / 20) * plotW;
+        ctx.fillStyle = '#888';
+        ctx.fillText(t.toString(), px, padT + plotH + 20);
+        ctx.strokeStyle = '#222';
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+    }
+
+    // Axis titles
+    ctx.fillStyle = '#888';
+    ctx.font = '12px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('Temperature T', padL + plotW / 2, H - 5);
+    ctx.save();
+    ctx.translate(15, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('P(accept)', 0, 0);
+    ctx.restore();
+
+    // Draw curve only if deltaE < 0
+    if (deltaE < 0) {
+        ctx.strokeStyle = '#bb86fc';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let first = true;
+        for (let px = 0; px <= plotW; px++) {
+            const t = 0.1 + (px / plotW) * 19.9;
+            const p = Math.min(Math.exp(deltaE / t), 1);
+            const py = padT + plotH - p * plotH;
+            if (first) { ctx.moveTo(padL + px, py); first = false; }
+            else ctx.lineTo(padL + px, py);
+        }
+        ctx.stroke();
+
+        // Current T marker
+        const tNorm = (Math.min(Math.max(currentT, 0.1), 20) - 0.1) / 19.9;
+        const markerX = padL + tNorm * plotW;
+        const currentP = Math.min(Math.exp(deltaE / currentT), 1);
+        const markerY = padT + plotH - currentP * plotH;
+
+        // Vertical line
+        ctx.strokeStyle = '#ffb74d';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(markerX, padT);
+        ctx.lineTo(markerX, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Horizontal line to Y-axis
+        ctx.strokeStyle = '#ffb74d55';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, markerY);
+        ctx.lineTo(markerX, markerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dot at intersection
+        ctx.fillStyle = '#ffb74d';
+        ctx.beginPath();
+        ctx.arc(markerX, markerY, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#ffb74d';
+        ctx.font = 'bold 12px Courier New';
+        ctx.textAlign = 'left';
+        const labelX = markerX + 10;
+        const labelY = markerY - 10;
+        ctx.fillText(`T=${currentT.toFixed(1)}, P=${currentP.toFixed(4)}`, labelX > W - 200 ? markerX - 180 : labelX, labelY < 40 ? markerY + 20 : labelY);
+
+        // |ΔE| sweet spot line
+        const absDeltaE = Math.abs(deltaE);
+        if (absDeltaE >= 0.1 && absDeltaE <= 20) {
+            const sweetTNorm = (absDeltaE - 0.1) / 19.9;
+            const sweetX = padL + sweetTNorm * plotW;
+            const sweetP = Math.exp(-1);
+            const sweetY = padT + plotH - sweetP * plotH;
+            ctx.strokeStyle = '#66bb6a44';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 6]);
+            ctx.beginPath();
+            ctx.moveTo(sweetX, padT);
+            ctx.lineTo(sweetX, padT + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#66bb6a';
+            ctx.font = '10px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText(`T=|ΔE|=${absDeltaE}`, sweetX, padT - 5 > 10 ? padT - 5 : padT + 15);
+        }
+    } else {
+        // deltaE >= 0 — P is always 1
+        ctx.strokeStyle = '#66bb6a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const yLine = padT + plotH - 1 * plotH;
+        ctx.moveTo(padL, yLine);
+        ctx.lineTo(padL + plotW, yLine);
+        ctx.stroke();
+
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = 'bold 13px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('ΔE ≥ 0: Always accept (P = 1)', padL + plotW / 2, padT + plotH / 2);
+    }
+}
+
+function loadSAPreset() {
+    document.getElementById('sa-ex').value = 10;
+    document.getElementById('sa-ey').value = 7;
+    document.getElementById('sa-t-input').value = 2;
+    document.getElementById('sa-t-slider').value = 2;
+    updateSA();
+}
+
+// ======================= TAB 2: Random-Restart Hill Climbing =======================
+function updateRR() {
+    const p = parseFloat(document.getElementById('rr-p').value);
+    const successMoves = parseInt(document.getElementById('rr-success-moves').value) || 1;
+    const failMoves = parseInt(document.getElementById('rr-fail-moves').value) || 1;
+
+    document.getElementById('rr-p-val').textContent = 'p = ' + p.toFixed(2);
+
+    const failures = (1 - p) / p;
+    const totalRuns = 1 / p;
+
+    let stepsHTML = '';
+    stepsHTML += `<div class="step highlight-step"><span class="highlight">Step 1:</span> Expected failures before first success = (1 - p) / p = (1 - ${p.toFixed(2)}) / ${p.toFixed(2)} = ${(1 - p).toFixed(2)} / ${p.toFixed(2)} = <span class="highlight">${failures.toFixed(2)}</span></div>`;
+    stepsHTML += `<div class="step highlight-step"><span class="highlight">Step 2:</span> Expected total runs = 1 / p = 1 / ${p.toFixed(2)} = <span class="highlight">${totalRuns.toFixed(2)}</span></div>`;
+    document.getElementById('rr-steps').innerHTML = stepsHTML;
+
+    document.getElementById('rr-failures').innerHTML = `Expected Failures<br><span style="font-size:0.5em;color:#888;">before first success</span><br>${failures.toFixed(2)}`;
+    document.getElementById('rr-total').innerHTML = `Expected Total Runs<br><span style="font-size:0.5em;color:#888;">1/p</span><br>${totalRuns.toFixed(2)}`;
+
+    // Moves calculation
+    const totalMoves = failures * failMoves + successMoves;
+    let movesHTML = '';
+    movesHTML += `<div class="step highlight-step"><span class="highlight">Expected total moves</span> = failures &times; fail_moves + success_moves = ${failures.toFixed(2)} &times; ${failMoves} + ${successMoves} = <span class="highlight">${totalMoves.toFixed(1)}</span></div>`;
+    document.getElementById('rr-moves-calc').innerHTML = movesHTML;
+    document.getElementById('rr-total-moves').innerHTML = `Expected Total Moves = ${totalMoves.toFixed(1)}`;
+
+    drawRRChart(p);
+}
+
+function drawRRChart(p) {
+    const canvas = document.getElementById('rr-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 50, padR = 30, padT = 20, padB = 45;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const numBars = Math.min(Math.max(Math.ceil(3 / p), 6), 20);
+    const barWidth = plotW / (numBars + 1);
+    const gap = barWidth * 0.2;
+
+    // Find max probability for scaling
+    let maxP = p; // k=1 always has the highest probability
+
+    // Axes
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // Y-axis labels
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    const yScale = Math.min(1, maxP * 1.3);
+    for (let y = 0; y <= yScale; y += yScale / 5) {
+        const py = padT + plotH - (y / yScale) * plotH;
+        ctx.fillText(y.toFixed(2), padL - 8, py + 4);
+        ctx.strokeStyle = '#222';
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+    }
+
+    // Expected success run index
+    const expectedSuccess = Math.ceil(1 / p);
+
+    for (let k = 1; k <= numBars; k++) {
+        const prob = Math.pow(1 - p, k - 1) * p;
+        const barH = (prob / yScale) * plotH;
+        const x = padL + (k - 0.5) * barWidth;
+
+        // Color: runs before expected success are red (failures), the expected success run is green
+        if (k < expectedSuccess) {
+            ctx.fillStyle = '#ef535088';
+            ctx.strokeStyle = '#ef5350';
+        } else if (k === expectedSuccess) {
+            ctx.fillStyle = '#66bb6a88';
+            ctx.strokeStyle = '#66bb6a';
+        } else {
+            ctx.fillStyle = '#bb86fc44';
+            ctx.strokeStyle = '#bb86fc88';
+        }
+
+        ctx.fillRect(x - barWidth / 2 + gap, padT + plotH - barH, barWidth - gap * 2, barH);
+        ctx.strokeRect(x - barWidth / 2 + gap, padT + plotH - barH, barWidth - gap * 2, barH);
+
+        // Bar label
+        ctx.fillStyle = '#888';
+        ctx.font = '10px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(k.toString(), x, padT + plotH + 15);
+
+        // Probability on top
+        if (prob > 0.005) {
+            ctx.fillStyle = '#ccc';
+            ctx.font = '9px Courier New';
+            ctx.fillText(prob.toFixed(3), x, padT + plotH - barH - 4);
+        }
+    }
+
+    // X-axis label
+    ctx.fillStyle = '#888';
+    ctx.font = '12px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('Run Number k', padL + plotW / 2, H - 5);
+
+    // Legend
+    ctx.fillStyle = '#ef5350';
+    ctx.fillRect(padL + plotW - 200, padT + 5, 12, 12);
+    ctx.fillStyle = '#ccc';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'left';
+    ctx.fillText('Expected failures', padL + plotW - 183, padT + 15);
+
+    ctx.fillStyle = '#66bb6a';
+    ctx.fillRect(padL + plotW - 200, padT + 22, 12, 12);
+    ctx.fillStyle = '#ccc';
+    ctx.fillText('Expected success run', padL + plotW - 183, padT + 32);
+}
+
+function loadRRPreset() {
+    document.getElementById('rr-p').value = 0.2;
+    document.getElementById('rr-success-moves').value = 21;
+    document.getElementById('rr-fail-moves').value = 3;
+    updateRR();
+}
+
+function loadRR8Queens() {
+    document.getElementById('rr-p').value = 0.14;
+    document.getElementById('rr-success-moves').value = 21;
+    document.getElementById('rr-fail-moves').value = 3;
+    updateRR();
+}
+
+function loadRR8QueensSideways() {
+    document.getElementById('rr-p').value = 0.94;
+    document.getElementById('rr-success-moves').value = 21;
+    document.getElementById('rr-fail-moves').value = 3;
+    updateRR();
+}
+
+// ======================= TAB 3: Gradient Optimization =======================
+const gradFunctions = [
+    {
+        name: '(x - 4)²',
+        expanded: 'x² - 8x + 16',
+        derivative: '2(x - 4) = 2x - 8',
+        derivativeShort: '2(x - 4)',
+        solveStep: '2(x - 4) = 0',
+        minX: 4,
+        minVal: 0,
+        f: x => (x - 4) ** 2,
+        df: x => 2 * (x - 4),
+        domainMin: -2, domainMax: 10
+    },
+    {
+        name: '(x - 2)² + 3',
+        expanded: 'x² - 4x + 4 + 3 = x² - 4x + 7',
+        derivative: '2(x - 2) = 2x - 4',
+        derivativeShort: '2(x - 2)',
+        solveStep: '2(x - 2) = 0',
+        minX: 2,
+        minVal: 3,
+        f: x => (x - 2) ** 2 + 3,
+        df: x => 2 * (x - 2),
+        domainMin: -3, domainMax: 7
+    },
+    {
+        name: 'x² - 6x + 9',
+        expanded: 'x² - 6x + 9 = (x - 3)²',
+        derivative: '2(x - 3) = 2x - 6',
+        derivativeShort: '2(x - 3)',
+        solveStep: '2(x - 3) = 0',
+        minX: 3,
+        minVal: 0,
+        f: x => x ** 2 - 6 * x + 9,
+        df: x => 2 * x - 6,
+        domainMin: -2, domainMax: 8
+    },
+    {
+        name: '2x² - 8x + 1',
+        expanded: '2x² - 8x + 1 = 2(x² - 4x) + 1 = 2(x - 2)² - 7',
+        derivative: '4x - 8 = 4(x - 2)',
+        derivativeShort: '4(x - 2)',
+        solveStep: '4(x - 2) = 0',
+        minX: 2,
+        minVal: -7,
+        f: x => 2 * x ** 2 - 8 * x + 1,
+        df: x => 4 * x - 8,
+        domainMin: -2, domainMax: 6
+    }
+];
+
+function updateGrad() {
+    const idx = parseInt(document.getElementById('grad-func').value);
+    const fn = gradFunctions[idx];
+
+    let stepsHTML = '';
+    stepsHTML += `<div class="step"><span class="highlight">Step 1:</span> f(x) = ${fn.name}</div>`;
+    stepsHTML += `<div class="step"><span class="highlight">Step 2:</span> Expand: f(x) = ${fn.expanded}</div>`;
+    stepsHTML += `<div class="step"><span class="highlight">Step 3:</span> Derivative: df/dx = ${fn.derivative}</div>`;
+    stepsHTML += `<div class="step highlight-step"><span class="highlight">Step 4:</span> Set gradient to zero: ${fn.solveStep}</div>`;
+    stepsHTML += `<div class="step good-step"><span class="good">Step 5:</span> Solve: x = <span class="good">${fn.minX}</span></div>`;
+    stepsHTML += `<div class="step good-step"><span class="good">Step 6:</span> Minimum value: f(${fn.minX}) = <span class="good">${fn.minVal}</span></div>`;
+    document.getElementById('grad-steps').innerHTML = stepsHTML;
+
+    document.getElementById('grad-result').innerHTML = `Minimum at x = ${fn.minX}, f(${fn.minX}) = ${fn.minVal}`;
+
+    // Update slider range
+    const slider = document.getElementById('grad-x-slider');
+    slider.min = fn.domainMin;
+    slider.max = fn.domainMax;
+    slider.value = fn.domainMin;
+
+    updateGradCanvas();
+}
+
+function updateGradCanvas() {
+    const idx = parseInt(document.getElementById('grad-func').value);
+    const fn = gradFunctions[idx];
+    const currentX = parseFloat(document.getElementById('grad-x-slider').value);
+
+    document.getElementById('grad-x-val').textContent = 'x = ' + currentX.toFixed(1);
+
+    const canvas = document.getElementById('grad-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 60, padR = 30, padT = 30, padB = 50;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const xMin = fn.domainMin;
+    const xMax = fn.domainMax;
+
+    // Find y range
+    let yMin = Infinity, yMax = -Infinity;
+    for (let px = 0; px <= plotW; px++) {
+        const x = xMin + (px / plotW) * (xMax - xMin);
+        const y = fn.f(x);
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+    }
+    const yPad = (yMax - yMin) * 0.1;
+    yMin -= yPad;
+    yMax += yPad;
+
+    function toScreenX(x) { return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+    function toScreenY(y) { return padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH; }
+
+    // Grid
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1;
+
+    // Y-axis grid & labels
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    const yStep = (yMax - yMin) / 5;
+    for (let i = 0; i <= 5; i++) {
+        const y = yMin + i * yStep;
+        const sy = toScreenY(y);
+        ctx.beginPath();
+        ctx.moveTo(padL, sy);
+        ctx.lineTo(padL + plotW, sy);
+        ctx.stroke();
+        ctx.fillText(y.toFixed(1), padL - 8, sy + 4);
+    }
+
+    // X-axis grid & labels
+    ctx.textAlign = 'center';
+    const xStep = (xMax - xMin) / 6;
+    for (let i = 0; i <= 6; i++) {
+        const x = xMin + i * xStep;
+        const sx = toScreenX(x);
+        ctx.beginPath();
+        ctx.moveTo(sx, padT);
+        ctx.lineTo(sx, padT + plotH);
+        ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText(x.toFixed(1), sx, padT + plotH + 20);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#888';
+    ctx.font = '12px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('x', padL + plotW / 2, H - 5);
+    ctx.save();
+    ctx.translate(15, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('f(x)', 0, 0);
+    ctx.restore();
+
+    // Draw function
+    ctx.strokeStyle = '#bb86fc';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let first = true;
+    for (let px = 0; px <= plotW; px++) {
+        const x = xMin + (px / plotW) * (xMax - xMin);
+        const y = fn.f(x);
+        const sx = padL + px;
+        const sy = toScreenY(y);
+        if (first) { ctx.moveTo(sx, sy); first = false; }
+        else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Mark minimum with a star
+    const starX = toScreenX(fn.minX);
+    const starY = toScreenY(fn.minVal);
+    drawStar(ctx, starX, starY, 10, 5, '#66bb6a');
+    ctx.fillStyle = '#66bb6a';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Min (${fn.minX}, ${fn.minVal})`, starX, starY + 20);
+
+    // Tangent line at minimum (flat)
+    ctx.strokeStyle = '#66bb6a44';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(toScreenX(fn.minX - 2), starY);
+    ctx.lineTo(toScreenX(fn.minX + 2), starY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Current x tangent line
+    const currY = fn.f(currentX);
+    const currDf = fn.df(currentX);
+    const currSX = toScreenX(currentX);
+    const currSY = toScreenY(currY);
+
+    // Draw tangent line
+    const tangentLen = 2;
+    const tx1 = currentX - tangentLen;
+    const ty1 = currY - tangentLen * currDf;
+    const tx2 = currentX + tangentLen;
+    const ty2 = currY + tangentLen * currDf;
+
+    ctx.strokeStyle = '#ffb74d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    // Clamp to plot area
+    ctx.moveTo(Math.max(padL, toScreenX(tx1)), Math.max(padT, Math.min(padT + plotH, toScreenY(ty1))));
+    ctx.lineTo(Math.min(padL + plotW, toScreenX(tx2)), Math.max(padT, Math.min(padT + plotH, toScreenY(ty2))));
+    ctx.stroke();
+
+    // Current point
+    ctx.fillStyle = '#ffb74d';
+    ctx.beginPath();
+    ctx.arc(currSX, currSY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label
+    ctx.fillStyle = '#ffb74d';
+    ctx.font = 'bold 11px Courier New';
+    ctx.textAlign = 'left';
+    const lblX = currSX + 12;
+    const lblY = currSY - 12;
+    ctx.fillText(`x=${currentX.toFixed(1)}, f=${currY.toFixed(2)}`, lblX > W - 180 ? currSX - 170 : lblX, lblY < padT + 15 ? currSY + 20 : lblY);
+
+    // Gradient descent direction arrow
+    const arrowDir = currDf > 0 ? -1 : currDf < 0 ? 1 : 0;
+
+    // Tangent info
+    let infoHTML = '';
+    infoHTML += `<span style="font-family:'Courier New',monospace;">df/dx at x=${currentX.toFixed(1)} = <span class="highlight">${currDf.toFixed(4)}</span></span>`;
+    if (arrowDir !== 0) {
+        infoHTML += ` &nbsp; <span style="font-size:1.3em;">${arrowDir > 0 ? '&rarr;' : '&larr;'}</span> <span style="color:#888;">descent direction: move ${arrowDir > 0 ? 'right (+x)' : 'left (-x)'}</span>`;
+    } else {
+        infoHTML += ` &nbsp; <span class="good">At the minimum! Gradient = 0</span>`;
+    }
+    document.getElementById('grad-tangent-info').innerHTML = infoHTML;
+
+    // Draw arrow on canvas for descent direction
+    if (arrowDir !== 0) {
+        const arrowStartX = currSX;
+        const arrowEndX = currSX + arrowDir * 40;
+        const arrowY = currSY - 25;
+        ctx.strokeStyle = '#66bb6a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(arrowStartX, arrowY);
+        ctx.lineTo(arrowEndX, arrowY);
+        ctx.lineTo(arrowEndX - arrowDir * 8, arrowY - 5);
+        ctx.moveTo(arrowEndX, arrowY);
+        ctx.lineTo(arrowEndX - arrowDir * 8, arrowY + 5);
+        ctx.stroke();
+        ctx.fillStyle = '#66bb6a';
+        ctx.font = '10px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('descent', (arrowStartX + arrowEndX) / 2, arrowY - 8);
+    }
+}
+
+function drawStar(ctx, cx, cy, outerR, points, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : outerR * 0.4;
+        const angle = (Math.PI * i) / points - Math.PI / 2;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+}
+
+function loadGradPreset() {
+    document.getElementById('grad-func').value = 0;
+    updateGrad();
+}
+
+// ======================= TAB 4: Hill Climbing Landscape =======================
+const hcXMin = 0, hcXMax = 12;
+
+function hcFunction(x) {
+    return Math.sin(x) * (x / 3) + Math.cos(2 * x) * 2 + 5;
+}
+
+// Precompute local and global maxima
+function findHCMaxima() {
+    const step = 0.001;
+    const maxima = [];
+    let prevSlope = 0;
+    for (let x = hcXMin + step; x < hcXMax - step; x += step) {
+        const slope = hcFunction(x + step) - hcFunction(x);
+        if (prevSlope > 0 && slope <= 0) {
+            // Local max found
+            maxima.push({ x: x, y: hcFunction(x) });
+        }
+        prevSlope = slope;
+    }
+    // Find global max
+    let globalIdx = 0;
+    for (let i = 1; i < maxima.length; i++) {
+        if (maxima[i].y > maxima[globalIdx].y) globalIdx = i;
+    }
+    return { maxima, globalIdx };
+}
+
+const hcMaximaData = findHCMaxima();
+
+let hcCurrentX = null;
+let hcBestVal = -Infinity;
+let hcBestX = null;
+let hcRestartCount = 0;
+let hcAnimating = false;
+let hcTrail = [];
+
+function drawHCCanvas(highlightX, highlightTrail) {
+    const canvas = document.getElementById('hc-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 50, padR = 30, padT = 40, padB = 45;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Find y range
+    let yMin = Infinity, yMax = -Infinity;
+    for (let px = 0; px <= plotW; px++) {
+        const x = hcXMin + (px / plotW) * (hcXMax - hcXMin);
+        const y = hcFunction(x);
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+    }
+    const yPad = (yMax - yMin) * 0.12;
+    yMin -= yPad;
+    yMax += yPad;
+
+    function toSX(x) { return padL + ((x - hcXMin) / (hcXMax - hcXMin)) * plotW; }
+    function toSY(y) { return padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH; }
+    function fromSX(sx) { return hcXMin + ((sx - padL) / plotW) * (hcXMax - hcXMin); }
+
+    // Grid
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#888';
+    ctx.font = '11px Segoe UI';
+    ctx.textAlign = 'right';
+    const yStep = (yMax - yMin) / 5;
+    for (let i = 0; i <= 5; i++) {
+        const y = yMin + i * yStep;
+        const sy = toSY(y);
+        ctx.beginPath();
+        ctx.moveTo(padL, sy);
+        ctx.lineTo(padL + plotW, sy);
+        ctx.stroke();
+        ctx.fillText(y.toFixed(1), padL - 8, sy + 4);
+    }
+    ctx.textAlign = 'center';
+    for (let x = 0; x <= 12; x += 2) {
+        const sx = toSX(x);
+        ctx.beginPath();
+        ctx.moveTo(sx, padT);
+        ctx.lineTo(sx, padT + plotH);
+        ctx.stroke();
+        ctx.fillStyle = '#888';
+        ctx.fillText(x.toString(), sx, padT + plotH + 20);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#444';
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#888';
+    ctx.font = '12px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText('x', padL + plotW / 2, H - 5);
+
+    // Draw landscape (filled)
+    ctx.beginPath();
+    ctx.moveTo(padL, padT + plotH);
+    for (let px = 0; px <= plotW; px++) {
+        const x = hcXMin + (px / plotW) * (hcXMax - hcXMin);
+        const y = hcFunction(x);
+        ctx.lineTo(padL + px, toSY(y));
+    }
+    ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = '#1a1a3e';
+    ctx.fill();
+
+    // Draw curve
+    ctx.strokeStyle = '#bb86fc';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let first = true;
+    for (let px = 0; px <= plotW; px++) {
+        const x = hcXMin + (px / plotW) * (hcXMax - hcXMin);
+        const y = hcFunction(x);
+        if (first) { ctx.moveTo(padL + px, toSY(y)); first = false; }
+        else ctx.lineTo(padL + px, toSY(y));
+    }
+    ctx.stroke();
+
+    // Mark maxima
+    const { maxima, globalIdx } = hcMaximaData;
+    for (let i = 0; i < maxima.length; i++) {
+        const mx = toSX(maxima[i].x);
+        const my = toSY(maxima[i].y);
+        if (i === globalIdx) {
+            ctx.fillStyle = '#66bb6a';
+            ctx.font = 'bold 11px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('GLOBAL MAX', mx, my - 18);
+            drawStar(ctx, mx, my - 6, 8, 5, '#66bb6a');
+        } else {
+            ctx.fillStyle = '#ffb74d';
+            ctx.font = 'bold 10px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('LOCAL MAX', mx, my - 14);
+            ctx.beginPath();
+            ctx.arc(mx, my - 4, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    // Draw trail
+    if (highlightTrail && highlightTrail.length > 1) {
+        ctx.strokeStyle = '#ffb74d66';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toSX(highlightTrail[0]), toSY(hcFunction(highlightTrail[0])));
+        for (let i = 1; i < highlightTrail.length; i++) {
+            ctx.lineTo(toSX(highlightTrail[i]), toSY(hcFunction(highlightTrail[i])));
+        }
+        ctx.stroke();
+    }
+
+    // Draw current point
+    if (highlightX !== null && highlightX !== undefined) {
+        const hx = toSX(highlightX);
+        const hy = toSY(hcFunction(highlightX));
+        ctx.fillStyle = '#ff5252';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    // Best found marker
+    if (hcBestX !== null) {
+        const bx = toSX(hcBestX);
+        const by = toSY(hcBestVal);
+        ctx.strokeStyle = '#66bb6a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, 12, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    // Click instruction
+    if (hcCurrentX === null && !hcAnimating) {
+        ctx.fillStyle = '#888';
+        ctx.font = '14px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('Click anywhere on the landscape to place a starting point', W / 2, padT + plotH / 2);
+    }
+
+    // Store conversion functions on canvas for click handler
+    canvas._fromSX = fromSX;
+    canvas._padL = padL;
+    canvas._padR = padR;
+    canvas._plotW = plotW;
+}
+
+// Click handler
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('hc-canvas');
+    canvas.addEventListener('click', function(e) {
+        if (hcAnimating) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const scaleX = canvas.width / rect.width;
+        const canvasX = clickX * scaleX;
+
+        const padL = 50, padR = 30;
+        const plotW = canvas.width - padL - padR;
+
+        if (canvasX < padL || canvasX > padL + plotW) return;
+
+        const x = hcXMin + ((canvasX - padL) / plotW) * (hcXMax - hcXMin);
+        hcCurrentX = Math.max(hcXMin, Math.min(hcXMax, x));
+        hcTrail = [hcCurrentX];
+
+        document.getElementById('hc-run-btn').disabled = false;
+        updateHCInfo();
+        drawHCCanvas(hcCurrentX, hcTrail);
+    });
+});
+
+function updateHCInfo() {
+    if (hcCurrentX !== null) {
+        document.getElementById('hc-pos').textContent = hcCurrentX.toFixed(2);
+        document.getElementById('hc-val').textContent = hcFunction(hcCurrentX).toFixed(4);
+    } else {
+        document.getElementById('hc-pos').textContent = '—';
+        document.getElementById('hc-val').textContent = '—';
+    }
+    if (hcBestX !== null) {
+        document.getElementById('hc-best').textContent = hcBestVal.toFixed(4);
+    } else {
+        document.getElementById('hc-best').textContent = '—';
+    }
+    document.getElementById('hc-restarts').textContent = hcRestartCount.toString();
+}
+
+function runHillClimbing() {
+    if (hcCurrentX === null || hcAnimating) return;
+    hcAnimating = true;
+    document.getElementById('hc-run-btn').disabled = true;
+    document.getElementById('hc-restart-btn').disabled = true;
+
+    const allowSideways = document.getElementById('hc-sideways').checked;
+    const stepSize = 0.05;
+    let x = hcCurrentX;
+
+    function step() {
+        const current = hcFunction(x);
+        const left = x - stepSize >= hcXMin ? hcFunction(x - stepSize) : -Infinity;
+        const right = x + stepSize <= hcXMax ? hcFunction(x + stepSize) : -Infinity;
+
+        let bestNeighbor = current;
+        let bestX = x;
+
+        if (right > bestNeighbor) { bestNeighbor = right; bestX = x + stepSize; }
+        if (left > bestNeighbor) { bestNeighbor = left; bestX = x - stepSize; }
+
+        // sideways: also accept equal
+        if (allowSideways) {
+            if (right >= current && right >= left && bestX === x) {
+                if (right === current) { bestX = x + stepSize; bestNeighbor = right; }
+            }
+            if (left >= current && left > right && bestX === x) {
+                if (left === current) { bestX = x - stepSize; bestNeighbor = left; }
+            }
+        }
+
+        if (bestX === x || (!allowSideways && bestNeighbor <= current) || (allowSideways && bestNeighbor < current)) {
+            // Stuck at local maximum
+            const finalVal = hcFunction(x);
+            if (finalVal > hcBestVal) {
+                hcBestVal = finalVal;
+                hcBestX = x;
+            }
+            hcCurrentX = x;
+            hcAnimating = false;
+            document.getElementById('hc-run-btn').disabled = false;
+            document.getElementById('hc-restart-btn').disabled = false;
+            updateHCInfo();
+            drawHCCanvas(x, hcTrail);
+            return;
+        }
+
+        x = Math.max(hcXMin, Math.min(hcXMax, bestX));
+        hcTrail.push(x);
+        hcCurrentX = x;
+        updateHCInfo();
+        drawHCCanvas(x, hcTrail);
+        requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+}
+
+function runRandomRestarts() {
+    if (hcAnimating) return;
+    hcAnimating = true;
+    document.getElementById('hc-run-btn').disabled = true;
+    document.getElementById('hc-restart-btn').disabled = true;
+
+    const allowSideways = document.getElementById('hc-sideways').checked;
+    const stepSize = 0.05;
+    const numRestarts = 8;
+    let restartIdx = 0;
+
+    function doOneRestart() {
+        if (restartIdx >= numRestarts) {
+            hcAnimating = false;
+            document.getElementById('hc-run-btn').disabled = (hcCurrentX === null);
+            document.getElementById('hc-restart-btn').disabled = false;
+            updateHCInfo();
+            drawHCCanvas(hcCurrentX, hcTrail);
+            return;
+        }
+
+        // Random starting point
+        let x = hcXMin + Math.random() * (hcXMax - hcXMin);
+        hcCurrentX = x;
+        hcTrail = [x];
+        hcRestartCount++;
+
+        function step() {
+            const current = hcFunction(x);
+            const left = x - stepSize >= hcXMin ? hcFunction(x - stepSize) : -Infinity;
+            const right = x + stepSize <= hcXMax ? hcFunction(x + stepSize) : -Infinity;
+
+            let bestNeighbor = current;
+            let bestX = x;
+
+            if (right > bestNeighbor) { bestNeighbor = right; bestX = x + stepSize; }
+            if (left > bestNeighbor) { bestNeighbor = left; bestX = x - stepSize; }
+
+            if (allowSideways) {
+                if (right >= current && right >= left && bestX === x) {
+                    if (right === current) { bestX = x + stepSize; bestNeighbor = right; }
+                }
+                if (left >= current && left > right && bestX === x) {
+                    if (left === current) { bestX = x - stepSize; bestNeighbor = left; }
+                }
+            }
+
+            if (bestX === x || (!allowSideways && bestNeighbor <= current) || (allowSideways && bestNeighbor < current)) {
+                const finalVal = hcFunction(x);
+                if (finalVal > hcBestVal) {
+                    hcBestVal = finalVal;
+                    hcBestX = x;
+                }
+                hcCurrentX = x;
+                updateHCInfo();
+                drawHCCanvas(x, hcTrail);
+
+                restartIdx++;
+                setTimeout(doOneRestart, 400);
+                return;
+            }
+
+            x = Math.max(hcXMin, Math.min(hcXMax, bestX));
+            hcTrail.push(x);
+            hcCurrentX = x;
+            updateHCInfo();
+            drawHCCanvas(x, hcTrail);
+            requestAnimationFrame(step);
+        }
+
+        updateHCInfo();
+        drawHCCanvas(x, hcTrail);
+        setTimeout(() => requestAnimationFrame(step), 200);
+    }
+
+    doOneRestart();
+}
+
+function resetHC() {
+    hcCurrentX = null;
+    hcBestVal = -Infinity;
+    hcBestX = null;
+    hcRestartCount = 0;
+    hcAnimating = false;
+    hcTrail = [];
+    document.getElementById('hc-run-btn').disabled = true;
+    document.getElementById('hc-restart-btn').disabled = false;
+    updateHCInfo();
+    drawHCCanvas(null, []);
+}
+
+// ======================= Initialization =======================
+document.addEventListener('DOMContentLoaded', function() {
+    updateSA();
+    updateRR();
+    updateGrad();
+    drawHCCanvas(null, []);
+});
+</script>
+</body>
+</html>

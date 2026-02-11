@@ -1,0 +1,848 @@
+[00:00] Okay, so I apologize that I forgot to start recording earlier.
+[00:04] We've been recapping linear regression.
+[00:06] Nothing that I've said so far wasn't covered in the last lecture, so we should be okay.
+[00:10] But then just to recap the last one minute or so.
+[00:14] We're fitting the closest points along the vertical direction to this plane.
+[00:20] We minimize the sum of the squares of these vertical distances.
+[00:24] And we find the closest fit plane.
+[00:28] In this D-plus space, there's D coordinates here.
+[00:32] And there's an offset, so there's D-plus-1 coordinates here.
+[00:36] And we're using this matrix notation to describe all of this.
+[00:40] Okay.
+[00:42] Right.
+[00:44] So, you know, we defined, you know, I've already said this, but in this matrix notation,
+[00:50] we define the error function where we take this list,
+[00:56] so this is n, you know, this is a column vector of size n.
+[01:00] And I can define the residual error as a vector to just be the difference of this x matrix times beta.
+[01:08] This list of unknown coefficients.
+[01:10] This is the error as a function of beta.
+[01:12] Okay.
+[01:14] And then if I just sum the squares of all the elements of this,
+[01:18] or equivalently, I just dot this thing into itself.
+[01:22] That is my error function that I'm seeking to minimize.
+[01:26] Okay.
+[01:28] Right.
+[01:30] So then this was the optimal solution.
+[01:34] I'm just recapping things that we did last time still.
+[01:38] Right. We say, okay, I want to use calculus and take a derivative.
+[01:40] I actually need to take a gradient because beta has, there's a bunch of different beta parameters.
+[01:46] Right. There's a bunch of different unknowns.
+[01:48] There's D-plus-1 of them.
+[01:50] So I differentiate with respect to each one of them.
+[01:54] Now there's a shorthand that I can use to do this.
+[01:56] I can do it all at the same time.
+[01:58] So I expand this out.
+[02:00] Right. I go back here.
+[02:02] And I use this formula for E.
+[02:06] And then I just write it all out.
+[02:08] I get y transpose y.
+[02:10] I get two beta x transpose y.
+[02:14] And then I get this term.
+[02:16] This term right here is actually independent of beta.
+[02:20] So it disappears when I differentiate.
+[02:22] This is linear in beta.
+[02:24] So I'm just going to get minus two x transpose y.
+[02:28] And over here, technically, I'm going to get one derivative where I differentiate this.
+[02:32] Plus another derivative where I differentiate that.
+[02:34] That's just using the chain rule.
+[02:36] Okay.
+[02:38] But because this thing is symmetric, I can be because this thing, it doesn't matter.
+[02:42] Whether I do it this way or take the transpose, I can actually take twice this.
+[02:46] Okay.
+[02:48] If you don't see how that works, write it out in components and you can verify.
+[02:52] That's exactly how this works.
+[02:56] So now I just have to solve for beta.
+[02:58] So when I set this equal to zero.
+[03:00] Oh yeah, I forgot to mention.
+[03:02] I'm going to insert this hat.
+[03:04] Hat means an estimate.
+[03:06] Right. I'm going to solve for an estimate of this beta.
+[03:08] So when I do this, I get this.
+[03:10] Right. This is the equation.
+[03:12] And I get, I've just rearranged this.
+[03:14] I pull this over here, cancel the two.
+[03:16] Pull this over to here, cancel the two.
+[03:18] And I need to multiply by the inverse of this matrix.
+[03:22] And when I do that, I get my estimate beta hat.
+[03:26] This is my estimate. This is the solution, the closed form optimal solution for linear regression.
+[03:30] If you remember from calculus, this, technically, all I've done is proven that it's a stationary point.
+[03:36] Right. I have not proven that it's a, that it's a minimum.
+[03:40] Right. But there are no maximum in this because this is a sum of squares.
+[03:44] Right. So it must be shaped like this.
+[03:46] Right. So it has no, it has no maximal points.
+[03:48] So I don't need to look at secondary evatives to know that this is actually a global minimum.
+[03:54] That I found not a global maximum.
+[03:56] Okay. If with more complicated objective functions, you would actually need to do some additional analysis.
+[04:00] Of the second derivative to make sure that, oh, I don't accidentally have a negative second derivative.
+[04:06] That would be bad. That would mean I've accidentally found the worst case error.
+[04:10] I need to find the minimum error and not the maximum error.
+[04:12] We don't have to worry about that here because it's just quadratic.
+[04:16] There's only one minimum.
+[04:18] Now there's only one optimal point and it is a global minimum.
+[04:22] Okay. So I'm going to do a little bit of the same thing.
+[04:24] There's only one optimal point and it is a global minimum.
+[04:28] Okay.
+[04:30] Right. If this derivation, if you struggle following this derivation,
+[04:34] the book on mathematical methods, which is free online, you can find it.
+[04:38] I forget who the authors are. It's on the syllabus.
+[04:40] Go brush up on your calculus, refresh your memory, see if you can redribe this.
+[04:44] This is pretty foundational stuff for machine learning.
+[04:48] It's not hard, but if you haven't seen it since freshman year or whatever,
+[04:52] it's going to feel a little bit challenging.
+[04:56] Go back and review that material.
+[04:58] Okay.
+[05:00] So one of the other things that we did, recall the original form of the equations that we were optimizing,
+[05:06] that we were solving. It was this y equals x beta.
+[05:10] When we plug in beta hat to this equation, this was our solution for beta hat.
+[05:16] And we called this entire thing here, the hat matrix,
+[05:20] because it's just what we get when I plug in a hat here.
+[05:24] And it is the thing that gives me the hat or the estimate for y.
+[05:30] Right.
+[05:32] So it's telling me what is the response?
+[05:34] How does y respond?
+[05:36] What's my estimate for the response?
+[05:38] Okay. So that's the hat matrix.
+[05:40] Okay.
+[05:42] Hat always means estimate.
+[05:44] Okay. It's an s.
+[05:46] Now, in general, there's more than one way to estimate something.
+[05:50] Okay. So sometimes you'll need additional little labels on your hats.
+[05:54] Right.
+[05:56] We're going to talk about more than one way to tune a regression estimate
+[06:00] to get slightly better performance.
+[06:02] So you might need to say things like y hat.
+[06:06] You know, I'm going to give it a name with a,
+[06:10] we're going to talk about some different estimators that we might use.
+[06:12] Later that are slightly different than the one that we just discussed.
+[06:16] So I might say, oh, I have y subscript l1.
+[06:20] I'll tell you what that is later.
+[06:22] And y hat subscript l2.
+[06:24] And I might try to compare these estimates.
+[06:26] Okay. But a hat just always means I used some well-defined procedure
+[06:30] that I can reference elsewhere in my document,
+[06:32] either in my PDF or in my notebook.
+[06:34] Hat means that is a final estimate that I've obtained
+[06:38] that has some clear definition.
+[06:40] So I'm going to go back and look at, you know, prior work,
+[06:44] you will understand where that estimate came from.
+[06:46] Okay. So that's what hat always is.
+[06:48] So this is the most basic estimate.
+[06:50] This is the bare linear regression estimate.
+[06:52] This is the hat matrix.
+[06:54] And this is the hat, you know,
+[06:56] this is the estimate that you get for linear regression.
+[06:58] Okay. And we also talked briefly about what the entries of H mean.
+[07:04] I'll talk about this a little bit more, I think, next class.
+[07:06] But basically, H ij is the rate at which the i fitted value changes
+[07:10] as we vary the jth observation.
+[07:12] Okay. So the diagonal entries are called leverage, I think,
+[07:18] and then the off diagonals are called influence.
+[07:20] I'll talk about this a little bit more next class.
+[07:24] Okay. So we already saw one geometric interpretation.
+[07:28] Yes, question.
+[07:30] Uh-huh.
+[07:32] Yeah, that's a great question.
+[07:34] Thanks. Sorry. I somehow buried the chat window.
+[07:44] Yeah, I'm not seeing the chat.
+[07:46] So can somebody, if you have a question, please unmute yourself and ask it.
+[07:52] So the question was, what if x transpose x does not have an inverse?
+[07:56] I will get to that on the next slide.
+[07:58] So, um, I'll come back to that question. That's a great question.
+[08:02] Um, okay. So, um, another geometric interpretation of this hat matrix is.
+[08:10] If I look at the space spanned by all these features that we have that we're trying to fit.
+[08:14] x1, x2, and so on.
+[08:16] Then y hat is like the projection down into this space spanned by these features.
+[08:24] Okay. So we can see if I look at the equations that we have, right?
+[08:28] I have like, uh, this was the optimality condition that we used to solve after I canceled the twos.
+[08:34] It looked something like this.
+[08:36] A hat. This was my condition.
+[08:38] I can factor out this x transpose.
+[08:42] Right.
+[08:44] And, um, multiply through by minus one.
+[08:48] I get minus minus one.
+[08:50] I get minus x beta hat equals zero.
+[08:54] But this is the same.
+[08:56] Excuse me.
+[08:58] As saying that x is orthogonal or perpendicular to y minus.
+[09:04] x beta hat.
+[09:06] But what is x beta hat?
+[09:08] x beta hat is exactly what?
+[09:12] What is x beta hat?
+[09:16] What is x beta hat?
+[09:18] Y hat. Yeah. Exactly. It's just y hat.
+[09:22] Right. So if I subtract my estimate for it, um,
+[09:26] then that difference is in the kernel of x.
+[09:30] Okay. It's annihilated by x.
+[09:32] Okay. So that's another geometric interpretation.
+[09:36] Okay.
+[09:38] Now, um,
+[09:40] in going through this derivation quickly, uh, we skipped a few, uh,
+[09:44] we skipped a few subtleties.
+[09:46] Okay.
+[09:48] Um, and the very first one, as somebody asked online, um,
+[09:52] what if x transpose x is not invertible?
+[09:56] Okay. Um,
+[09:58] let's think about that case.
+[10:00] What are some examples when x transpose x would not be invertible?
+[10:04] So I've got a bunch of features.
+[10:08] What, what would be an example when x transpose x is not invertible?
+[10:12] So here's y.
+[10:14] And then I have some features x1, x2, x3.
+[10:18] Right. Um, so, you know, y is like 1, 7, 19.
+[10:24] Right. What, what's an example where x would not be invertible?
+[10:38] The x matrix.
+[10:48] So what is invertibility of a matrix require?
+[11:00] Does anybody remember?
+[11:06] Anybody on the chat?
+[11:08] Anybody, I cannot see the chat because after all of that, uh,
+[11:12] it's not letting me, uh, wait, no, here we go.
+[11:16] No, I managed to, okay, I managed to open the chat.
+[11:20] Um, not full column rank.
+[11:22] Yes. That's correct.
+[11:24] You can unmute yourself, please, um, and say something.
+[11:28] So yeah, that's right. Not full column rank.
+[11:30] So an example might be one of my features.
+[11:32] Let's say, let's say this is one of my features.
+[11:34] It's just x2 is just twice x1.
+[11:36] Okay. This, this sounds dumb.
+[11:38] Like, why would you collect that as a feature?
+[11:40] Right. Well, this happens a lot in real world data sets.
+[11:44] Right. Let me give you an example.
+[11:46] Like 12 hour versus 24 hour time or something.
+[11:48] Right. Like maybe, maybe there's two different columns for those two times.
+[11:52] At the same time.
+[11:54] It's exactly the same time.
+[11:56] Right. So you have the 12 hour time and then an AM and a PM.
+[12:02] Or the 24 hour time. Well, guess what?
+[12:06] Like, uh, you know, one, like if AM and PM is like zero or one,
+[12:12] it's going to be like 12 times AM PM bullion.
+[12:18] Plus the 12 hour time is the 24 hour time.
+[12:24] Right. So that's going to be, that's going to be some columns.
+[12:30] That's going to be a set of three columns, which have a linear relationship between them.
+[12:34] The rank is not going to be full rank. Okay.
+[12:38] So you're going to go in, you're going to try to invert this matrix and you're going to go, oh, no, there's a problem.
+[12:42] It's not, you know, I can't invert this matrix.
+[12:44] I got an error or something. Right.
+[12:46] So whenever, um, there's a rank deficiency,
+[12:50] whenever there's a linear relationship between the columns.
+[12:54] Okay. Then this x matrix will not be full rank
+[12:58] and you will not be able to invert it. Okay.
+[13:00] It turns out there are other, you don't have to directly invert the matrix.
+[13:05] We're going to talk about ways to, um,
+[13:08] apply, uh, effective inverses without actually doing the inverse.
+[13:14] Another thing that you can do is what's called, I forgot to put this on the slide.
+[13:18] So I'll say here, pseudo, uh, it's called the more pen rows.
+[13:22] pseudo inverse.
+[13:32] And you can look up the definition of that on Wikipedia.
+[13:36] Um, it's, it's just, you just basically invert across the support of the columns.
+[13:41] You just like, you say, oh, I'm going to pretend, uh, that I only care about inverting it,
+[13:46] wherever it's non zero.
+[13:48] And then that's where I invert it. And that's what I do.
+[13:50] So you can, you can read about that online.
+[13:52] It's, it's a bit technical, but it's not hard.
+[13:54] Um, so you have to be a little bit careful.
+[13:58] So yeah, so some examples, two features could be the same or something like 24 hour time plus a mpm.
+[14:04] And I'm sorry, 12 hour time with an a mpm and 24 hour time that encodes the same information up to some linear transformations.
+[14:12] So that's a great example.
+[14:14] Um, so when this happens, parameters are not uniquely determined.
+[14:20] Okay, you can't find a unique solution.
+[14:24] Um, like, I mean, uh, this is just because basic facts, uh, in linear algebra, right?
+[14:32] If I want to solve, um, you know, two x plus four equals six.
+[14:40] And like four x plus eight, uh, y equals 12, right?
+[14:48] I mean, this equation down here is twice the first equation, right?
+[14:52] If you go and try and solve this, uh, this matrix has a zero determinant.
+[14:56] You can't invert it to solve this linear system of equations, right?
+[15:00] You'll never be able to find the actual parameters here.
+[15:04] I mean, I should have called them beta zero and beta one, uh, but, uh, but yeah, you get the idea, right?
+[15:10] If I were to call these beta zero and beta one, right?
+[15:14] If you were finding these equations, you would not be able to solve uniquely for beta and zero beta one.
+[15:20] Okay, you would find a continuous set of solutions.
+[15:22] Okay.
+[15:24] Um, so when this happens, you either need to find certain redundant columns in the time,
+[15:28] example that I gave, it's sort of obvious what you would do.
+[15:30] You'd say, well, you know, I could just drop the 24-hour time.
+[15:34] That's redundant and keep the other two columns or keep only 24-hour time and drop the other two columns.
+[15:38] It's maybe a little bit more efficient, actually.
+[15:40] Um, so you could either try to find some offending column and drop it, uh, or you need to resort to other criteria to try to fix a desired optimal set of parameters.
+[15:44] Okay, we're going to talk about some techniques to do it.
+[15:46] For doing that later on.
+[15:48] Okay.
+[15:50] So now this is maybe, um,
+[15:54] this is maybe the most important, uh,
+[15:58] fact about regression, about linear regression.
+[16:00] And it's why we start with this, uh, in the first like three,
+[16:04] three, three, three, three, three, three, two, one,
+[16:08] four, three, two, one,
+[16:10] four, three, two, one,
+[16:12] four, three, two, one,
+[16:14] four, three, four, three, three, three, four, three, three, three, three, you know,
+[16:18] um, and we start with this, uh, the first like three lectures.
+[16:22] We're going to spend talking only about linear regression.
+[16:26] Um, it's because it is surprising how broadly applicable it is.
+[16:30] So what types of models can be learned by linear regression?
+[16:32] And what does linear regression mean?
+[16:34] It means linear in the unknowns,
+[16:36] not linear in the functional form.
+[16:38] Okay.
+[16:40] So let me give you some examples of this.
+[16:44] We've already seen, let's say I have a single feature X,
+[16:51] and I just want to learn the regression slope.
+[16:54] So we've seen this example explicitly.
+[16:56] So this is an example where I can learn using linear regression.
+[17:01] The single slope case plus an offset was another example.
+[17:07] And then we saw the D-dimensional version.
+[17:11] We said, OK, if I have more than one feature,
+[17:15] let's stop it too.
+[17:17] I can learn this.
+[17:20] So these three are all linear.
+[17:24] So I can learn them.
+[17:28] So what about this?
+[17:35] X squared.
+[17:35] Can I learn this?
+[17:39] No, someone says no.
+[17:44] Sorry.
+[17:46] It's not linear in X. That's correct.
+[17:49] It is not linear in X. Other people chiming it on the chat saying, no.
+[17:54] And that is correct. It is not linear in X.
+[17:57] However, it is linear in the betas.
+[18:00] It is linear in the betas.
+[18:02] OK, and I even made this mistake last class.
+[18:04] And it's just so easy to think X is an unknown,
+[18:07] and I'm solving for it.
+[18:08] No.
+[18:09] X is the thing which varies and determines
+[18:13] Y in that functional sense, like Y equals the F of X.
+[18:16] But when we're learning, we're learning the betas.
+[18:19] OK, and this equation is linear in beta.
+[18:23] So this equation is so important.
+[18:24] I'll write it in red.
+[18:26] This is linear in beta.
+[18:30] And that is all that matters for linear regression.
+[18:36] You may have seen in a math course, or at some point in a math course,
+[18:40] you may have seen polynomial extrapolation or interpolation.
+[18:48] So trying to find a best fit polynomial.
+[18:51] That's exactly what this does.
+[18:53] I'm finding a least squares fit to a polynomial in X
+[18:58] by solving for the linear equations that determine these coefficients.
+[19:03] So these coefficients depend, sorry,
+[19:06] this relationship is linear in the coefficients.
+[19:09] It is nonlinear in X.
+[19:11] But that's OK.
+[19:12] All I need for linear regression is that it's linear in the things
+[19:16] that I'm solving for, and those things are beta.
+[19:19] OK?
+[19:20] I'm going to hammer this point home.
+[19:22] Let's do another example.
+[19:24] Y beta 0 plus beta 1 cosine x plus beta 2 sine x.
+[19:33] Can I solve this using linear regression?
+[19:37] Yes.
+[19:38] So now everybody should get the right answer.
+[19:39] Yes.
+[19:40] Yes.
+[19:42] Y. OK.
+[19:42] Cosine and sine.
+[19:43] These are nonlinear functions.
+[19:45] But this is a linear equation in beta.
+[19:48] So learning this model, or training to learn this model,
+[19:55] it may or may not describe the data.
+[19:56] We don't necessarily know in advance whether this is a good model or not.
+[20:00] But I can find the best coefficients within that model using linear regression.
+[20:05] Why?
+[20:05] Because the dependence is linear in beta.
+[20:09] OK.
+[20:10] Let's do another one.
+[20:18] OK.
+[20:21] This model.
+[20:23] Can I learn this with linear regression?
+[20:32] No.
+[20:32] I see some people nervously shaking their heads.
+[20:36] Nobody wants to shout out at risks saying the wrong answer.
+[20:40] No.
+[20:41] So this one, I see a question in the chat.
+[20:43] I'll get to in just a moment.
+[20:45] This one is not learnable.
+[20:49] Not the linear regression.
+[20:51] Not learnable the linear regression.
+[20:59] Why?
+[21:02] Very simple.
+[21:04] Here's a product.
+[21:05] That's not linear in beta 1, beta 2.
+[21:09] This thing is definitely not linear.
+[21:11] OK.
+[21:12] I mean, sadly, these types of problems are natural.
+[21:16] But so non-linear regression actually does come up.
+[21:21] But because of this fact on the previous slide, linear means linear in the unknowns,
+[21:28] not linear in the functional form.
+[21:30] OK.
+[21:31] Memorize that.
+[21:33] Memorize this statement.
+[21:34] OK.
+[21:34] This is a very important statement.
+[21:39] You can often get away with doing amazing things
+[21:43] by using linear combinations of functions.
+[21:48] OK.
+[21:48] So somebody says, if x is linear, but not beta, is it still learnable?
+[21:52] So that's the content of this last example here.
+[21:55] The answer is it is not learnable using linear regression.
+[21:59] You need to use non-linear regression techniques.
+[22:02] These are more complicated.
+[22:03] You have no guarantee of finding global optimality in general.
+[22:07] OK.
+[22:08] For general problems, there are some classes of non-linear regression problems that
+[22:12] have special structure, where you have similar nice guarantees.
+[22:17] So with linear regression, we find the global optimal, like the global minimum error solution,
+[22:24] and we get a closed form answer.
+[22:25] There are non-linear regression problems that
+[22:28] have almost as nice guarantees if there's special structure on the non-linearity structure,
+[22:34] like convexity and certain other nice properties, where you solve a convex optimization or a linear
+[22:40] program if you know what that is.
+[22:44] And you can find a general semi-definite program, and you can do non-linear regression.
+[22:53] I don't know if we're going to wind up talking about that.
+[22:56] But you cannot learn it with just linear regression, and you generally don't have guarantees
+[23:01] on optimality.
+[23:04] In general, it turns out to be a very hard problem to do non-linear regression.
+[23:08] Having optimal solutions is like in some hard complexity class or something.
+[23:15] OK.
+[23:17] So in fact, neural networks, which we will talk about later in the semester towards the
+[23:22] end of the semester, in fact, you can learn them with linear regression.
+[23:26] Linear regression is extremely powerful.
+[23:29] Why?
+[23:30] Because you wind up doing something like you wind up learning things like beta 0 plus beta
+[23:36] 1.
+[23:37] And then you have functions that look like this, x1, something like this, where this thing
+[23:43] here is like some function that it starts out at 0, and then it smoothly goes to 1.
+[23:50] So it has some kind of activation.
+[23:52] It's either off when x is very negative, and then it turns on when x is very positive.
+[24:00] So I can learn large linear combinations of functions like this efficiently and with
+[24:09] global guarantees on the optimality using linear regression.
+[24:13] OK.
+[24:14] So this is very important.
+[24:17] I said it a few times.
+[24:19] It's in all caps.
+[24:24] Act appropriately.
+[24:26] OK.
+[24:27] So that's linear regression and the set of functions that I can learn.
+[24:32] They just have to be linear in the unknowns.
+[24:35] OK.
+[24:36] So now encoding non-numeric features.
+[24:41] OK.
+[24:42] So I gave an example last class of something I said is a non-numeric feature.
+[24:45] And I gave as an example Boolean.
+[24:47] This is maybe not actually a very good example, because you can just use a 0, 1 encoding for
+[24:51] a Boolean.
+[24:52] I think I also said something like a list of candidates that you might vote for or something
+[24:56] like that.
+[24:57] So I was a little bit untruthful when I said you can't encode a Boolean.
+[25:03] You can actually encode a Boolean.
+[25:05] OK.
+[25:06] You can use a 0, 1 encoding for features.
+[25:11] Linear regression estimates the conditional mean response.
+[25:14] OK.
+[25:15] So I can just say 0 for true or 1 for false or vice versa.
+[25:20] And then solve for a linear regression that does that.
+[25:23] More interesting and harder to encode are things that are either categorical or symbolic.
+[25:30] OK.
+[25:31] So a great example of that might be calendar month.
+[25:34] OK.
+[25:35] So there's a few different ways to solve the problem of features that you think the dependent
+[25:41] variable depends on that you want to encode that don't have a natural or that don't have
+[25:49] like a, let's say canonical encoding in terms of some number, right?
+[25:57] So let's do calendar month.
+[25:59] So one way to do it is what's called a one hot encoding.
+[26:02] OK.
+[26:03] So here we just separate the different categories into the, we, we add a feature column for each
+[26:10] category.
+[26:11] And then we place a one if that feature is expressed and a 0 on all the others.
+[26:15] OK.
+[26:16] So for example, I might say January, I'm going to have like, I'm going to have columns,
+[26:22] January, February, March, April, all the way up to December.
+[26:27] And I'm going to define a column.
+[26:29] I'm going to have a bunch of rows.
+[26:32] If my data says, oh, yeah, it's January, then that's my encoding.
+[26:36] And if I see Fed in my data table, then I would put 0, 1, 0, 0.
+[26:45] And if I see December, then I would encode 1 like that.
+[26:54] OK.
+[26:55] So that's called a one hot encoding.
+[26:58] It's an easy way to take categorical data and create something that, you know, a computer
+[27:04] can analyze.
+[27:06] There's another way to do it, which is called an interpolated encoding.
+[27:11] OK.
+[27:13] It's maybe so the one hot encoding is nice because it's kind of brain dead.
+[27:19] Like you can just always do it, right?
+[27:20] There's nothing stopping you from doing this one hot encoding.
+[27:23] It's not necessarily the most efficient, right?
+[27:26] But you can always do it.
+[27:27] It requires very little thought.
+[27:31] But an interpolated encoding might require a little bit more thought on your end,
+[27:36] but it could be more performative or more efficient or both.
+[27:39] OK.
+[27:40] For example, what do we know about the calendar months?
+[27:43] Well, if we're trying to study something seasonal, where calendar month might be a relevant
+[27:47] variable that is going to improve the error of our, you know, reduce the error of our
+[27:53] fit, then we might try to encode this somehow seasonal behavior by encoding the fact that
+[27:59] it's cyclic, right?
+[28:00] January is somehow close to December.
+[28:03] And this one hot encoding does not include that information at all, right?
+[28:06] So how might we do that?
+[28:08] So one way to do that is to say, well, January, I'm going to encode in a pair, sign 2 pi
+[28:17] over 12 times 1, whoops, and cosine 2 pi over 12, 1, right?
+[28:29] And then I'm going to say Feb.
+[28:32] I will encode in two columns, same thing, sign 2 pi over 12 times 2, cosine 2 pi over 12
+[28:42] times 2, and so on, right?
+[28:48] So this allows me to encode.
+[28:49] These are just the coordinates on a circle subdivided into 12 spots.
+[28:53] OK.
+[28:55] So this allows me to encode the fact that January is somehow close to December.
+[29:00] Now you can even do something like encode higher harmonics, right?
+[29:04] I could encode sine squared and cosine squared, OK?
+[29:08] Or higher harmonic information, like maybe it's not just cycles, but it depends on like
+[29:13] higher moment, higher polynomials on the circle, right?
+[29:18] So I could encode higher degree polynomials in these things as a way to add features to
+[29:25] the data, OK?
+[29:28] Again, there's no correct answer, right?
+[29:30] The correct answer, to the extent that there is one, depends on what your goals are.
+[29:35] Are your goals interpretability?
+[29:37] Are your goals efficiency?
+[29:38] If the category, if there's like a million categories, then your one-hot encoding is going
+[29:43] to be very inefficient because you're going to need, what did I say, a million?
+[29:46] Yeah, there's a million categories.
+[29:48] You're going to need a million columns in your feature set, and that's very inefficient.
+[29:55] Why do we do these encodings in the first place?
+[29:56] Alternatively, the reason we do these encodings is because we believe that these features
+[30:02] are relevant for explaining the response to these inputs, right?
+[30:08] So let's go back to the taxi cab example.
+[30:13] Do you think people are more likely to catch a taxi in winter or in summer?
+[30:17] I would venture a guess that they are more likely to get a taxi in winter, right?
+[30:22] Why?
+[30:23] I mean, walking five or six blocks in the summer, but on a day like today, I mean, I
+[30:29] went out to walk my dog this morning and the feels like temperature was one.
+[30:34] And I was like, it was brutal, right?
+[30:37] I'm not going to walk my, if I live in New York and I have to go somewhere and I have to walk
+[30:41] eight blocks and it's one degree, I might get a taxi.
+[30:45] And if there's more demand, that's going to drive the price up, right?
+[30:48] So there's probably a fair response that depends on time of year.
+[30:52] Okay, so maybe if you're thinking along those lines, you might say, oh, I bet you that
+[30:57] is a relevant feature to explain the variance and the data, you're going to add it.
+[31:02] You're going to add that feature.
+[31:03] Okay, so you can add any feature you want.
+[31:05] You can just add whatever you want, right?
+[31:10] That's the cool thing about machine learning, right?
+[31:12] There are no rules in some sense.
+[31:14] Well, there is one ironclad rule, right?
+[31:16] You never, ever run on the test data.
+[31:19] Never run on the test data.
+[31:22] You don't train on test data.
+[31:24] Okay, you only report metrics on test data.
+[31:26] You never train on test data.
+[31:28] Okay, that's the only rule, right?
+[31:30] You can throw in whatever features you want, okay, whatever you want.
+[31:34] So if you think that the calendar month is relevant, you can add it in.
+[31:38] If you think higher moments in the calendar month are relevant, you can add it in.
+[31:43] In these huge, huge models that they run at meta or at Google or wherever, wherever,
+[31:49] they basically throw in everything.
+[31:51] They throw in anything that they can possibly think of because there's more data than there
+[31:55] are parameters that people can think of.
+[31:59] Anyway, so yeah, you can just add these things.
+[32:02] So there's a creative element to this, right?
+[32:05] And if you can conceive of a, of something which might explain some variance in the data,
+[32:11] go ahead and add it.
+[32:13] Okay, you do have to avoid overfitting, which we'll talk about.
+[32:17] But you can add it.
+[32:20] So recall the general solution, right, that we've gone through several times now.
+[32:27] So you could tell this is important.
+[32:31] So what happens when there's only one unknown?
+[32:35] Okay, so now instead of having a list of these things, I just give you a single row.
+[32:40] And I ask you to try to solve this.
+[32:43] This is called the single predictor case.
+[32:46] Okay, in the single predictor case, the math simplifies, I just have a single number.
+[32:53] And I have a single row vector.
+[32:56] And I have a single X, right?
+[32:59] And what I'm going to, what I'm going to do, X is just a row vector.
+[33:04] So beta, beta hat, remember the definition of beta hat was X transpose X inverse X,
+[33:15] sorry, transpose Y, right?
+[33:19] But this is just now an inner product.
+[33:22] This is like one over the dot product.
+[33:24] So as long as that dot product is non-zero, X with itself, right?
+[33:28] So basically X is non-zero.
+[33:30] Okay, then this is the same as saying X transpose Y over X transpose X,
+[33:37] or another way to write it as an inner product.
+[33:45] Okay, so that's beta hat.
+[33:49] Okay, this is the single predictor case.
+[33:53] Okay.
+[33:56] So now, let's imagine what happens if we have orthogonal predictors.
+[34:03] Now, I should say orthogonal predictors never happen in real life.
+[34:07] Okay, so for the moment, this is a thought experiment.
+[34:10] Okay, but what if the inputs on the next row were orthogonal to the first row?
+[34:18] Okay, that means I have a vector.
+[34:22] I'll put an arrow on this to emphasize that I mean a vector here,
+[34:28] but it should be clear because I'm using this inner product notation.
+[34:34] Okay, let's say I have multiple rows and the rows are orthogonal.
+[34:38] Okay.
+[34:41] Well,
+[34:44] then I can separately learn these betas.
+[34:56] Okay, I can just separately learn these betas.
+[35:00] Okay, and that's because every time I have an inner product in here,
+[35:04] each of these rows is going to give me like a delta function, right?
+[35:07] I have the first row, the second row, first column, second column.
+[35:11] This first stop product is going to give me the first stop product, but then
+[35:16] you know, this first row x1 dotted into x1 transpose is going to give me some inner product.
+[35:21] But if this stop product here, x1 with x2 is 0, right?
+[35:28] Then this stop product is just a diagonal matrix.
+[35:32] All right, each successive stop product that I'm doing is going to give me all the off diagonal
+[35:37] elements are 0. So inverting this matrix becomes trivial.
+[35:41] Okay, and so therefore the solution in this special case is that I can just solve for the predictors
+[35:46] one by one. Wow, that would be great if that were true, right? But this is never going to be true
+[35:52] in general. Why? Because you're just giving a data set. Those x's are not orthogonal. Okay,
+[35:58] but it's nice to think about this case because it does, uh, well, yeah, you guys can see,
+[36:04] because my slides aren't, I didn't manage to set up correctly today.
+[36:08] We're going to use this insight in just a moment. We're going to try to engineer orthogonality
+[36:13] directly. But yeah, so this is a nice insight, but you know, it looks useless at first blush.
+[36:19] It's never going to be true in practice.
+[36:22] But it does simplify the parameter estimates if it is true. Okay, so how can we make it true?
+[36:28] Let's make it true. Okay, we're going to do, um, we're going to assume we have two unknown
+[36:36] parameters to make it simple. Um, and in this case, uh, those of you who remember this from your
+[36:42] linear algebra class or maybe some of you are math majors, this is going to be essentially the
+[36:46] same as the Gram Schmidt orthogonalization procedure. We're going to successfully find a new basis
+[36:51] from the given axes and then introduce orthogonality success, successively. Okay, so we're going to
+[36:57] redefine the features after each step so that subsequent features are orthogonal to existing parameter
+[37:03] estimates. Okay, so this is what it looks like geometrically what we're going to do. So we start out,
+[37:12] we say, okay, I'm going to try to explain things by solving for one row of this matrix.
+[37:17] Then I'm going to orthogonalize. I'm going to find some vector in the orthogonal complement.
+[37:22] So it is supported along the direction of the next vector x2, but it is orthogonal to x1
+[37:29] and then I'm going to solve for a feature, uh, sorry, I'm going to solve for an unknown relative
+[37:34] to that and then I'm going to recursively do this. Okay, this is called the Gram Schmidt orthogonalization
+[37:38] procedure. And it's basically, um, in the context of machine learning, it's called regression
+[37:45] by successive orthogonalization. Another term that you will see in the literature is
+[37:51] QR decomposition. Okay, um, these things are very closely related if not in some cases,
+[38:01] they're the same. Okay, so this is an outline of the regression by successive orthogonalization
+[38:08] algorithm. Okay, uh, we start out and we just, you know, we have some initialization and then
+[38:14] we just regress and then we project out the influence of the thing that we just regressed.
+[38:20] And then we regress again using this simplified formula. Okay, so this is nice because it doesn't
+[38:26] involve an explicit matrix inverse. Okay, there's no explicit matrix inversion that's happening
+[38:32] here. It's true that I am hoping that none of these top products,
+[38:36] that ish is okay, but there's no explicit matrix inverse happening in this. But then we regress
+[38:41] y on the residuals each time to get these estimates for these parameters. Okay, so this is a nice
+[38:48] algorithm that avoids explicit inverses. Um, yeah, this is implemented in the notebook. I'll skip
+[38:55] that for now. Okay, so now in the last, what do we have 20 minutes? Uh, okay, in the last 20 minutes,
+[39:03] I want to talk about some practical ways to improve regression. So I mentioned overfitting. Okay,
+[39:14] so overfitting and we'll talk a little bit more about this next class as well. But there are two
+[39:19] main goals. So you know, the sort of goal of linear regression is to minimize the error in the fit,
+[39:25] right? But we did that already. We did that with a closed form solution. So we know we're getting the
+[39:30] minimum error, right? But that's how we trained, right? That doesn't mean that it's a good explanation.
+[39:35] So if we actually evaluate this on the test set, we might get good answers. We might get bad answers.
+[39:42] Okay, as a predictor going forward, it might be go to it might be bad. Okay, so what are our actual
+[39:48] goals when we do this regression step? Well, we want to avoid overfitting. Okay, if I add in
+[39:56] as many parameters, uh, as I have features, right? Then this is the classic notion of overfitting.
+[40:06] Right? It just means that I've allowed myself one degree of freedom to fit for every feature that
+[40:11] I have. Like well, of course, I'm going to get zero error on my, on my training set. And it's
+[40:18] zero. Well, I can't get lower than that. Great. Right? But in general, uh, unless it's, you know,
+[40:26] math, like unless the data set came from a deterministic equation, right? Which was actually linear
+[40:32] on your features, right? Uh, it's going to be very bad on subsequent test data. Okay? So that's the
+[40:38] classic example of overfitting. So you want to add enough features that you can explain the data,
+[40:43] but you want to keep your date, you want to keep your model parsimonious, economical. Okay? And
+[40:48] there's a tension there. And I've already used these terms before. We'll talk more about it next class
+[40:53] bias variance tradeoff. We'll talk more about that next class. So there's an art to picking something,
+[40:59] which has enough features to minimize error, but not so many features that you start to overfit.
+[41:05] Okay, there is an art to this. It's not a perfect science.
+[41:09] There are guidelines. There are, you know, rules of thumb, there are heuristics.
+[41:13] There's no one unique correct answer. The other goal, which is often extremely important in practice,
+[41:19] is interpretability. Okay? So I said, you can add whatever features you want, right?
+[41:28] But it's important that those features, in many cases, it is important that those features have
+[41:33] an interpretation. So that you know, I mentioned briefly, I'll define it a little more carefully
+[41:38] next class, leverage and influence of variables. It might be useful for you to know that calendar month
+[41:46] has high influence on your regression, right? That means that your fit is very sensitive to that.
+[41:52] That means if you know something about the calendar month that explains a lot of variance in your
+[41:58] data, right? If you're a company using regression to decide, like, oh, maybe I should be hiring
+[42:02] seasonal workers or something like that, right? You want to add in those monthly numbers to try to
+[42:08] explain the data, and then you know exactly how to interpret it. You can add whatever features you
+[42:12] want, but if those features are just, well, we measured some things, but I don't know what they mean,
+[42:19] it can be very hard for you to act on that information, right? So yeah, I might have numbers,
+[42:28] but maybe they're, maybe they don't come with labels, right? That's like a classic example.
+[42:32] Sort of unlabeled data that's collected, but you don't really know what it means, right? It might
+[42:36] explain variance, but if you don't know what it means, it might be very hard for that to become
+[42:40] actionable in any useful way. So reducing variance in your prediction, that's good, but
+[42:46] that's not always enough. Sometimes you need more. You need to be able to understand
+[42:51] what it is that's causing that reduction in the variance, okay? So that's interpretability.
+[42:56] Okay, so those are those are goals that we often have when we're doing a regression analysis
+[43:02] to begin with, and there are tension in these goals, okay? There's tension, and that's where the
+[43:08] art comes in. So what are some practical solutions to try to achieve those goals? I'll talk about three,
+[43:16] okay? The first one I'll talk about. So now maybe these sort of entuselize actually.
+[43:22] So one strategy is subset selection, okay? There's lots and lots of strategies, and this is
+[43:28] like active research. One is subset selection. So you can exhaustively search all subsets of
+[43:36] some fixed size, okay? So if I have like K different features, I might choose a subset of size M.
+[43:44] There's K choose M such subsets, and this scales like approximately K to the power M. This is not
+[43:52] you know, this is kind of expensive, right? But you could exhaustively search all subsets of a given
+[43:58] size, and this definitely preserves interpretability, right? Because what I'm going to do is I'm going to
+[44:04] find the best fit that minimizes the error on my training set among all subsets of size M.
+[44:13] For sure, I will be able to interpret those if the individual features are themselves interpretable,
+[44:18] okay? And there's a few different ways that you can do this. You can build it up successfully
+[44:24] as well. You can do what's called forward stepwise selection. So this is like, you know, let's say I have
+[44:29] 100 features. I might add the first feature that gives the best possible regressive fit,
+[44:35] and then I subtract that out. Then I add the next best feature and so on, and I maybe keep going
+[44:41] until I have some model which has an acceptable level of error, right? Which explains enough of
+[44:47] the variance that I've satisfied. Another way to do it is to do backwards step selection,
+[44:54] where I recursively remove the worst features. So I'm like, well, okay, this feature wasn't really
+[44:58] explaining much. I'm going to drop that and I keep working backwards, okay? And you could also imagine
+[45:02] doing combinations of these things, okay? So this is kind of expensive, but if interpretability is
+[45:07] a premium and maybe you have enough computation and maybe you don't need too many features to get a
+[45:13] good explanation of your data, then this could be a good choice. So I did an example of this
+[45:19] on the New York City subway data and I'll show you the notebook at the end.
+[45:24] But so I exhaustively can check among like eight different features. Huz zero is one.
+[45:32] Huz eight is one. Right. So these are the errors and among the best possible subset,
+[45:38] this is the residual sum of squares error for all of these features. So you can see from this
+[45:42] plot, right? Some of these, if I were to select this feature, it does not explain very much data on
+[45:48] its own. But one of them, it's in the notebook I forgot which one it is. Maybe it was like drop off
+[45:55] time or pick up time or something. I don't know. Explains a lot, right? It explains a lot.
+[46:01] Okay, so just knowing when what time of day it is, rush hour or off peak explains a lot of the
+[46:07] variance of the data. If I add two, then the error goes down. If I pick the best possible two,
+[46:12] if I pick not quite the best possible two, it goes up a little bit. So there's some spread in
+[46:17] which features I should choose. And this tells you a sort of curve about how the residual sum of
+[46:23] squares error goes down if I pick the best feature each time. Okay. So that is subset selection.
+[46:32] It's expensive, but if you only need a few features, it can be useful. And you can combine these things
+[46:38] too. Like I said, there's no wrong answer. So the other class of methods, and there's more methods
+[46:43] than just the two that I mentioned on this slide that fit in this class. But these are the two sort of
+[46:49] conceptually most important ones. There's other things called elastic nets that like combine these
+[46:55] things. And there's like, oh, there's so much literature. I mean, okay. Shrinkage methods. These are
+[47:04] sometimes called regularization techniques. And these provide in some ways finer grained control
+[47:14] over the variables. But you they give you an ability to choose things a little bit more efficiently,
+[47:26] but sometimes you don't always know exactly what's going on. So the two I want to talk about are
+[47:32] Ridge regression, sometimes called L2 regularized regression and or ticking off regularization.
+[47:40] And lasso, which is an acronym, which is sometimes called L1 regularized regression. Or there's
+[47:48] a very closely, it's not exactly the same thing, but there's a very closely related thing called
+[47:51] basis pursuit. Okay. The basis pursuit is some limit of this lasso method. Okay. So you'll see these
+[48:00] terms in the literature. So what are these methods? So Ridge regression is the following.
+[48:10] It's like least squares. So least squares does the following. I say, okay, what is beta hat?
+[48:14] It's the thing where I take the minimum over all beta. I take the beta, which is the minimizer.
+[48:21] So that's the argmin where I sum over all the data that I have,
+[48:28] why i minus x i transpose beta.
+[48:38] Right. So this is least squares. So I'm going to add a regularizing term,
+[48:44] which is the following. Over all the beta coefficients, I sum the squares of them.
+[48:54] Okay. So this is like lambda in matrix notation. This is like beta transpose beta. Okay.
+[49:03] So this is like y, this is sorry, this is like e transpose e plus lambda beta transpose beta.
+[49:14] Okay. So I've just added this extra term. Okay. The Ridge regression penalty.
+[49:22] And this lambda is a coefficient, which I have to choose. Okay. And there's no unique answer
+[49:30] for how I choose it. Yeah. Yes. I will have, I won't have all my handwritten notes, but I'll have
+[49:37] like latex formulas. They should already be online. You should be able to see in under files
+[49:43] in canvas. Yeah. So there's another version of this where instead, I choose argmin beta to be
+[49:56] like e transpose e, but then I add a constraint. Sorry. That was a mistake.
+[50:02] Subject to the constraint that beta transpose beta is less than or equal to some cutoff like t or
+[50:12] tau. Okay. One of these or the other are equivalently called in the literature Ridge regression.
+[50:20] Okay. So one difficulty with this is how to interpret this lambda or how to choose it. There's no
+[50:25] unique answer. So you have to tune it. Okay. And there are heuristics for how to choose that.
+[50:33] Basically, you can do a sort of line search and say, oh, yeah, on my training data, I might try
+[50:37] to find the value of lambda that minimizes on the on the training set. Right. That's that's the
+[50:44] simplest way to do it is you just you treat this as an additional optimization parameter. You say, well,
+[50:50] in addition to finding these coefficients, I'm also then going to minimize over lambda
+[50:55] and that I find the beta at that minimizer on my training set. Okay. So it gets a little more
+[51:02] complicated. Another way to interpret this is at it smooths the inversion process a little bit.
+[51:14] So like the estimate for this is in the slides, but beta hat l2, I'll call it l2 or or or or Ridge,
+[51:23] is you modify the hat matrix by adding lambda times the identity before doing the inverse.
+[51:35] And then you do the inversion. Okay. So when lambda is a small positive number,
+[51:43] this is always invertible. Okay. That's the original motivation for this is that it's smoothed out
+[51:49] the inversion process. You never had to worry about, oh, is my matrix invertible? This
+[51:54] ridge regression makes it manifestly invertible all the time. Okay. But there's some
+[52:00] conditioning issues with doing this. But anyway, sometimes I might call this like an l2 or
+[52:06] Ridge regression estimator. Okay. Why l2? Because this is like the l2 length squared of this beta vector.
+[52:15] Okay. So we're we're trying to shrink that. Right. I'm balancing fitting the data
+[52:20] with shrinking the magnitude of these coefficients. Right. Like I could fit anything if you give me
+[52:25] really large coefficients, potentially. So I'm penalizing fits that have very, very large
+[52:30] coefficients as being kind of unnatural. That's the intuition. Okay. The other one is called lasso.
+[52:38] It's an acronym for least absolute shrinkage and selection operator. And it's the same except
+[52:43] for this penalty. I'm going to I'm going to penalize
+[52:50] this instead of the square. Okay. So I have e transpose e plus. Okay. And that's my estimator. So
+[52:57] beta hat is going to be the argmin over beta. And I'll call this l1. Why? Because this is the l1
+[53:07] norm of this. If you don't know what l1 norm is, whatever that is, the l1 norm.
+[53:13] It's just the sum of the absolute values. It's called l1. This mathematicians like to give
+[53:18] inscrutable names for things. Another way to do it, you could you could similarly add a constraint
+[53:25] where you min e transpose e subject to the constraint that
+[53:37] less than some t or some tau. Okay. That's the other way to do it. So this is called lasso.
+[53:43] Lasso is amazing. I really like lasso. I prefer its original regression for most applications.
+[53:49] And it's because it leads naturally to sparse solutions. So this is a GIF that I found on this guy's
+[53:56] website. And it shows. So this is like an error ellipse. So you imagine this is like the true
+[54:07] mean of some data set is this gray central point. Right. And you could think of this ellipse as
+[54:14] being, well, if I add some noise or some error, right, then I might get a random point somewhere
+[54:20] in one of these ellipses. And now I'm fitting to try to find the closest point that gets me close
+[54:25] to that mean, right? And the closer I get, that means I'm getting a better estimate by getting
+[54:32] closer to that mean. Okay. Now what does sparsity mean? It means interpretability. It means I don't
+[54:37] see many non-zero coefficients in the betas. Right. It means there are very few coefficients that
+[54:44] are non-zero when I do this regression. And what you can see is, if my features are kind of generic,
+[54:51] right, if this ellipse, if these errors are not like, particularly lined up in certain special
+[54:59] ways, right, most of the time I'm at a point where one or the other feature is set to zero. And I'm
+[55:07] at the closest point to the center of this ellipse. Okay. It's going to take you a little while maybe
+[55:12] to digest this, but it's worth it. It's worth spending your time staring at this for a little while.
+[55:20] Do a little bit of side reading. Okay. About these things, ask chat GPT about this picture. Just
+[55:25] set it the gift and be like, I don't understand this, this, this Jeff, like explain it to me. I'm
+[55:31] finding the closest point. And most of the time, the closest point, if I'm using L1, is sets one or the
+[55:38] other of these coordinate vectors to be zero. So what that means is I'm going to get a sparse
+[55:42] solution. That never, that almost never happens over here with richer regression. Okay. So often
+[55:48] minimizing in the L1 norm leads to sparse solutions. This is a geometric intuition. Okay. In the last
+[55:54] five minutes, I want to switch and share my screen with the notebook.
+[56:25] Okay. So this notebook is online. It's, yeah, sorry, question. Thank you.
+[56:47] Okay. So now people online and in the class can see it.
+[56:51] Right. So this notebook is just a variant of the ones that I showed, the one that I showed last
+[57:00] class. So if you're not running this locally, if you're running this on colab, you might have to go
+[57:07] harvest some of the code from the other notebook to make sure that, that these packages install
+[57:14] correctly and that colab can find your data. But I'm running this locally in my Jupyter notebook.
+[57:21] Sorry. I'm running this locally with my, with my Python installation now. So that's easier for me.
+[57:28] But hopefully nobody has any problems with this. Like I said, Chatchee BT is just amazing at
+[57:33] debugging these things. So it shouldn't be that hard for you to get this up and running. But yeah,
+[57:37] so we load the data. You know, clean the data. We saw those graphs last time.
+[57:43] We added features, successive orthogonalization. So I've implemented successive
+[57:51] orthogonalization here, scikit learn.metrics. Right. So here's what happens in this
+[58:00] successive subset selection. The first feature that it picked out was the pickup
+[58:07] longitude. And it drops the mean squared error to be this. Then the latitude it drops the
+[58:13] mean squared error to this. And then it, you know, it's slowly lowers the mean squared error as
+[58:19] I keep adding these features. Okay. So, so yeah, you can, you can play around with that. This is
+[58:27] Ridge regression is implemented here. So with the regularization parameter,
+[58:34] there's, we'll talk about folds next time. But with, so in order to find the values of what I
+[58:45] called Lambda, I find in log space a bunch of different values for that parameter. And I try to
+[58:51] pick the optimal one, the one that performs best on my training set. And then you see, okay,
+[58:57] what's the, the optimal root mean squared error or, you know, the residual squared error.
+[59:03] It's 4.64, about 4.636. That's pretty good. Why? Well, because using this successive
+[59:14] orthogonalization approach, sorry, subset selection approach, I got a mean squared error of 4.64.
+[59:20] Right. So this Ridge regression with an optimal regression coefficient actually performs
+[59:26] really quite well. But you can see some of these coefficients are like kind of large. Some of them
+[59:30] are kind of small. Like, you know, these two are pretty large, but some of them are small,
+[59:37] like 10 to the minus two. Or this one's, you know, less than that, 10 to the minus three. Right.
+[59:44] So if interpretability is a premium for you, you might prefer something like Lasso L1. So the
+[59:49] Ridge regression was good, right? It was pretty good. Here, okay, well, the mean squared error is
+[59:56] higher with Lasso. So at first, you might be concerned that this is a worse estimate. But you
+[60:03] see that it's very sparse. The only features that are retained from running this Lasso, there's
+[60:08] just five of them out of the eight. Okay. So it determined that it's only these five factors that
+[60:15] will give you a pretty good estimate of, of a pretty good predictor. Okay. And it found an optimal
+[60:23] regularization parameter of like 12.29. You could do a tighter sweep to try to find an even better
+[60:30] estimate. But, you know, naively, it looks like the squared error is not so good.
+[60:36] Or the root mean squared error. But if interpretability is a premium, then it did really well.
+[60:43] And it was computationally more efficient than subset selection. Okay. So that's the notebook.
+[60:51] The homework is posted. We're out of time. So are there any questions?
+[61:03] I'll post the recording right after class. Any questions?
+[61:09] Also, could you post a Zoom link for office hours, please?
+[61:13] It's on it's in the syllabus now. Okay. Thank you. Oh, you mean, oh, yeah, sorry. There's no,
+[61:18] do I have a Zoom link for my office hours? I might not for my office hours. The TAA. Yeah.
+[61:23] Yeah, the TAA does, but I don't think I do. So, uh, yeah, I will, I will add that to the syllabus as
+[61:29] soon as I go back in, um, to my office, I will add a Zoom link for the office hours. Sorry about that.
+[61:49] Right. So for course summary, the, uh, I added modules for the topics that I want to try to cover.
+[61:58] I'm not exactly sure how much time I'm going to spend on each topic. So I'm avoiding as much as I
+[62:03] can, adding a course summary. There's, uh, there's topics, but I don't know how many lectures I'm
+[62:08] going to give on each topic. Um, I think it depends a little bit on what ground we cover. I want,
+[62:14] this is a large class. There's a lot of people in this class. And I want people to feel comfortable
+[62:19] with the material that we do cover, rather than we must cover this and this and this and this and this.
+[62:24] Um, I think this is not the right course to try the like death march approach where we cover all the
+[62:31] material that I said I'm going to cover. So I'm trying to be as flexible as possible. That's why
+[62:36] there's no course summary. It's for your benefit. Even though everybody wants the course summary.
+[62:41] But that if you look through, there's a list of like 10 modules that are completely unpopulated. I
+[62:45] don't know how much time I'm going to spend on each. We're going to do one more class on linear
+[62:50] regression. Uh, and that'll probably be it. But as you will have gathered from what I've said, uh,
+[62:57] it's extremely foundational, right? That's slide that I spent like 10 minutes on where we can learn,
+[63:03] um, anything which is linear in the unknowns. Uh,
+[63:12] uh, you know, that linear regression is like a foundational thing that we use. Right? So it's,
+[63:20] it's good that we're spending three lectures on it. Um, conversely, if like if you're stuck or lost
+[63:24] about this, like come to office hours now, it is not going to get better from here. Right? Um,
+[63:30] linear regression should be something which if you haven't seen it before or maybe it's been a
+[63:36] long time since you've seen it or you haven't done calculus in a while, it should be something that
+[63:40] you're pretty comfortable with. Uh, once you've done this homework set and you've like refreshed
+[63:46] yourself on the relevant calculus and background, you should be relatively comfortable with this
+[63:51] or it should be something that you can get comfortable with. If it's not come and see me, um, you may
+[63:56] not have enough prerequisites to be taking this course at the moment. Okay. Any other questions online
+[64:04] or in person? All right. Great. See you all on Tuesday. Assuming we don't get more snow. Uh, yeah.
+[64:15] All right. Bye.

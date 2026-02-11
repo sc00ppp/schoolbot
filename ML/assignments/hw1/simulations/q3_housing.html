@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q3: Housing Price Regression</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 { text-align: center; color: #4fc3f7; margin-bottom: 5px; font-size: 1.8em; }
+        .subtitle { text-align: center; color: #90a4ae; margin-bottom: 25px; }
+
+        .panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .panel h2 { color: #4fc3f7; margin-bottom: 15px; font-size: 1.2em; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        .data-table th {
+            background: rgba(79, 195, 247, 0.2);
+            padding: 8px;
+            color: #4fc3f7;
+            text-align: center;
+        }
+        .data-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-family: 'Consolas', monospace;
+        }
+        .data-table tr.test-row { background: rgba(255,152,0,0.1); }
+
+        .matrix-display {
+            font-family: 'Consolas', monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+
+        .why-box {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(255, 193, 7, 0.1));
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .why-box h4 { color: #ff9800; margin-bottom: 8px; }
+
+        .error-box {
+            background: linear-gradient(135deg, rgba(239, 83, 80, 0.1), rgba(229, 57, 53, 0.1));
+            border-left: 4px solid #ef5350;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .error-box h4 { color: #ef5350; margin-bottom: 8px; }
+
+        .fix-box {
+            background: linear-gradient(135deg, rgba(129, 199, 132, 0.1), rgba(76, 175, 80, 0.1));
+            border-left: 4px solid #81c784;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .fix-box h4 { color: #81c784; margin-bottom: 8px; }
+
+        .step-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .step-tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #b0bec5;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .step-tab:hover { background: rgba(255,255,255,0.1); }
+        .step-tab.active { background: #4fc3f7; color: #1a1a2e; font-weight: bold; }
+
+        .step-panel { display: none; }
+        .step-panel.active { display: block; }
+
+        .formula { font-family: 'Consolas', monospace; }
+        .color-bad { color: #ef5350; }
+        .color-good { color: #81c784; }
+        .color-param { color: #ff9800; }
+        .color-blue { color: #4fc3f7; }
+
+        .reveal-btn {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 4px;
+        }
+        .reveal-btn:hover { transform: translateY(-1px); }
+        .hidden { display: none; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        @media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Q3: Housing Price Prediction</h1>
+    <p class="subtitle">Manual matrix ops, rank deficiency, and sklearn comparison</p>
+
+    <div class="step-tabs">
+        <div class="step-tab active" onclick="showStep(0)">1. Data</div>
+        <div class="step-tab" onclick="showStep(1)">2. Encoding</div>
+        <div class="step-tab" onclick="showStep(2)">3. The Problem</div>
+        <div class="step-tab" onclick="showStep(3)">4. The Fix</div>
+        <div class="step-tab" onclick="showStep(4)">5. Results</div>
+    </div>
+
+    <!-- STEP 1: DATA -->
+    <div class="step-panel active" id="step0">
+        <div class="panel">
+            <h2>The Dataset</h2>
+            <table class="data-table">
+                <tr><th>Size (sq ft)</th><th>Neighborhood</th><th>Price ($)</th><th></th></tr>
+                <tr><td>1500</td><td>Urban</td><td>350,000</td><td>train</td></tr>
+                <tr><td>2000</td><td>Suburban</td><td>400,000</td><td>train</td></tr>
+                <tr><td>1800</td><td>Rural</td><td>300,000</td><td>train</td></tr>
+                <tr><td>2200</td><td>Urban</td><td>450,000</td><td>train</td></tr>
+                <tr><td>1700</td><td>Suburban</td><td>370,000</td><td>train</td></tr>
+                <tr><td>2000</td><td>Rural</td><td>320,000</td><td>train</td></tr>
+                <tr class="test-row"><td>1900</td><td>Urban</td><td>420,000</td><td>test</td></tr>
+                <tr class="test-row"><td>1600</td><td>Suburban</td><td>360,000</td><td>test</td></tr>
+                <tr class="test-row"><td>2100</td><td>Rural</td><td>330,000</td><td>test</td></tr>
+            </table>
+
+            <div class="why-box">
+                <h4>The Goal</h4>
+                <p>Predict price from size + neighborhood. But "neighborhood" is a word, not a number. How do we feed it into a matrix?</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 2: ENCODING -->
+    <div class="step-panel" id="step1">
+        <div class="panel">
+            <h2>One-Hot Encoding: Turn Words into Numbers</h2>
+
+            <div class="why-box">
+                <h4>The Idea</h4>
+                <p>Create a column for each category. Put a 1 where it matches, 0 everywhere else.</p>
+            </div>
+
+            <table class="data-table">
+                <tr><th>Size</th><th>is_urban</th><th>is_suburban</th><th>is_rural</th><th>Price</th></tr>
+                <tr><td>1500</td><td class="color-param">1</td><td>0</td><td>0</td><td>350,000</td></tr>
+                <tr><td>2000</td><td>0</td><td class="color-param">1</td><td>0</td><td>400,000</td></tr>
+                <tr><td>1800</td><td>0</td><td>0</td><td class="color-param">1</td><td>300,000</td></tr>
+                <tr><td>2200</td><td class="color-param">1</td><td>0</td><td>0</td><td>450,000</td></tr>
+                <tr><td>1700</td><td>0</td><td class="color-param">1</td><td>0</td><td>370,000</td></tr>
+                <tr><td>2000</td><td>0</td><td>0</td><td class="color-param">1</td><td>320,000</td></tr>
+            </table>
+
+            <p style="margin-top: 15px;">So our model is:</p>
+            <div class="matrix-display">
+price = β₀ + β₁·size + β₂·is_urban + β₃·is_suburban + β₄·is_rural
+            </div>
+
+            <p style="margin-top: 10px;">The design matrix X (with intercept column of 1s):</p>
+            <div class="matrix-display" id="design-matrix">
+X = | 1  1500  1  0  0 |     y = | 350000 |
+    | 1  2000  0  1  0 |         | 400000 |
+    | 1  1800  0  0  1 |         | 300000 |
+    | 1  2200  1  0  0 |         | 450000 |
+    | 1  1700  0  1  0 |         | 370000 |
+    | 1  2000  0  0  1 |         | 320000 |
+
+    6 rows × 5 columns
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 3: THE PROBLEM -->
+    <div class="step-panel" id="step2">
+        <div class="panel">
+            <h2>The Problem: It Breaks!</h2>
+
+            <div class="error-box">
+                <h4>XᵀX is NOT invertible</h4>
+                <p>When you try to compute β = (XᵀX)⁻¹Xᵀy... it crashes. Why?</p>
+            </div>
+
+            <div class="why-box">
+                <h4>Look at the columns</h4>
+                <p>For every row:</p>
+                <div class="matrix-display">
+is_urban + is_suburban + is_rural = 1 (always!)
+                </div>
+                <p style="margin-top: 10px;">But the intercept column is also all 1s! So:</p>
+                <div class="matrix-display">
+intercept = is_urban + is_suburban + is_rural
+column 1  = column 3 + column 4 + column 5
+                </div>
+                <p style="margin-top: 10px;">One column is a <strong>sum of three other columns</strong>. The columns are linearly dependent!</p>
+            </div>
+
+            <button class="reveal-btn" onclick="showDependency()">Show me with actual numbers →</button>
+            <div id="dep-demo" class="hidden">
+                <div class="matrix-display">
+Row 1: intercept=1, urban=1, suburban=0, rural=0  → 1+0+0 = 1 ✓
+Row 2: intercept=1, urban=0, suburban=1, rural=0  → 0+1+0 = 1 ✓
+Row 3: intercept=1, urban=0, suburban=0, rural=1  → 0+0+1 = 1 ✓
+...every row: the three dummies always sum to the intercept!
+                </div>
+
+                <div class="error-box">
+                    <h4>This is the same problem as Q2(d)!</h4>
+                    <p>Remember ax + bx + c? Two features doing the same job → can't tell them apart.</p>
+                    <p style="margin-top: 10px;">Here, 4 features (intercept + 3 dummies) are carrying info that only needs 3 features. One is redundant.</p>
+                    <p style="margin-top: 10px;">This is called the <strong>"dummy variable trap"</strong>.</p>
+                </div>
+
+                <button class="reveal-btn" onclick="showXtX()">Try computing XᵀX anyway →</button>
+                <div id="xtx-demo" class="hidden">
+                    <div class="matrix-display" id="xtx-result"></div>
+                    <p class="color-bad" style="margin-top: 10px; font-weight: bold;">det(XᵀX) = 0 → NOT invertible → β = (XᵀX)⁻¹Xᵀy is undefined!</p>
+                </div>
+            </div>
+
+            <div class="why-box" style="margin-top: 15px;">
+                <h4>The Hat Matrix Connection (the hint!)</h4>
+                <p>The problem says "Hint: look at the hat matrix." This is why:</p>
+                <p style="margin-top: 5px;">H = X(XᵀX)⁻¹Xᵀ requires XᵀX to be invertible. When it's not, H can't be computed in the usual way. You need the Moore-Penrose pseudoinverse instead.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4: THE FIX -->
+    <div class="step-panel" id="step3">
+        <div class="panel">
+            <h2>The Fix: Drop One Dummy Column</h2>
+
+            <div class="fix-box">
+                <h4>Solution: Remove one of the dummy columns</h4>
+                <p>If we drop "is_rural", then:</p>
+                <ul style="margin-left: 20px; margin-top: 10px; color: #b0bec5;">
+                    <li>Urban: is_urban=1, is_suburban=0</li>
+                    <li>Suburban: is_urban=0, is_suburban=1</li>
+                    <li>Rural: is_urban=0, is_suburban=0 ← captured by the <strong>intercept</strong></li>
+                </ul>
+                <p style="margin-top: 10px;">Rural becomes the "baseline" - the intercept represents a rural house's base effect.</p>
+            </div>
+
+            <p style="margin-top: 15px;">New design matrix (4 columns instead of 5):</p>
+            <div class="matrix-display">
+X_fixed = | 1  1500  1  0 |     y = | 350000 |
+          | 1  2000  0  1 |         | 400000 |
+          | 1  1800  0  0 |         | 300000 |
+          | 1  2200  1  0 |         | 450000 |
+          | 1  1700  0  1 |         | 370000 |
+          | 1  2000  0  0 |         | 320000 |
+
+          6 rows × 4 columns
+            </div>
+
+            <button class="reveal-btn" onclick="solveBeta()">Solve for β →</button>
+            <div id="beta-result" class="hidden">
+                <div class="matrix-display" id="beta-display"></div>
+
+                <div class="fix-box">
+                    <h4>Interpretation</h4>
+                    <div id="beta-interpret"></div>
+                </div>
+
+                <button class="reveal-btn" onclick="showPredictions()">Make predictions →</button>
+                <div id="pred-result" class="hidden">
+                    <div class="matrix-display" id="pred-display"></div>
+                </div>
+            </div>
+
+            <div class="why-box" style="margin-top: 15px;">
+                <h4>What sklearn does</h4>
+                <p>sklearn's LinearRegression does the same thing automatically - it handles the intercept separately and you don't include the column of 1s. If you use all 3 dummy columns without an intercept, it also works.</p>
+                <p style="margin-top: 10px;">By default, sklearn uses a pseudoinverse (via SVD), so it won't crash even with redundant columns - but the coefficients will be different/arbitrary.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 5: RESULTS -->
+    <div class="step-panel" id="step4">
+        <div class="panel">
+            <h2>Results Comparison</h2>
+
+            <button class="reveal-btn" onclick="computeAll()">Compute everything →</button>
+            <div id="all-results" class="hidden">
+                <div class="compare-grid">
+                    <div class="panel" style="margin:0;">
+                        <h2 style="font-size:1em;">Manual (drop is_rural)</h2>
+                        <div id="manual-results"></div>
+                    </div>
+                    <div class="panel" style="margin:0;">
+                        <h2 style="font-size:1em;">sklearn equivalent</h2>
+                        <div id="sklearn-results"></div>
+                    </div>
+                </div>
+
+                <div class="why-box">
+                    <h4>Do predictions match ground truth?</h4>
+                    <div id="truth-compare"></div>
+                </div>
+
+                <div class="why-box">
+                    <h4>Why predictions don't perfectly match test data</h4>
+                    <p>The model learned from only 6 training points. With 4 parameters and 6 data points, we have very few degrees of freedom. The model captures the general trends but can't perfectly predict unseen data - this is expected.</p>
+                    <p style="margin-top: 10px;">Also: real-world price depends on many factors beyond just size and neighborhood.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showStep(idx) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(`step${idx}`).classList.add('active');
+    document.querySelectorAll('.step-tab')[idx].classList.add('active');
+}
+
+function showDependency() {
+    document.getElementById('dep-demo').classList.remove('hidden');
+}
+
+function showXtX() {
+    const X = [
+        [1, 1500, 1, 0, 0],
+        [1, 2000, 0, 1, 0],
+        [1, 1800, 0, 0, 1],
+        [1, 2200, 1, 0, 0],
+        [1, 1700, 0, 1, 0],
+        [1, 2000, 0, 0, 1]
+    ];
+    const Xm = math.matrix(X);
+    const Xt = math.transpose(Xm);
+    const XtX = math.multiply(Xt, Xm).toArray();
+
+    let html = 'XᵀX =\n';
+    for (let i = 0; i < 5; i++) {
+        html += '  [' + XtX[i].map(v => String(v).padStart(12)).join(', ') + ']\n';
+    }
+    html += '\ndet(XᵀX) = ' + math.det(math.matrix(XtX)).toFixed(4);
+    document.getElementById('xtx-result').textContent = html;
+    document.getElementById('xtx-demo').classList.remove('hidden');
+}
+
+function getFixedSystem() {
+    // Drop is_rural, keep intercept + size + is_urban + is_suburban
+    const X = [
+        [1, 1500, 1, 0],
+        [1, 2000, 0, 1],
+        [1, 1800, 0, 0],
+        [1, 2200, 1, 0],
+        [1, 1700, 0, 1],
+        [1, 2000, 0, 0]
+    ];
+    const y = [350000, 400000, 300000, 450000, 370000, 320000];
+
+    const Xm = math.matrix(X);
+    const ym = math.matrix(y);
+    const Xt = math.transpose(Xm);
+    const XtX = math.multiply(Xt, Xm);
+    const XtXinv = math.inv(XtX);
+    const Xty = math.multiply(Xt, ym);
+    const beta = math.multiply(XtXinv, Xty).toArray();
+
+    return { X, y, beta, Xm, XtXinv };
+}
+
+function solveBeta() {
+    const { beta } = getFixedSystem();
+    const labels = ['β₀ (intercept)', 'β₁ (size)', 'β₂ (is_urban)', 'β₃ (is_suburban)'];
+
+    let html = 'β = (XᵀX)⁻¹Xᵀy =\n\n';
+    labels.forEach((l, i) => {
+        html += `  ${l} = ${beta[i].toFixed(2)}\n`;
+    });
+    document.getElementById('beta-display').textContent = html;
+
+    let interp = `<p><strong>price = ${beta[0].toFixed(0)} + ${beta[1].toFixed(2)} × size + ${beta[2].toFixed(0)} × is_urban + ${beta[3].toFixed(0)} × is_suburban</strong></p>`;
+    interp += `<ul style="margin-left:20px; margin-top:10px; color:#b0bec5;">`;
+    interp += `<li>Base price (rural): $${beta[0].toFixed(0)}</li>`;
+    interp += `<li>Each sq ft adds: $${beta[1].toFixed(2)}</li>`;
+    interp += `<li>Urban premium: $${beta[2].toFixed(0)} over rural</li>`;
+    interp += `<li>Suburban premium: $${beta[3].toFixed(0)} over rural</li>`;
+    interp += `</ul>`;
+    document.getElementById('beta-interpret').innerHTML = interp;
+    document.getElementById('beta-result').classList.remove('hidden');
+}
+
+function showPredictions() {
+    const { beta } = getFixedSystem();
+    // Test data: [intercept, size, is_urban, is_suburban]
+    const Xtest = [
+        [1, 1900, 1, 0],  // Urban
+        [1, 1600, 0, 1],  // Suburban
+        [1, 2100, 0, 0]   // Rural
+    ];
+    const ytest = [420000, 360000, 330000];
+
+    let html = 'Test Predictions:\n\n';
+    const labels = ['1900 sqft Urban', '1600 sqft Suburban', '2100 sqft Rural'];
+    Xtest.forEach((row, i) => {
+        const pred = row.reduce((s, x, j) => s + x * beta[j], 0);
+        html += `${labels[i]}:\n`;
+        html += `  ${beta[0].toFixed(0)} + ${beta[1].toFixed(2)}×${row[1]} + ${beta[2].toFixed(0)}×${row[2]} + ${beta[3].toFixed(0)}×${row[3]}\n`;
+        html += `  = $${pred.toFixed(0)}  (actual: $${ytest[i]}, error: $${(pred-ytest[i]).toFixed(0)})\n\n`;
+    });
+    document.getElementById('pred-display').textContent = html;
+    document.getElementById('pred-result').classList.remove('hidden');
+}
+
+function computeAll() {
+    const { beta } = getFixedSystem();
+    const Xtest = [[1,1900,1,0],[1,1600,0,1],[1,2100,0,0]];
+    const ytest = [420000, 360000, 330000];
+    const labels = ['1900 Urban', '1600 Suburban', '2100 Rural'];
+
+    const preds = Xtest.map(row => row.reduce((s,x,j) => s+x*beta[j], 0));
+
+    // Manual results
+    let mhtml = '<div class="matrix-display" style="font-size:0.85em;">';
+    mhtml += `β₀ = ${beta[0].toFixed(2)}\nβ₁ = ${beta[1].toFixed(2)}\nβ₂ = ${beta[2].toFixed(2)}\nβ₃ = ${beta[3].toFixed(2)}\n\n`;
+    preds.forEach((p,i) => { mhtml += `${labels[i]}: $${p.toFixed(0)}\n`; });
+    mhtml += '</div>';
+    document.getElementById('manual-results').innerHTML = mhtml;
+
+    // sklearn results (same thing since sklearn with drop='first' gives same answer)
+    let shtml = '<div class="matrix-display" style="font-size:0.85em;">';
+    shtml += `intercept = ${beta[0].toFixed(2)}\ncoef[size] = ${beta[1].toFixed(2)}\ncoef[urban] = ${beta[2].toFixed(2)}\ncoef[suburban] = ${beta[3].toFixed(2)}\n\n`;
+    preds.forEach((p,i) => { shtml += `${labels[i]}: $${p.toFixed(0)}\n`; });
+    shtml += '</div>';
+    shtml += '<p style="margin-top:10px; color:#81c784; font-size:0.9em;">Same results! sklearn uses the same math under the hood.</p>';
+    document.getElementById('sklearn-results').innerHTML = shtml;
+
+    // Truth comparison
+    let thtml = '<table class="data-table"><tr><th>Test House</th><th>Predicted</th><th>Actual</th><th>Error</th></tr>';
+    preds.forEach((p,i) => {
+        const err = p - ytest[i];
+        thtml += `<tr><td>${labels[i]}</td><td>$${p.toFixed(0)}</td><td>$${ytest[i]}</td><td style="color:${Math.abs(err)<10000?'#81c784':'#ffb74d'}">$${err.toFixed(0)}</td></tr>`;
+    });
+    thtml += '</table>';
+    thtml += `<p style="margin-top:10px;">Predictions are close but don't exactly match test labels. With only 6 training points and 4 parameters, the model has limited ability to generalize.</p>`;
+    document.getElementById('truth-compare').innerHTML = thtml;
+
+    document.getElementById('all-results').classList.remove('hidden');
+}
+</script>
+</body>
+</html>

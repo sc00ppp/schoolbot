@@ -1,0 +1,437 @@
+
+--- Page 1 ---
+What is this course about?
+2
+• First course in ML 
+– for those who do not know ML
+• Content 
+– Focus on the classics
+– Mathematical intuition
+– Practical hands-on experience with real 
+datasets
+
+
+--- Page 2 ---
+What is this course not about?
+3
+• Not a deep dive
+– Think of the course as a buffet
+• Gives you a birds-eye view of ML methods
+• We will not cover
+– LLMs and all that jazz
+– Deep learning
+– Large-scale distributed computing
+– MLOps
+
+
+--- Page 3 ---
+Generative AI
+9
+• It is acceptable to
+– Use an LLM to write code
+– Use an LLM to test code
+• BUT
+– Acknowledge it
+– Take responsibility for the work; do not say 
+– “The LLM made me do it!” 
+– “The incorrect code came from the LLM”
+– The LLM will be viewed as an extension of you 
+(i.e., your co-pilot)
+
+
+--- Page 4 ---
+Generative AI
+10
+• It is NOT acceptable to 
+– use an LLM to write text of any kind
+• It is NOT acceptable to
+– Borrow code from your colleague even if your 
+colleague used an LLM to generate that code in the 
+first place
+• Moral of the story
+– Code: “not your prompts, not your work”
+– Text: “not your writing, not your work”
+• The honor code will be strictly enforced
+
+
+--- Page 5 ---
+More reg. assignments
+• They might look deceptively simple
+– esp if you can use generative AI!
+• But they are not intended to be 
+completed in 2-3 days
+– Start early!
+12
+
+
+--- Page 6 ---
+Topics to be covered
+•
+Linear Methods
+– Regression, Classification, SVMs
+•
+Tree-based methods
+•
+Non-linear methods
+– kNN, neural networks
+•
+Probabilistic methods
+– EM algorithm, Probabilistic classifiers
+•
+Unsupervised learning 
+– Dimensionality reduction, clustering, anomaly detection
+•
+Self-supervised learning
+– Word2vec
+•
+Applications
+– NLP, Urban analytics, Forecasting
+16
+
+
+--- Page 7 ---
+17
+Textbooks
+• All recommended 
+but not required
+• All available for 
+free
+• Use them as 
+references
+• Class slides and 
+notebooks should 
+suffice
+
+
+--- Page 8 ---
+Math relevant for ML
+• Differential Calculus
+• Probability and Random Variables
+• Linear Algebra
+• Set Theory
+• Graph Theory
+18
+
+
+--- Page 9 ---
+Coding
+• We will be using Python
+– Excellent first language, simple yet expresive
+– Good ecosystem of libraries
+– We will supply Jupyter notebooks and datasets
+– Many web-based interactive environments 
+available
+• Repl.it
+• Google Collab
+• You are welcome to use whatever (or run it locally!)
+20
+
+
+--- Page 10 ---
+Coding
+• Is a means to an end
+• Do not glorify it!
+– If an LLM can do it, how complicated can it 
+possibly be?
+• Figure out what needs to be done, and do it
+– Take an existing notebook and adapt it
+• GTAs can provide only minimal support, 
+e.g., point you in the right direction
+– Use an LLM for this!
+21
+
+
+--- Page 11 ---
+Python libraries
+• numpy
+• matplotlib
+• pandas
+• geopandas
+• scikit-learn
+• Pytorch
+• nltk
+22
+
+
+--- Page 12 ---
+What is machine learning?
+2
+• The art of programming without explicit 
+instruction
+   Program
+        ML
+Input
+Output
+Input
+Program
+Output
+
+
+--- Page 13 ---
+Many flavors of ML
+3
+• Supervised learning
+– Given <input, output> example pairs the goal is 
+to predict output for a new input
+• Unsupervised learning
+– Given the input data the goal is to identify 
+patterns
+• Reinforcement learning
+– Given the input data the goal is to predict 
+outputs, does not tell you the right answer, and 
+merely smiles or frowns (e.g., learning to drive a 
+car)
+
+
+--- Page 14 ---
+Another way to 
+think of these flavors
+4
+• Type of feedback provided
+– Instructive feedback: Supervised learning
+– No feedback: Unsupervised learning
+– Evaluative feedback: Reinforcement learning
+• Feedback is expensive in many cases. 
+Instructive feedback is easier to learn 
+from but evaluative feedback is easier to 
+obtain (in some applications).
+
+
+--- Page 15 ---
+Examples of Supervised ML
+5
+
+
+--- Page 16 ---
+Examples of RL
+6
+
+
+--- Page 17 ---
+Reinforcement Learning 
+for Chip Design
+7
+
+
+--- Page 18 ---
+“Self-supervised” learning
+8
+• New term (coined by Yann LeCun?) to 
+capture what is going on with 
+– LLMs
+– Copilots
+– Chatbots
+
+
+--- Page 19 ---
+Complete this sentence..
+9
+My jaw accident has made it difficult to 
+chew food. I arrived in Tokyo last night. 
+For breakfast this morning I had a 
+_________________________.
+
+
+--- Page 20 ---
+Complete this sentence..
+10
+My jaw accident has made it difficult to 
+chew food. I arrived in Tokyo last night. 
+For breakfast this morning I had a 
+_________________________.
+
+
+--- Page 21 ---
+Complete this sentence..
+11
+My jaw accident has made it difficult to 
+chew food. I arrived in Tokyo last night. 
+For breakfast this morning I had a 
+_________________________.
+
+
+--- Page 22 ---
+Everything starts from attention
+12
+• A single, massive, model 
+that is (pre)trained and 
+can then be adapted to 
+do diverse tasks
+• Learning to “prompt” the 
+model to do what we 
+want
+– Some have taken to 
+thinking of AI as a 
+“natural science”!
+
+
+--- Page 23 ---
+One model to rule them all
+13
+• A single pre-trained transformer can do
+– Classification
+– Clustering
+– Summarization
+– Question-answering
+– Translation
+– Captioning
+– ….
+• Transformer = “Foundation model”
+
+
+--- Page 24 ---
+Back to reality.. 
+•
+Linear Methods
+– Regression, Classification, SVMs
+•
+Tree-based methods
+•
+Non-linear methods
+– kNN, neural networks
+•
+Probabilistic methods
+– EM algorithm, Probabilistic classifiers
+•
+Unsupervised learning 
+– Dimensionality reduction, clustering, anomaly detection
+•
+Self-supervised learning
+– Word2vec, BERT
+•
+Applications
+– NLP, Urban analytics, Forecasting
+14
+
+
+--- Page 25 ---
+When should you use ML?
+• When data is plentiful
+• When first-principles models are not 
+available
+• Human expertise is costly to collect, employ, 
+or harness
+• Not all problems are ML problems!
+– Examples?
+15
+
+
+--- Page 26 ---
+Some trends/happenings
+• Trend 1
+– “The Bitter Lesson”
+• Trend 2
+– Media Convergence
+• Trend 3
+– Knowledge Engineering
+• Trend 4
+– The Human Element
+16
+
+
+--- Page 27 ---
+Machine learning
+• How it used to be
+– You collect a lot of data
+– You mine patterns/learn a model
+– You apply that model to your (new) data, write a 
+paper
+• How it is done today
+– Somebody else collects a TON of data
+– They build a supermodel, release it, write a paper w/ 
+> 100 authors
+– You take that supermodel, specialize it to your 
+domain/data, and write a paper w/ 2-3 authors
+17
+
+
+--- Page 28 ---
+Supermodels = Foundation models
+• E.g., GPT
+– Broad (gobbling up everything on the internet)
+– Unlabeled (no annotations)
+– Shallow (trained to do only one type of task)
+• Billions-Trillions of Parameters
+– How a model with this many parameters doesn’t 
+overfit is one of the greatest advances in ML
+18
+
+
+--- Page 29 ---
+Trend 1: “The Bitter Lesson”
+19
+– by Rich Sutton
+• “The biggest lesson that can be read 
+from 70 years of AI research is that 
+general methods that leverage 
+computation are ultimately the most 
+effective, and by a large margin.”
+– Imagine what a 
+foundation model can be 
+for your domain
+• Is there a model that 
+captures all of archival 
+data and institutional or 
+domain knowledge which 
+can then be adapted for 
+different purposes?
+
+
+--- Page 30 ---
+Trend 2
+20
+–We are seeing a convergence of “media” 
+in ML: data + text + code + images + 
+video
+• A model trained on web crawls is surprisingly 
+good with numbers!
+• A model trained on code is better at text than 
+a model trained on just text!
+–Lesson
+• Never rule out developments because they 
+are happening in an adjacent space!
+
+
+--- Page 31 ---
+Trend 3: We are all “knowledge 
+engineers”
+21
+–With all these powerful tools at our 
+disposal, we will all truly become 
+“knowledge engineers” to our data-driven 
+overlords
+• Making the ML model respect constraints
+– Incorporating physics and other domain knowledge
+• Scenario-based understanding 
+– Toolchains, pipelines
+•  AI becomes the act of imparting “skills” to your 
+algorithms
+– “Curriculum learning”
+
+
+--- Page 32 ---
+Trend 4
+22
+–Human judgement will still be imperative
+• Building guardrails
+– Better to engineer from the bottom up rather than 
+implement post-hoc (ChatGPT)
+– Risk assessment, MLOps
+• Supporting human-in-the-loop interaction
+– How do humans work with an AI system in the loop?
+– What types of new workflows emerge?
+• Overcoming bias and unfairness
+• Supporting reasoning, understanding
+
+
+--- Page 33 ---
+Summary
+• Trend 1
+– “The Bitter Lesson”
+• Trend 2
+– Media Convergence
+• Trend 3
+– Knowledge Engineering
+• Trend 4
+– The Human Element
+23
