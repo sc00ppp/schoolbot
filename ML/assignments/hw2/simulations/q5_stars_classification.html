@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q5 - Star Classification Metrics</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+h1 {
+    text-align: center;
+    color: #4fc3f7;
+    font-size: 2em;
+    margin-bottom: 8px;
+}
+
+h2 {
+    color: #4fc3f7;
+    font-size: 1.4em;
+    margin-bottom: 12px;
+    border-bottom: 2px solid rgba(79, 195, 247, 0.3);
+    padding-bottom: 6px;
+}
+
+h3 {
+    color: #4fc3f7;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 30px;
+    font-size: 1em;
+}
+
+.panel {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.accent { color: #4fc3f7; }
+.highlight { color: #ff9800; }
+.success { color: #4caf50; }
+
+.mono {
+    font-family: 'Consolas', monospace;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.95em;
+}
+
+.formula-block {
+    font-family: 'Consolas', monospace;
+    background: rgba(0,0,0,0.3);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 0.95em;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+.insight-box {
+    background: rgba(79, 195, 247, 0.08);
+    border-left: 4px solid;
+    border-image: linear-gradient(to bottom, #4fc3f7, #26a69a) 1;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.insight-box strong { color: #4fc3f7; }
+
+.why-box {
+    background: rgba(255, 152, 0, 0.08);
+    border-left: 4px solid #ff9800;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.why-box strong { color: #ff9800; }
+
+button {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+}
+
+button:active { transform: translateY(0); }
+
+button.secondary {
+    background: rgba(255,255,255,0.1);
+    color: #e0e0e0;
+}
+
+button.secondary:hover {
+    background: rgba(255,255,255,0.18);
+    box-shadow: none;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    outline: none;
+    margin: 10px 0;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4fc3f7;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(79,195,247,0.5);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4fc3f7;
+    cursor: pointer;
+    border: none;
+}
+
+/* Confusion Matrix */
+.cm-container { display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start; }
+.cm-left { flex: 1; min-width: 320px; }
+.cm-right { flex: 1; min-width: 300px; }
+
+.cm-table-wrapper { position: relative; margin: 10px 0; }
+
+.cm-table {
+    border-collapse: separate;
+    border-spacing: 4px;
+    margin: 0 auto;
+}
+
+.cm-table th {
+    padding: 8px 12px;
+    font-size: 0.85em;
+    color: #aaa;
+    font-weight: 600;
+}
+
+.cm-table td {
+    width: 70px;
+    height: 70px;
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+    position: relative;
+}
+
+.cm-table td:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 12px rgba(255,255,255,0.2);
+}
+
+.cm-label-left {
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    text-align: center;
+    color: #aaa;
+    font-size: 0.85em;
+    font-weight: 600;
+    padding: 4px 8px !important;
+    width: auto !important;
+    height: auto !important;
+    cursor: default !important;
+    background: transparent !important;
+}
+
+.cm-label-left:hover {
+    transform: rotate(180deg) !important;
+    box-shadow: none !important;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.metric-row:last-child { border-bottom: none; }
+.metric-name { color: #aaa; font-size: 0.9em; }
+.metric-value { font-weight: 700; font-family: 'Consolas', monospace; }
+.metric-formula { font-size: 0.78em; color: #888; font-family: 'Consolas', monospace; margin-top: 2px; }
+
+/* ROC */
+.roc-container { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.roc-canvas-wrap { flex: 0 0 auto; }
+.roc-controls { flex: 1; min-width: 260px; }
+
+.roc-metric-card {
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+}
+
+.roc-metric-label { font-size: 0.85em; color: #aaa; }
+.roc-metric-val { font-size: 1.4em; font-weight: 700; font-family: 'Consolas', monospace; }
+.roc-meaning { font-size: 0.88em; color: #ccc; margin-top: 4px; line-height: 1.4; }
+
+/* Softmax */
+.softmax-container { display: flex; gap: 30px; flex-wrap: wrap; }
+.softmax-sliders { flex: 1; min-width: 280px; }
+.softmax-output { flex: 1; min-width: 280px; }
+
+.slider-group { margin-bottom: 18px; }
+.slider-label { display: flex; justify-content: space-between; font-size: 0.95em; }
+.slider-label span:first-child { color: #aaa; }
+.slider-label span:last-child { font-family: 'Consolas', monospace; color: #4fc3f7; font-weight: 600; }
+
+.prob-bar-wrapper { margin: 10px 0; }
+.prob-bar-label { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 4px; }
+.prob-bar-track {
+    height: 28px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+.prob-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #1a1a2e;
+    min-width: 0;
+}
+
+.predicted-class {
+    text-align: center;
+    padding: 12px;
+    background: rgba(76,175,80,0.15);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 1.1em;
+}
+
+.predicted-class .cls { font-weight: 700; color: #4caf50; font-size: 1.2em; }
+
+/* CV */
+.cv-controls { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.cv-fold-visual { display: flex; gap: 4px; margin: 8px 0; flex-wrap: wrap; }
+
+.cv-block {
+    width: 48px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75em;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.cv-block.train { background: rgba(79,195,247,0.25); color: #4fc3f7; border: 1px solid rgba(79,195,247,0.3); }
+.cv-block.test { background: rgba(255,152,0,0.35); color: #ff9800; border: 1px solid rgba(255,152,0,0.5); }
+
+.cv-fold-desc {
+    font-family: 'Consolas', monospace;
+    font-size: 0.9em;
+    color: #ccc;
+    margin: 6px 0;
+    min-height: 1.6em;
+}
+
+.cv-animation-area { margin: 16px 0; }
+
+.strat-example {
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.strat-row { display: flex; gap: 6px; margin: 6px 0; align-items: center; flex-wrap: wrap; }
+.strat-label { width: 100px; font-size: 0.85em; color: #aaa; flex-shrink: 0; }
+.strat-chip {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65em; font-weight: 700;
+}
+
+/* Coefficient table */
+.coeff-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+}
+
+.coeff-table th {
+    padding: 10px 12px;
+    font-size: 0.85em;
+    color: #aaa;
+    font-weight: 600;
+    text-align: center;
+}
+
+.coeff-table td {
+    padding: 12px;
+    text-align: center;
+    font-family: 'Consolas', monospace;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: default;
+    position: relative;
+    transition: transform 0.15s;
+}
+
+.coeff-table td:hover { transform: scale(1.05); }
+
+.coeff-table td .tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #222;
+    color: #e0e0e0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.78em;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    white-space: nowrap;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.coeff-table td:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+.coeff-table td .tooltip-text::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #222 transparent transparent transparent;
+}
+
+@media (max-width: 700px) {
+    .cm-container, .roc-container, .softmax-container { flex-direction: column; }
+    body { padding: 12px; }
+    .panel { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<h1>Star Classification Metrics</h1>
+<p class="subtitle">Interactive exploration of classification metrics for a 3-class star problem (Hot / Intermediate / Cool)</p>
+
+<!-- ========== SECTION 1: Confusion Matrix ========== -->
+<div class="panel" id="cm-panel">
+    <h2>1. Confusion Matrix Explorer</h2>
+    <p style="margin-bottom:12px; color:#aaa; font-size:0.9em;">Click a cell to <span class="highlight">increment (+1)</span>, right-click to <span class="accent">decrement (-1)</span>. All metrics update live.</p>
+
+    <div class="cm-container">
+        <div class="cm-left">
+            <div class="cm-table-wrapper">
+                <table class="cm-table" id="cm-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th colspan="3" style="color:#4fc3f7; font-size:0.95em;">Predicted</th>
+                        </tr>
+                        <tr>
+                            <th></th>
+                            <th></th>
+                            <th>Hot</th>
+                            <th>Interm.</th>
+                            <th>Cool</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cm-body"></tbody>
+                </table>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button onclick="resetCM()">Reset</button>
+                <button class="secondary" onclick="randomizeCM()">Randomize</button>
+            </div>
+        </div>
+
+        <div class="cm-right">
+            <h3>Computed Metrics</h3>
+            <div id="cm-metrics"></div>
+            <div class="formula-block" id="cm-formulas" style="margin-top:12px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== SECTION 2: ROC Curve ========== -->
+<div class="panel" id="roc-panel">
+    <h2>2. ROC Curve Interactive</h2>
+    <p style="margin-bottom:12px; color:#aaa; font-size:0.9em;">Adjust the threshold slider to move along the ROC curve. Observe how TPR and FPR change.</p>
+
+    <div class="roc-container">
+        <div class="roc-canvas-wrap">
+            <canvas id="roc-canvas" width="360" height="360"></canvas>
+        </div>
+        <div class="roc-controls">
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Threshold</span>
+                    <span id="roc-thresh-val">0.50</span>
+                </div>
+                <input type="range" id="roc-thresh" min="0" max="100" value="50">
+            </div>
+
+            <div class="roc-metric-card">
+                <div class="roc-metric-label">True Positive Rate (Sensitivity / Recall)</div>
+                <div class="roc-metric-val accent" id="roc-tpr">--</div>
+                <div class="roc-meaning" id="roc-tpr-meaning"></div>
+            </div>
+            <div class="roc-metric-card">
+                <div class="roc-metric-label">False Positive Rate (1 - Specificity)</div>
+                <div class="roc-metric-val highlight" id="roc-fpr">--</div>
+                <div class="roc-meaning" id="roc-fpr-meaning"></div>
+            </div>
+            <div class="roc-metric-card">
+                <div class="roc-metric-label">Area Under Curve (AUC)</div>
+                <div class="roc-metric-val success" id="roc-auc">--</div>
+                <div class="roc-meaning">AUC = 1.0 is perfect; AUC = 0.5 is random guessing.</div>
+            </div>
+
+            <div class="formula-block" style="margin-top:12px;">
+TPR = TP / (TP + FN)<br>
+FPR = FP / (FP + TN)<br>
+AUC = area under (FPR, TPR) curve
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== SECTION 3: Softmax ========== -->
+<div class="panel" id="softmax-panel">
+    <h2>3. Softmax Visualizer</h2>
+    <p style="margin-bottom:12px; color:#aaa; font-size:0.9em;">Adjust raw logit scores and watch the softmax probabilities update in real time.</p>
+
+    <div class="softmax-container">
+        <div class="softmax-sliders">
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>z<sub>1</sub> (Hot)</span>
+                    <span id="sm-z1-val">2.0</span>
+                </div>
+                <input type="range" id="sm-z1" min="-50" max="50" value="20">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>z<sub>2</sub> (Intermediate)</span>
+                    <span id="sm-z2-val">1.0</span>
+                </div>
+                <input type="range" id="sm-z2" min="-50" max="50" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>z<sub>3</sub> (Cool)</span>
+                    <span id="sm-z3-val">-0.5</span>
+                </div>
+                <input type="range" id="sm-z3" min="-50" max="50" value="-5">
+            </div>
+            <button onclick="resetSoftmax()">Reset</button>
+
+            <div class="formula-block" style="margin-top:16px;">
+softmax(z<sub>k</sub>) = exp(z<sub>k</sub>) / &sum; exp(z<sub>j</sub>)<br><br>
+<span id="sm-computation"></span>
+            </div>
+        </div>
+
+        <div class="softmax-output">
+            <h3>Probabilities</h3>
+            <div id="sm-bars"></div>
+            <div class="predicted-class" id="sm-predicted"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== SECTION 4: Cross-Validation ========== -->
+<div class="panel" id="cv-panel">
+    <h2>4. Cross-Validation Visualizer</h2>
+
+    <div class="cv-controls">
+        <div class="slider-group" style="flex:1; min-width:200px;">
+            <div class="slider-label">
+                <span>K (number of folds)</span>
+                <span id="cv-k-val">5</span>
+            </div>
+            <input type="range" id="cv-k" min="3" max="10" value="5">
+        </div>
+        <button id="cv-play-btn" onclick="toggleCVAnimation()">Play Animation</button>
+    </div>
+
+    <div class="cv-animation-area" id="cv-area"></div>
+    <div class="cv-fold-desc" id="cv-desc"></div>
+
+    <div class="strat-example">
+        <h3>Stratified K-Fold Example</h3>
+        <p style="font-size:0.9em; color:#aaa; margin-bottom:10px;">
+            Stratification ensures each fold preserves the class distribution of the full dataset.
+        </p>
+        <div id="strat-demo"></div>
+        <p style="font-size:0.85em; color:#aaa; margin-top:10px;">
+            Without stratification, a fold might get mostly Hot stars and no Cool stars, leading to biased accuracy estimates.
+            Stratified splits maintain the same Hot/Intermediate/Cool ratio in every fold.
+        </p>
+    </div>
+</div>
+
+<!-- ========== SECTION 5: Coefficient Interpreter ========== -->
+<div class="panel" id="coeff-panel">
+    <h2>5. Coefficient Interpreter</h2>
+    <p style="margin-bottom:12px; color:#aaa; font-size:0.9em;">Hover over any cell to see an interpretation. Features are standardized, so magnitudes are comparable.</p>
+
+    <table class="coeff-table" id="coeff-table">
+        <thead>
+            <tr>
+                <th>Class \ Feature</th>
+                <th>Temperature</th>
+                <th>Luminosity</th>
+                <th>Radius</th>
+                <th>Abs. Magnitude</th>
+            </tr>
+        </thead>
+        <tbody id="coeff-body"></tbody>
+    </table>
+</div>
+
+<!-- ========== BOXES ========== -->
+<div class="panel">
+    <div class="why-box">
+        <strong>Why 3 classes instead of 7?</strong><br>
+        7-class is harder: more decision boundaries, fewer samples per class, and some classes are very similar spectrally.
+        3-class grouping merges similar star types, giving cleaner separation, more training samples per class,
+        and stronger per-class metrics. The simplified problem lets the model learn more robust boundaries.
+    </div>
+
+    <div class="insight-box" style="margin-top:16px;">
+        <strong>Softmax Coefficients Insight</strong><br>
+        In multinomial logistic regression, each coefficient w<sub>ij</sub> being positive means feature j increases the log-odds of class i
+        relative to the reference class. Since features are standardized (zero mean, unit variance), the magnitudes of coefficients
+        are directly comparable: a coefficient of 2.1 on Temperature for Hot stars has roughly twice the effect of a coefficient
+        of 1.0 on Luminosity.
+    </div>
+</div>
+
+<script>
+// ===================== CONFUSION MATRIX =====================
+const classNames = ['Hot', 'Intermediate', 'Cool'];
+const defaultCM = [[85,3,2],[4,70,6],[1,5,64]];
+let cm = defaultCM.map(r => [...r]);
+
+function renderCM() {
+    const body = document.getElementById('cm-body');
+    const maxVal = Math.max(...cm.flat(), 1);
+    body.innerHTML = '';
+
+    for (let i = 0; i < 3; i++) {
+        const tr = document.createElement('tr');
+        if (i === 0) {
+            const labelTd = document.createElement('td');
+            labelTd.className = 'cm-label-left';
+            labelTd.rowSpan = 3;
+            labelTd.textContent = 'Actual';
+            labelTd.style.background = 'transparent';
+            labelTd.style.cursor = 'default';
+            tr.appendChild(labelTd);
+        }
+        const labelTh = document.createElement('th');
+        labelTh.textContent = classNames[i];
+        labelTh.style.textAlign = 'right';
+        tr.appendChild(labelTh);
+
+        for (let j = 0; j < 3; j++) {
+            const td = document.createElement('td');
+            const val = cm[i][j];
+            td.textContent = val;
+
+            if (i === j) {
+                const intensity = Math.min(val / maxVal, 1);
+                td.style.background = `rgba(76,175,80,${0.15 + intensity * 0.55})`;
+                td.style.color = '#4caf50';
+            } else {
+                const intensity = Math.min(val / maxVal, 1);
+                td.style.background = `rgba(244,67,54,${0.1 + intensity * 0.45})`;
+                td.style.color = '#ef5350';
+            }
+
+            td.addEventListener('click', (e) => { e.preventDefault(); cm[i][j]++; renderCM(); });
+            td.addEventListener('contextmenu', (e) => { e.preventDefault(); if (cm[i][j] > 0) cm[i][j]--; renderCM(); });
+            tr.appendChild(td);
+        }
+        body.appendChild(tr);
+    }
+
+    computeMetrics();
+}
+
+function computeMetrics() {
+    const total = cm.flat().reduce((a, b) => a + b, 0);
+    const correct = cm[0][0] + cm[1][1] + cm[2][2];
+    const accuracy = total > 0 ? correct / total : 0;
+
+    let metricsHTML = '';
+    let formulasHTML = '';
+    const precisions = [], recalls = [], f1s = [];
+
+    for (let c = 0; c < 3; c++) {
+        const tp = cm[c][c];
+        const fp = cm.reduce((s, row, i) => s + (i !== c ? row[c] : 0), 0);
+        const fn = cm[c].reduce((s, v, j) => s + (j !== c ? v : 0), 0);
+        const prec = (tp + fp) > 0 ? tp / (tp + fp) : 0;
+        const rec = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+        const f1 = (prec + rec) > 0 ? 2 * prec * rec / (prec + rec) : 0;
+        precisions.push(prec);
+        recalls.push(rec);
+        f1s.push(f1);
+
+        metricsHTML += `
+            <div style="margin-top:10px; padding:8px; background:rgba(0,0,0,0.15); border-radius:6px;">
+                <div style="font-weight:700; color:#4fc3f7; font-size:0.95em; margin-bottom:4px;">${classNames[c]}</div>
+                <div class="metric-row">
+                    <span class="metric-name">Precision</span>
+                    <span class="metric-value" style="color:#4caf50;">${prec.toFixed(3)}</span>
+                </div>
+                <div class="metric-formula">${tp}/(${tp}+${fp})</div>
+                <div class="metric-row">
+                    <span class="metric-name">Recall</span>
+                    <span class="metric-value" style="color:#ff9800;">${rec.toFixed(3)}</span>
+                </div>
+                <div class="metric-formula">${tp}/(${tp}+${fn})</div>
+                <div class="metric-row">
+                    <span class="metric-name">F1</span>
+                    <span class="metric-value" style="color:#4fc3f7;">${f1.toFixed(3)}</span>
+                </div>
+                <div class="metric-formula">2*${prec.toFixed(3)}*${rec.toFixed(3)}/(${prec.toFixed(3)}+${rec.toFixed(3)})</div>
+            </div>`;
+    }
+
+    const macroF1 = f1s.reduce((a, b) => a + b, 0) / 3;
+
+    let topHTML = `
+        <div class="metric-row" style="padding:8px 0;">
+            <span class="metric-name" style="font-size:1em;"><strong>Overall Accuracy</strong></span>
+            <span class="metric-value" style="font-size:1.2em; color:#4caf50;">${accuracy.toFixed(3)}</span>
+        </div>
+        <div class="metric-formula" style="margin-bottom:4px;">${correct} / ${total}</div>
+        <div class="metric-row" style="padding:8px 0;">
+            <span class="metric-name" style="font-size:1em;"><strong>Macro F1-Score</strong></span>
+            <span class="metric-value" style="font-size:1.2em; color:#ff9800;">${macroF1.toFixed(3)}</span>
+        </div>
+        <div class="metric-formula">(${f1s.map(f => f.toFixed(3)).join(' + ')}) / 3</div>
+    `;
+
+    document.getElementById('cm-metrics').innerHTML = topHTML + metricsHTML;
+
+    document.getElementById('cm-formulas').innerHTML = `
+Precision(c) = TP<sub>c</sub> / (TP<sub>c</sub> + FP<sub>c</sub>)<br>
+Recall(c) = TP<sub>c</sub> / (TP<sub>c</sub> + FN<sub>c</sub>)<br>
+F1(c) = 2 * Prec * Rec / (Prec + Rec)<br>
+Macro F1 = (1/C) &sum; F1(c)
+    `;
+}
+
+function resetCM() { cm = defaultCM.map(r => [...r]); renderCM(); }
+
+function randomizeCM() {
+    for (let i = 0; i < 3; i++)
+        for (let j = 0; j < 3; j++)
+            cm[i][j] = i === j ? Math.floor(Math.random() * 60) + 40 : Math.floor(Math.random() * 15);
+    renderCM();
+}
+
+// ===================== ROC CURVE =====================
+const rocPoints = [
+    {thresh: 1.00, fpr: 0.000, tpr: 0.000},
+    {thresh: 0.95, fpr: 0.005, tpr: 0.120},
+    {thresh: 0.90, fpr: 0.010, tpr: 0.280},
+    {thresh: 0.85, fpr: 0.018, tpr: 0.420},
+    {thresh: 0.80, fpr: 0.028, tpr: 0.540},
+    {thresh: 0.75, fpr: 0.040, tpr: 0.640},
+    {thresh: 0.70, fpr: 0.055, tpr: 0.720},
+    {thresh: 0.65, fpr: 0.072, tpr: 0.785},
+    {thresh: 0.60, fpr: 0.092, tpr: 0.835},
+    {thresh: 0.55, fpr: 0.115, tpr: 0.870},
+    {thresh: 0.50, fpr: 0.145, tpr: 0.900},
+    {thresh: 0.45, fpr: 0.180, tpr: 0.925},
+    {thresh: 0.40, fpr: 0.220, tpr: 0.945},
+    {thresh: 0.35, fpr: 0.270, tpr: 0.960},
+    {thresh: 0.30, fpr: 0.330, tpr: 0.972},
+    {thresh: 0.25, fpr: 0.400, tpr: 0.982},
+    {thresh: 0.20, fpr: 0.480, tpr: 0.990},
+    {thresh: 0.15, fpr: 0.580, tpr: 0.995},
+    {thresh: 0.10, fpr: 0.700, tpr: 0.998},
+    {thresh: 0.05, fpr: 0.850, tpr: 0.999},
+    {thresh: 0.00, fpr: 1.000, tpr: 1.000}
+];
+
+function computeAUC() {
+    let auc = 0;
+    for (let i = 1; i < rocPoints.length; i++) {
+        const dx = rocPoints[i].fpr - rocPoints[i-1].fpr;
+        const avgY = (rocPoints[i].tpr + rocPoints[i-1].tpr) / 2;
+        auc += dx * avgY;
+    }
+    return auc;
+}
+
+function drawROC(threshIdx) {
+    const canvas = document.getElementById('roc-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const pad = 50;
+    const plotW = W - pad - 20;
+    const plotH = H - pad - 20;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+        const x = pad + (i / 10) * plotW;
+        const y = 20 + (i / 10) * plotH;
+        ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, 20 + plotH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + plotW, y); ctx.stroke();
+    }
+
+    // Random guess diagonal
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad, 20 + plotH);
+    ctx.lineTo(pad + plotW, 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Label for diagonal
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.font = '11px Consolas, monospace';
+    ctx.save();
+    ctx.translate(pad + plotW * 0.55, 20 + plotH * 0.38);
+    ctx.rotate(-Math.atan2(plotH, plotW));
+    ctx.fillText('Random Guess', 0, -6);
+    ctx.restore();
+
+    // Fill under curve
+    ctx.fillStyle = 'rgba(79,195,247,0.12)';
+    ctx.beginPath();
+    ctx.moveTo(pad, 20 + plotH);
+    for (const p of rocPoints) {
+        ctx.lineTo(pad + p.fpr * plotW, 20 + plotH - p.tpr * plotH);
+    }
+    ctx.lineTo(pad + plotW, 20 + plotH);
+    ctx.closePath();
+    ctx.fill();
+
+    // ROC curve
+    ctx.strokeStyle = '#4fc3f7';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < rocPoints.length; i++) {
+        const x = pad + rocPoints[i].fpr * plotW;
+        const y = 20 + plotH - rocPoints[i].tpr * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Current point
+    const cp = rocPoints[threshIdx];
+    const cx = pad + cp.fpr * plotW;
+    const cy = 20 + plotH - cp.tpr * plotH;
+
+    ctx.fillStyle = '#ff9800';
+    ctx.shadowColor = '#ff9800';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Crosshair
+    ctx.strokeStyle = 'rgba(255,152,0,0.4)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cx, 20 + plotH); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, cy); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Axes labels
+    ctx.fillStyle = '#aaa';
+    ctx.font = '12px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('False Positive Rate', pad + plotW / 2, H - 4);
+
+    ctx.save();
+    ctx.translate(14, 20 + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('True Positive Rate', 0, 0);
+    ctx.restore();
+
+    // Tick labels
+    ctx.font = '10px Consolas, monospace';
+    ctx.fillStyle = '#888';
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 5; i++) {
+        const v = i / 5;
+        ctx.fillText(v.toFixed(1), pad + v * plotW, 20 + plotH + 16);
+        ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(1), pad - 6, 20 + plotH - v * plotH + 4);
+        ctx.textAlign = 'center';
+    }
+}
+
+function updateROC() {
+    const slider = document.getElementById('roc-thresh');
+    const threshNorm = parseInt(slider.value);
+    const idx = Math.round(threshNorm / 100 * (rocPoints.length - 1));
+    const cp = rocPoints[idx];
+
+    document.getElementById('roc-thresh-val').textContent = cp.thresh.toFixed(2);
+    document.getElementById('roc-tpr').textContent = cp.tpr.toFixed(3);
+    document.getElementById('roc-fpr').textContent = cp.fpr.toFixed(3);
+
+    const tprPct = (cp.tpr * 100).toFixed(1);
+    const fprPct = (cp.fpr * 100).toFixed(1);
+    document.getElementById('roc-tpr-meaning').textContent =
+        `Of all actual positive stars, ${tprPct}% are correctly identified at this threshold.`;
+    document.getElementById('roc-fpr-meaning').textContent =
+        `Of all actual negative stars, ${fprPct}% are incorrectly flagged as positive.`;
+
+    const auc = computeAUC();
+    document.getElementById('roc-auc').textContent = auc.toFixed(3);
+
+    drawROC(idx);
+}
+
+// ===================== SOFTMAX =====================
+const smClasses = ['Hot', 'Intermediate', 'Cool'];
+const smColors = ['#ef5350', '#ff9800', '#4fc3f7'];
+
+function updateSoftmax() {
+    const z1 = parseInt(document.getElementById('sm-z1').value) / 10;
+    const z2 = parseInt(document.getElementById('sm-z2').value) / 10;
+    const z3 = parseInt(document.getElementById('sm-z3').value) / 10;
+    const zs = [z1, z2, z3];
+
+    document.getElementById('sm-z1-val').textContent = z1.toFixed(1);
+    document.getElementById('sm-z2-val').textContent = z2.toFixed(1);
+    document.getElementById('sm-z3-val').textContent = z3.toFixed(1);
+
+    const maxZ = Math.max(...zs);
+    const exps = zs.map(z => Math.exp(z - maxZ));
+    const sumExp = exps.reduce((a, b) => a + b, 0);
+    const probs = exps.map(e => e / sumExp);
+
+    const maxProb = Math.max(...probs);
+    const predIdx = probs.indexOf(maxProb);
+
+    // Computation string
+    const expStrs = zs.map(z => `exp(${z.toFixed(1)})`);
+    const expVals = zs.map(z => Math.exp(z));
+    document.getElementById('sm-computation').innerHTML =
+        `exp(z) = [${expVals.map(v => v.toFixed(3)).join(', ')}]<br>` +
+        `sum = ${expVals.reduce((a,b)=>a+b,0).toFixed(3)}<br>` +
+        `P = [${probs.map(p => p.toFixed(4)).join(', ')}]`;
+
+    // Bars
+    let barsHTML = '';
+    for (let i = 0; i < 3; i++) {
+        const pct = (probs[i] * 100).toFixed(1);
+        const w = Math.max(probs[i] * 100, 0.5);
+        barsHTML += `
+            <div class="prob-bar-wrapper">
+                <div class="prob-bar-label">
+                    <span>${smClasses[i]}</span>
+                    <span style="font-family:Consolas,monospace; color:${smColors[i]}; font-weight:700;">${pct}%</span>
+                </div>
+                <div class="prob-bar-track">
+                    <div class="prob-bar-fill" style="width:${w}%; background:${smColors[i]};">
+                        ${probs[i] > 0.08 ? pct + '%' : ''}
+                    </div>
+                </div>
+            </div>`;
+    }
+    document.getElementById('sm-bars').innerHTML = barsHTML;
+
+    document.getElementById('sm-predicted').innerHTML =
+        `Predicted: <span class="cls" style="color:${smColors[predIdx]};">${smClasses[predIdx]}</span> (${(maxProb*100).toFixed(1)}% confidence)`;
+}
+
+function resetSoftmax() {
+    document.getElementById('sm-z1').value = 20;
+    document.getElementById('sm-z2').value = 10;
+    document.getElementById('sm-z3').value = -5;
+    updateSoftmax();
+}
+
+// ===================== CROSS-VALIDATION =====================
+let cvAnimating = false;
+let cvAnimInterval = null;
+let cvCurrentFold = 0;
+
+function renderCV() {
+    const k = parseInt(document.getElementById('cv-k').value);
+    document.getElementById('cv-k-val').textContent = k;
+
+    const area = document.getElementById('cv-area');
+    area.innerHTML = '';
+
+    for (let fold = 0; fold < k; fold++) {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.gap = '6px';
+        row.style.marginBottom = '6px';
+
+        const label = document.createElement('span');
+        label.style.width = '60px';
+        label.style.fontSize = '0.82em';
+        label.style.color = '#aaa';
+        label.style.fontFamily = 'Consolas, monospace';
+        label.style.flexShrink = '0';
+        label.textContent = `Fold ${fold + 1}:`;
+        row.appendChild(label);
+
+        const blocks = document.createElement('div');
+        blocks.className = 'cv-fold-visual';
+
+        for (let b = 0; b < k; b++) {
+            const block = document.createElement('div');
+            block.className = 'cv-block';
+            if (b === fold) {
+                block.classList.add('test');
+                block.textContent = 'Test';
+            } else {
+                block.classList.add('train');
+                block.textContent = 'Train';
+            }
+            if (cvAnimating && fold !== cvCurrentFold) {
+                block.style.opacity = '0.3';
+            }
+            blocks.appendChild(block);
+        }
+        row.appendChild(blocks);
+        area.appendChild(row);
+    }
+
+    updateCVDesc();
+}
+
+function updateCVDesc() {
+    const k = parseInt(document.getElementById('cv-k').value);
+    const fold = cvCurrentFold % k;
+    const trainFolds = [];
+    for (let i = 0; i < k; i++) if (i !== fold) trainFolds.push(i + 1);
+    document.getElementById('cv-desc').innerHTML =
+        `<span class="highlight">Fold ${fold + 1}:</span> Train on folds {${trainFolds.join(', ')}}, test on fold {${fold + 1}}. ` +
+        `Training uses ${k - 1}/${k} = ${((k-1)/k * 100).toFixed(0)}% of data.`;
+}
+
+function toggleCVAnimation() {
+    const btn = document.getElementById('cv-play-btn');
+    if (cvAnimating) {
+        clearInterval(cvAnimInterval);
+        cvAnimating = false;
+        btn.textContent = 'Play Animation';
+        renderCV();
+        return;
+    }
+    cvAnimating = true;
+    cvCurrentFold = 0;
+    btn.textContent = 'Stop';
+
+    const k = parseInt(document.getElementById('cv-k').value);
+    renderCV();
+    highlightCVFold(0);
+
+    cvAnimInterval = setInterval(() => {
+        cvCurrentFold = (cvCurrentFold + 1) % k;
+        renderCV();
+        highlightCVFold(cvCurrentFold);
+    }, 1200);
+}
+
+function highlightCVFold(foldIdx) {
+    const area = document.getElementById('cv-area');
+    const rows = area.children;
+    for (let i = 0; i < rows.length; i++) {
+        const blocks = rows[i].querySelectorAll('.cv-block');
+        const label = rows[i].querySelector('span');
+        if (i === foldIdx) {
+            rows[i].style.opacity = '1';
+            rows[i].style.background = 'rgba(255,152,0,0.08)';
+            rows[i].style.borderRadius = '6px';
+            rows[i].style.padding = '4px 8px';
+            label.style.color = '#ff9800';
+            label.style.fontWeight = '700';
+        } else {
+            rows[i].style.opacity = '0.4';
+            rows[i].style.background = 'transparent';
+            rows[i].style.padding = '4px 8px';
+            label.style.color = '#aaa';
+            label.style.fontWeight = '400';
+        }
+    }
+    updateCVDesc();
+}
+
+function renderStratExample() {
+    const container = document.getElementById('strat-demo');
+    const dataset = [
+        'H','H','H','H','H','H',
+        'I','I','I','I','I','I','I','I','I',
+        'C','C','C','C','C','C','C','C','C'
+    ];
+    const colors = { H: '#ef5350', I: '#ff9800', C: '#4fc3f7' };
+    const bgColors = { H: 'rgba(239,83,80,0.25)', I: 'rgba(255,152,0,0.25)', C: 'rgba(79,195,247,0.25)' };
+
+    // Full dataset
+    let html = '<div class="strat-row"><span class="strat-label">Full dataset:</span>';
+    dataset.forEach(c => {
+        html += `<div class="strat-chip" style="background:${bgColors[c]}; color:${colors[c]}; border:1px solid ${colors[c]}40;">${c}</div>`;
+    });
+    html += '</div>';
+
+    // Stratified 3-fold
+    const folds = [
+        ['H','H','I','I','I','C','C','C'],
+        ['H','H','I','I','I','C','C','C'],
+        ['H','H','I','I','I','C','C','C']
+    ];
+    html += '<div style="margin-top:8px; font-size:0.85em; color:#4caf50; font-weight:600;">Stratified 3-Fold Split:</div>';
+    folds.forEach((fold, idx) => {
+        html += `<div class="strat-row"><span class="strat-label">Fold ${idx + 1}:</span>`;
+        fold.forEach(c => {
+            html += `<div class="strat-chip" style="background:${bgColors[c]}; color:${colors[c]}; border:1px solid ${colors[c]}40;">${c}</div>`;
+        });
+        const hCount = fold.filter(c => c === 'H').length;
+        const iCount = fold.filter(c => c === 'I').length;
+        const cCount = fold.filter(c => c === 'C').length;
+        html += `<span style="font-size:0.75em; color:#888; margin-left:6px;">(${hCount}H, ${iCount}I, ${cCount}C)</span>`;
+        html += '</div>';
+    });
+
+    container.innerHTML = html;
+}
+
+// ===================== COEFFICIENTS =====================
+const features = ['Temperature', 'Luminosity', 'Radius', 'Abs. Magnitude'];
+const coeffs = [
+    [ 2.14, 0.87, -0.42, -1.53],  // Hot
+    [-0.35, -0.12,  0.78, 0.61],   // Intermediate
+    [-1.79, -0.75,  0.64, 0.92]    // Cool (reference adjusted)
+];
+
+function renderCoeffTable() {
+    const body = document.getElementById('coeff-body');
+    body.innerHTML = '';
+
+    for (let i = 0; i < 3; i++) {
+        const tr = document.createElement('tr');
+        const thClass = document.createElement('th');
+        thClass.textContent = classNames[i];
+        thClass.style.textAlign = 'left';
+        thClass.style.color = '#e0e0e0';
+        tr.appendChild(thClass);
+
+        for (let j = 0; j < 4; j++) {
+            const td = document.createElement('td');
+            const val = coeffs[i][j];
+            td.textContent = val >= 0 ? '+' + val.toFixed(2) : val.toFixed(2);
+
+            const absVal = Math.abs(val);
+            const maxAbs = 2.5;
+            const intensity = Math.min(absVal / maxAbs, 1);
+
+            if (val > 0) {
+                td.style.background = `rgba(76,175,80,${0.1 + intensity * 0.4})`;
+                td.style.color = '#4caf50';
+            } else {
+                td.style.background = `rgba(244,67,54,${0.1 + intensity * 0.4})`;
+                td.style.color = '#ef5350';
+            }
+
+            const expCoef = Math.exp(val).toFixed(3);
+            const direction = val > 0 ? 'increases' : 'decreases';
+            const tooltip = document.createElement('span');
+            tooltip.className = 'tooltip-text';
+            tooltip.textContent = `1 std increase in ${features[j]} → exp(${val.toFixed(2)}) = ${expCoef}× ${val > 0 ? 'more' : 'less'} likely to be ${classNames[i]}`;
+            td.appendChild(tooltip);
+
+            tr.appendChild(td);
+        }
+        body.appendChild(tr);
+    }
+}
+
+// ===================== INIT =====================
+function init() {
+    renderCM();
+
+    document.getElementById('roc-thresh').addEventListener('input', updateROC);
+    updateROC();
+
+    ['sm-z1', 'sm-z2', 'sm-z3'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateSoftmax);
+    });
+    updateSoftmax();
+
+    document.getElementById('cv-k').addEventListener('input', () => {
+        if (cvAnimating) {
+            clearInterval(cvAnimInterval);
+            cvAnimating = false;
+            document.getElementById('cv-play-btn').textContent = 'Play Animation';
+        }
+        cvCurrentFold = 0;
+        renderCV();
+    });
+    renderCV();
+    renderStratExample();
+
+    renderCoeffTable();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1388 @@
+[00:00] Okay, welcome back everybody.
+[00:05] Today we're going to talk about support vector machines.
+[00:12] So let me remind you a little bit what we talked about last time.
+[00:15] So last time we talked about Canier's neighbors.
+[00:22] So we described Canier's neighbors in this context where we sort of found the Canier's
+[00:32] neighbors at least if you don't train on the label on K, right?
+[00:39] It's what you might call model free, right?
+[00:43] So we have this setup where I have some training set and I have data everywhere.
+[00:51] And so I run some large computation on this training set and I distill from that a model.
+[00:59] Maybe it's regression.
+[01:00] Maybe it's like I learn a hyperplane, maybe I learn a logistic model, etc.
+[01:05] And then from there I can evaluate it on a test set or on some real examples.
+[01:09] And from that test set or from those examples, I apply a computation from the model that
+[01:14] I just learned and then I output classifications based on those features that I've just measured.
+[01:21] And Canier's neighbor doesn't really do that.
+[01:24] It sort of says, well, there is no model.
+[01:27] Just whenever I want to classify an instance, I simply look at the data at that point and
+[01:34] then I just evaluate, right?
+[01:37] And so we argued that there's a kind of continuum here that we might be able to consider.
+[01:43] And so support vector machines actually have, there are in some sense an interpolation between
+[01:48] these two extreme situations.
+[01:51] K and N where, well, okay, only one of them is depicted on this slide.
+[01:55] The other is model free, right?
+[01:57] Where I just get rid of the model completely and I just directly evaluate based on the
+[02:03] data whenever I need to classify an instance.
+[02:06] Okay.
+[02:06] So this is, so support vector machines are going to depend on some of the data, but not all of the data.
+[02:15] And so to make this precise, I introduced this notion of a prototype.
+[02:22] Okay.
+[02:22] So a prototype method is one that stores a set of reference points that we call prototypes.
+[02:29] And then we classify based on distances or similarities or some other notion that we associate
+[02:34] to those prototypes.
+[02:36] That makes them like relevant or useful or helpful or something like that.
+[02:41] Okay.
+[02:42] And so that's sort of scores to these things in order to classify them in order for us to recognize
+[02:47] that they are useful as prototypes.
+[02:50] All right.
+[02:51] So that's a prototype method.
+[02:52] And so can ends all of the points as potential prototypes.
+[02:58] And this is why we saw there are kind of slow.
+[03:01] The algorithms for these are kind of slow.
+[03:03] You need these special data structures, these KD trees and things like this in order to speed
+[03:09] it up as much as possible.
+[03:12] So support vector machines try to improve this by using only some of the points as prototypes.
+[03:18] And these are what are going to be called support vectors.
+[03:21] Okay.
+[03:22] And this will be a parameter that you can tune to some extent.
+[03:25] Okay.
+[03:27] And I'm going to caution you, there's actually so most of these, sorry, so I have a whole
+[03:33] slide about this later, but I'll say I want to say it early.
+[03:36] First, I think there's actually going to be, I'm going to try to draw a distinction between
+[03:41] three different things, which I will call maximal margin or maximal margin classifiers,
+[03:48] support vector classifiers and support vector machines.
+[03:52] Usually in the literature, these are all just called support vector machines without further
+[03:56] comment.
+[03:58] But somewhat pedagogically, I want to try to like draw some distinctions between these.
+[04:05] One of the books that's recommended introduction to statistical learning theory, I think
+[04:08] it does draw this same distinction that I'm trying to make, but not everybody does.
+[04:14] Okay.
+[04:15] So when we have linearly separable data, so let's suppose for the moment that I give you
+[04:18] some data, it's classified into just two classes.
+[04:21] So we're talking, I will talk a little bit about a multi-class classification later in
+[04:27] this talk, but for most of what I'm going to talk about today, we can think only about
+[04:31] two classes.
+[04:33] So let's suppose I have two classes.
+[04:35] And let's suppose that the data really are linearly separable, which hyperplane does
+[04:39] your classification method learn?
+[04:42] There are lots of possibilities, right?
+[04:44] So for example, I might learn, you know, this is a line that I could use, right?
+[04:51] Is that the best line?
+[04:56] Why is it not the best line?
+[04:58] That's the, that also the first point, the bottom of class law and top left and point
+[05:07] class two are equally good.
+[05:09] This is the line.
+[05:10] So the answer was we want something that tries to, you know, find some larger separation
+[05:16] between these points than what's given.
+[05:18] That's a very reasonable answer, but it's also not the answer that I wanted, because there
+[05:23] is no one correct answer, right?
+[05:26] It depends on what you're trying to do.
+[05:28] It depends on what you're trying to do.
+[05:29] If I wanted a decision tree, right, that classified these things based on a feature and just
+[05:35] a simple decision, I could classify these by just saying is X2 greater than or less than
+[05:40] this threshold.
+[05:41] Okay, so a simple one depth decision tree would classify this.
+[05:45] And you know, it might generalize.
+[05:47] I don't know.
+[05:48] So it depends on your use case.
+[05:49] Now that said, that's also exactly the answer that I was looking for.
+[05:52] No, this isn't the best.
+[05:54] If I really want a safeguard against errors cropping up when I generalize this on things
+[05:59] that are out of sample.
+[06:01] Okay, so, you know, I could draw, you know, this would be the same thing, but now I'm deciding
+[06:05] on feature one, but a better choice might look more something like this.
+[06:09] Okay, maybe I'll even draw that one in another color, right?
+[06:12] So this blue line might be better than either of those two red lines if I wasn't strongly
+[06:17] concerned with something like the interpretability that might come with the decision tree type
+[06:22] classification scheme.
+[06:24] Okay, and the reason is exactly what your name again, sorry, Tanner.
+[06:28] It's exactly what Tanner said that, you know, this sort of provides some guard against,
+[06:33] you know, maybe some of these circle points.
+[06:36] Maybe I start doing something like this when I look out of sample and maybe some of these
+[06:40] plus points do something like that.
+[06:43] In which case, I would start to get a classification error if I were to use this line right here,
+[06:48] this horizontal line.
+[06:50] Whereas I'm still safe if I use that blue line.
+[06:54] Okay, so, so, you know, there's lots of lines that are possible, which one are we actually
+[07:01] learning when we do this?
+[07:03] So, I don't think that it's obvious, right?
+[07:05] Because we run gradient descent, we learn like logistic regression.
+[07:08] How do we do it?
+[07:09] We train these weights, right?
+[07:12] It's not really obvious what that thing is solving.
+[07:15] Okay, I will say, if you unpack the likelihood function,
+[07:20] or really the log likelihood function, the thing that we use in practice for learning with
+[07:24] logistic regression, you can actually sort of study a little bit what it's doing, how
+[07:29] it's penalizing misclassification or distance from the boundary.
+[07:32] And you can try to study that and understand that geometrically.
+[07:38] But this, I think, makes it clear that the point of trying to find a good hyperplane or
+[07:44] a best hyperplane, whatever that means, if we want one that guards against,
+[07:50] misclassification error, we should try to use something that tries to get as far away
+[07:57] from the boundaries of the two classifications of the two sets as possible.
+[08:02] Okay?
+[08:04] So again, we're assuming here that the data really are separable.
+[08:08] Okay?
+[08:09] So let's keep rolling with that for the time being.
+[08:12] So to make this, so okay, I'm redrawing a little bit about what I just drew.
+[08:17] So if the data really are separable, I might choose this one, right?
+[08:22] So this is the one, this is the first one that I drew, right?
+[08:24] And you know, again, if I had some decision tree reason maybe to consider this, it might
+[08:28] be good.
+[08:29] But it's clear that the margin, so I'm going to define a term here, a technical term,
+[08:34] the margin, is the distance between the two solid lines here for this particular separating
+[08:40] hyperplane.
+[08:41] Okay?
+[08:42] So if I give you a separating hyperplane, right, that's the dashed line.
+[08:46] So this is a separating hyperplane in the dashed line.
+[08:49] And then I say, I'm going to put that and I'm going to find, I'm going to move as far
+[08:54] as possible in the normal direction towards the two classes.
+[08:58] Okay?
+[09:00] And when I do that, I'm going to find, eventually I touch the data in the two training sets.
+[09:06] Okay?
+[09:07] And the margin is going to be that distance.
+[09:09] Okay?
+[09:10] So I should choose the separating hyperplane to be in the middle here of those two margins.
+[09:16] Right?
+[09:18] So I can always choose a hyperplane where these two half margins are balanced between the
+[09:23] two classes.
+[09:24] So I might as well do that.
+[09:26] Okay?
+[09:27] And then this, the total distance here is called the margin.
+[09:30] Okay?
+[09:31] It's the normal distance between the two solid lines that touch the data at these special
+[09:34] points.
+[09:36] And these special points, the ones that actually touch the solid lines.
+[09:41] So I'll circle them in red.
+[09:43] This point and this point are adjacent.
+[09:48] So okay, because these points have a little bit of thickness, you know, let's say really
+[09:51] it's only this point and this plus that are actually touching.
+[09:54] These ones are set back just a little bit.
+[09:56] Those are my support vectors.
+[09:58] Okay?
+[09:59] So those two points are support vectors.
+[10:02] Why am I calling them vectors if they're points?
+[10:04] Because they are still vectors in R2.
+[10:05] Right?
+[10:06] So like that point corresponds to this vector.
+[10:11] And that point, these are two pulls of points.
+[10:13] So they are indeed vectors.
+[10:14] They're just drawn, they're points in the plane.
+[10:17] Okay?
+[10:18] So those are the support vectors.
+[10:21] Okay?
+[10:22] So that's some definitions.
+[10:23] This is the margin for that hyperplane.
+[10:29] And those are the support vectors.
+[10:33] Okay.
+[10:34] Is it clear?
+[10:38] Okay.
+[10:41] So what we're after, what we've intuitively realized is that there's something we should
+[10:48] be trying to achieve, which is the maximum margin.
+[10:51] Right?
+[10:52] So think of margin.
+[10:53] So the word margin here is like a safety margin.
+[10:56] Right?
+[10:57] So I'm looking for the classifier that maximizes that safety margin or that margin between the
+[11:04] points.
+[11:05] Okay?
+[11:06] So here I've actually found the maximum margin.
+[11:09] Okay?
+[11:10] So it's not this one.
+[11:12] Go figure.
+[11:13] Right?
+[11:14] It's actually this.
+[11:15] Okay?
+[11:16] So this one actually has three support vectors in it.
+[11:20] It has this one, this one, and this one.
+[11:25] Okay?
+[11:26] So the maximum margin classifier is, I give you some linearly separable data.
+[11:31] It's the one which geometrically takes this margin.
+[11:34] And among all separating hyperplanes, it gives you the one with the largest margin.
+[11:39] Okay?
+[11:40] So the maximum margin classifier is the maximum margin classifier.
+[11:41] So that's what I call the maximum margin classifier.
+[11:42] We're defining optimality.
+[11:43] Not in terms of is it interpretable with a decision tree or does it satisfy some other criteria
+[12:04] of optimality?
+[12:05] We're saying it's the one that maximizes the safety margin between the two classes in
+[12:09] the training data that we already have.
+[12:11] Okay?
+[12:13] So we have to be a little bit more precise.
+[12:15] There's some math in this lecture.
+[12:18] So let's consider some feature set, an n-dimensional feature set.
+[12:24] Maybe I should have called it p.
+[12:26] Yeah.
+[12:27] So when I change, I'll go back and change these slides.
+[12:29] Usually this is called p instead of n.
+[12:33] But I don't want to try to change notation in mid-slide.
+[12:38] Yeah.
+[12:39] So we have some n-dimensional set of features.
+[12:42] And we're going to use class labels plus one and minus one.
+[12:46] So why are we doing that?
+[12:48] Well, because we can.
+[12:50] It doesn't really matter what we label them as when we were doing logistic regression.
+[12:55] It was very convenient for us to use zero and one as the two class labels you will recall.
+[13:01] Right?
+[13:02] And ultimately, this was because logistic regression tries to map things as a continuum
+[13:06] between zero and one and try to find a cut off and then interpret things as probabilities.
+[13:11] Right?
+[13:12] So there's like an interpretational layer to logistic regression, which we were taking
+[13:18] advantage of.
+[13:19] And so we chose to label our classes with zeros and wants in that context.
+[13:22] And that really helped us.
+[13:24] Okay?
+[13:25] But here, it actually helps us a lot to have it labeled by a sign, a plus one and a minus
+[13:30] one.
+[13:31] It makes the math simpler.
+[13:32] Okay?
+[13:33] So there's no, we just need something, which is discriminatory on the two classes, which
+[13:37] makes the two classes distinguishable.
+[13:40] There's no like deep underlying reason.
+[13:42] It just makes the math look a little nicer.
+[13:44] Okay?
+[13:45] Right.
+[13:46] So we're going to define the decision function.
+[13:50] So the decision function takes a list of features, x, and it outputs this sign, the sign
+[13:57] of what?
+[13:59] Well, I need some weights and I need to know what the features are.
+[14:05] And unlike logistic regression, we're going to make one other deliberate math choice
+[14:10] to make the math a little bit nicer.
+[14:12] I'm going to separate the offset here.
+[14:16] Okay?
+[14:17] So this is different from what we did before.
+[14:19] Right?
+[14:20] So what do we do before?
+[14:21] Before, I said like, oh, yeah, I have some weights that I want to learn.
+[14:25] Right?
+[14:27] So in the two class setting, there's only one set of weights that I needed to learn with
+[14:32] logistic regression.
+[14:33] And I just said, you know, I have the features I say, I'm going to pad the features like
+[14:39] this, you know, through x, n, right?
+[14:46] And that's my feature vector.
+[14:47] And I added this padding in here.
+[14:49] And then I padded and I said there's like a weight, w0.
+[14:53] I think I actually called this d. And then I said there's wd, right?
+[15:02] And that's how we define thing in the things in the context of logistic regression.
+[15:06] And here, I'm going to leave that padding off and I'm going to treat that constant offset
+[15:12] as a separate thing to be learned separate from the weights.
+[15:16] Okay?
+[15:17] Again, it's exactly the same.
+[15:19] There's nothing that's really different here except it makes the math work out slightly
+[15:22] nicer for some, you know, it just makes things slightly nicer.
+[15:27] Okay?
+[15:28] It's in any case, it's a convention.
+[15:30] And so that's the convention that we're going to use.
+[15:33] Okay.
+[15:34] So our goal is to find a w and a b. So a vector of weights and an offset such that this
+[15:40] margin quantity is maximized over all possible hyper, hyperplanes.
+[15:46] Okay?
+[15:48] So we're going to assume for now that the data really are linearly separable.
+[15:53] So I've stressed that.
+[15:55] Okay.
+[15:57] However, we don't know the support vectors, right?
+[16:04] So that's kind of a problem, right?
+[16:06] I mean, maybe before I go to this slide, right?
+[16:09] I don't know the support vectors.
+[16:11] So it seems maybe not so obvious how you would solve this problem, right?
+[16:17] On the one hand, I could just say, well, I'm going to guess the support vectors.
+[16:22] But then this becomes a combinatorially hard problem, right?
+[16:25] Because I might have to check all subsets of, like if I have a bunch of training data,
+[16:31] I might have to check all possible subsets and run hyperplanes through them and then
+[16:35] just check, whoa, that's never going to work, right?
+[16:38] So we need an efficient algorithm.
+[16:40] Okay?
+[16:42] So what we would like to do is figure out how we can geometrically define this thing and
+[16:46] then derive some efficient algorithm for solving this problem.
+[16:50] Okay?
+[16:51] So first let's note that the following formula actually gives us perfect classification
+[16:57] for all of the pairs, all the labeled pairs, XI, the features, and the classifier YI.
+[17:03] Okay, why is that true?
+[17:06] Why is this true?
+[17:10] Let me draw some data and a separating hyperplane.
+[17:22] All right?
+[17:25] So that hyperplane, the equation of that black line that I just drew is W transpose X plus
+[17:32] B.
+[17:34] All right?
+[17:35] So this line here is W transpose X plus B. What are all the red points?
+[17:46] Where do they sit relative to the line?
+[17:52] Very simple answer.
+[17:53] Don't be intimidated.
+[17:54] Above it.
+[17:56] Yes.
+[17:57] Above.
+[17:58] Yes, somebody else said it.
+[18:00] Okay.
+[18:01] So it's too obvious.
+[18:02] Like people are scared.
+[18:03] They think I'm going to get them again.
+[18:05] I'm like, no, that was the right answer, but wrong.
+[18:07] No, very simple.
+[18:09] Above.
+[18:10] Right?
+[18:11] So these are the points.
+[18:12] So this is the line, WX or hyperplane in general.
+[18:15] W transpose X plus B is zero.
+[18:18] These red points are WX plus B greater than zero.
+[18:24] And these blue points are W transpose X plus B is less than zero.
+[18:30] Okay?
+[18:31] So if I classify these red points, let's say as plus one, and I classify these blue
+[18:37] points as minus one, right?
+[18:40] Then the parity of this times this always has the correct sign for every point, right?
+[18:46] So if Y i equals plus one, and W transpose X i plus B is positive, then this is satisfied,
+[18:56] like this holds if and only if both of these conditions hold.
+[19:01] Y i equals minus one, and W transpose X i plus B is less than zero.
+[19:09] But that's exactly just saying which side of the line you're on.
+[19:12] Okay?
+[19:14] The zero case is like a marginal case, but so we get perfect classification if this condition
+[19:23] holds.
+[19:24] So condition, the capture is everything that we want.
+[19:27] Okay?
+[19:28] However, there's a rescaling freedom in this equation, right?
+[19:36] So W and B are free parameters here, right?
+[19:42] I can rescale them by any constant that I want, right?
+[19:46] Let's say a positive constant to keep it simple so that I don't change the sign of this
+[19:50] thing.
+[19:51] Okay?
+[19:52] So I can rescale them by any positive constant that I want, and I will preserve this perfect
+[19:56] classification condition, right?
+[19:59] If the points were perfect before, and then I change W goes to, you know, alpha times
+[20:05] W and B goes to alpha times B where alpha is some positive constant, then guess what?
+[20:13] I still have perfect classification, right?
+[20:17] So in order to make this margin well defined, I'm going to introduce a scale factor.
+[20:22] Okay?
+[20:23] And that scale factor is going to say, I'm going to, instead of declaring perfect classification
+[20:27] to be when it's just merely positive, okay?
+[20:32] I'm going to say it has to be bounded away from zero by some finite amount.
+[20:36] Okay?
+[20:37] That fixes the scale now on the left hand side.
+[20:40] Now the right hand side is no longer scale invariant.
+[20:43] Okay?
+[20:44] So I cannot rescale this inequality at the bottom.
+[20:48] This is no longer scale free, if you will.
+[20:52] Okay?
+[20:53] So this fixes the scale at which classification takes over.
+[20:57] Okay?
+[20:58] Things that are below this scale, so by assumption there is no training data that's not
+[21:03] separable.
+[21:04] Okay?
+[21:05] So there's some little gap between these points.
+[21:08] There is some gap somewhere.
+[21:10] Okay?
+[21:11] I'm just rescaling this gap in such a way that I can quantify that margin.
+[21:17] Okay?
+[21:18] That's all I've done.
+[21:19] rescaled without changing the separator.
+[21:22] So now I fix the scale.
+[21:23] This is sometimes called canonical form in the literature.
+[21:27] Okay?
+[21:28] So, but for the same parity reason, right?
+[21:31] This is positive and the classifying label is positive.
+[21:33] This is negative and the classifying label is negative.
+[21:36] I still have that here.
+[21:39] Okay?
+[21:41] So this is now perfect classification with margin.
+[21:44] All right?
+[21:47] So what's the distance from the hyperplane geometrically?
+[21:51] Okay?
+[21:52] So first, we say, I'm going to define the set of points in this hyperplane.
+[21:57] Okay?
+[21:58] It's just the set of points x that are the zeros of this equation.
+[22:02] Okay?
+[22:03] That's just what it means to be hyperplane.
+[22:05] Let's call it h.
+[22:07] W, the weight vector is orthogonal to everything in here.
+[22:12] Okay?
+[22:13] Why is that?
+[22:14] It's a really simple argument.
+[22:16] Suppose I have two vectors x1 and x2 that are both elements of this hyperplane.
+[22:23] Okay?
+[22:24] Well, if they're elements of this hyperplane, that means there's zeros of this
+[22:27] equation.
+[22:28] It means w transpose x plus b is zero.
+[22:31] Right?
+[22:31] So it means w transpose x1 plus b equals zero.
+[22:36] And w transpose x2 plus b equals zero.
+[22:42] Okay?
+[22:43] So I can subtract one side from the other.
+[22:46] So let me just do that.
+[22:50] This is still zero because it's zero minus zero.
+[22:53] Yeah?
+[22:55] Well, the b's are going to cancel.
+[22:57] Right?
+[22:57] This b is going to cancel this b.
+[23:01] And I can factor out the w transpose.
+[23:07] Right?
+[23:09] But what is x1 minus x2?
+[23:12] Well, let me draw a picture.
+[23:15] Here's our hyperplane.
+[23:17] Here's a point x1 on the hyperplane.
+[23:20] Here's a point x2 on the hyperplane.
+[23:23] The difference between those two points is a vector.
+[23:27] What did I say?
+[23:28] Okay, I drew it backwards.
+[23:30] Okay, minus.
+[23:32] The difference between those two points is a vector that lies parallel to that line.
+[23:36] So this is exactly saying, I mean, it doesn't matter if I have a plus or a minus.
+[23:39] They're both orthogonal.
+[23:41] So it says that w is orthogonal to this hyperplane.
+[23:46] It is normal to this hyperplane.
+[23:49] Okay?
+[23:50] So this guy lives parallel to the hyperplane.
+[24:01] So w is orthogonal.
+[24:06] Okay?
+[24:10] Any questions?
+[24:11] Clear?
+[24:12] Okay.
+[24:14] So now we want to use this to try to define the distance of a point from the hyperplane.
+[24:22] Okay?
+[24:23] So we need to move if we're already sitting at some point.
+[24:26] Okay?
+[24:28] So let's say we're sitting at a point x1.
+[24:30] Okay?
+[24:31] So the way I've drawn it here, x1 is a point on the hyperplane.
+[24:34] Let's suppose for a minute that x1 is a support vector for a truly, let's say it's just
+[24:41] some support vector.
+[24:42] Okay?
+[24:43] So x1 is our support vector.
+[24:45] And I want to find the distance to some other point x0.
+[24:52] Okay?
+[24:54] So this is some other point.
+[24:58] Okay?
+[25:02] And that distance is going to be proportional to the length of this vector w.
+[25:06] Right?
+[25:07] I have to move along w by some amount.
+[25:10] How much?
+[25:11] Well, I have to move along that direction.
+[25:14] So let's derive it.
+[25:15] So I started x1.
+[25:17] Right?
+[25:18] And I get to x1 by shifting from x0 and I subtract off the vector w times some scale factor
+[25:26] alpha.
+[25:27] Okay?
+[25:28] So this is how I move.
+[25:29] Let me go back to the other slide.
+[25:30] Right?
+[25:31] So between x1 and 0, I need to move along w by some amount, which is proportional to
+[25:36] w.
+[25:37] Right?
+[25:38] That's how I move along this vector.
+[25:40] Yeah?
+[25:41] Okay.
+[25:45] But x1 is in the hyperplane.
+[25:50] Okay?
+[25:52] So it satisfies the hyperplane equation.
+[25:55] Okay?
+[25:58] But because I can get from x1 to x0 by shifting along w, I can plug this top equation in here
+[26:05] to get a new equation.
+[26:06] I can get w transpose times this expression for x1 that I got by starting at x0 and moving
+[26:12] along w until I hit x1 by some amount alpha.
+[26:16] I don't know what alpha is yet, but I can still just plug that in.
+[26:21] That's a consequence.
+[26:23] Right?
+[26:26] But now I can multiply through by w.
+[26:28] Right?
+[26:29] w is a vector here.
+[26:31] So when I take w transpose through, I get w transpose w.
+[26:37] So writing this out, I get w transpose x0 minus alpha alpha is a scalar constant.
+[26:44] w transpose w plus b.
+[26:50] Yeah?
+[26:51] Because there's no, yeah, it's just parentheses there.
+[26:55] Right?
+[26:56] This is the length squared of w.
+[26:59] Right?
+[27:00] So this is the norm squared or the length squared of w.
+[27:05] Okay?
+[27:06] So this is w transpose x0 minus alpha, w squared plus b equals zero.
+[27:19] So I can use this to solve for alpha.
+[27:21] To add this term to both sides and divide by the length of w squared.
+[27:24] Right?
+[27:25] So I'm going to get w transpose x0 plus b equals alpha.
+[27:33] And then I'm going to divide by this squared.
+[27:39] Okay?
+[27:40] So that's how far away I have to move to go from x0 to x1.
+[27:47] Okay?
+[27:49] So now the total distance d is going to be the length of the distance between these two
+[28:00] vectors.
+[28:01] Right?
+[28:02] So we call that d.
+[28:04] This is exactly what we just arrived.
+[28:06] Right?
+[28:07] It's the length.
+[28:09] It's proportional to this length w that we just found.
+[28:12] Right?
+[28:13] Or sorry, we just solved for alpha in terms of this.
+[28:18] Right?
+[28:19] This length d, we also know is x0 minus x1.
+[28:22] Okay?
+[28:23] I can factor out the absolute value of alpha.
+[28:28] And I get this expression.
+[28:29] Okay?
+[28:30] That's the distance d.
+[28:32] And from the previous slide, we have this expression for alpha.
+[28:39] Right?
+[28:42] Right?
+[28:43] So plugging this in, I get this.
+[28:51] Times w, the length of w.
+[29:02] So this cancels that exponent.
+[29:05] Oops.
+[29:06] Sorry, there's a typo there like that.
+[29:14] This is exactly the absolute value of w transpose x0 plus b divided by the length of this
+[29:25] vector w.
+[29:26] Okay?
+[29:27] So that's the answer.
+[29:31] Okay?
+[29:33] So now we have an expression for this distance.
+[29:39] Okay?
+[29:40] We have an expression for this distance.
+[29:42] So I can go through now.
+[29:43] And for every, so if I have a candidate w, right?
+[29:48] So I don't know which hyperplan I'm going to choose.
+[29:50] Hyperplanes are labeled by w and b.
+[29:53] But I know that in examples distance from the hyperplane, I can write down using that
+[29:58] expression that we just arrived.
+[30:00] This distance from the hyperplane is given by this.
+[30:02] I'll call it gamma i.
+[30:04] Okay?
+[30:05] It's this value here, which tells me the sign of the classifier times w transpose xi
+[30:15] plus b divided by this length of w.
+[30:20] Okay?
+[30:22] So this yi is effectively taking the absolute value for us that we saw in the previous
+[30:26] slide.
+[30:27] Right?
+[30:28] Because whenever it's classified correctly, the yi has the correct sign.
+[30:32] So that yi multiplying there is effectively doing that absolute value for us.
+[30:36] This is the distance of every example from the hyperplane.
+[30:39] Okay?
+[30:40] So if I had a candidate wb that labels a hyperplane, I could evaluate the distance using this
+[30:46] formula.
+[30:47] And then I need to find some hyperplane that maximizes the minimum value.
+[30:57] Right?
+[30:57] I'm trying to find among all hyperplanes, which one maximizes the points that are closest
+[31:03] and those closest points are the support factors.
+[31:06] Right?
+[31:07] So this doesn't sound easy because it's a joint.
+[31:08] It's like a max of a min.
+[31:11] Right?
+[31:12] It's like a double optimization.
+[31:14] It doesn't sound very easy.
+[31:15] Okay?
+[31:16] So the closest point to the boundary has the value min over all i of all of these little
+[31:21] distances.
+[31:22] Okay?
+[31:24] So remember, for perfect classification, we have to have this condition.
+[31:28] Right?
+[31:29] This was our condition after rescaling.
+[31:31] Okay?
+[31:32] We assumed this when we derived these equations.
+[31:35] So this implies that all of these values have this, obey this inequality.
+[31:40] Okay?
+[31:41] And this will actually be tight for the support vectors because it will sit right on the boundary
+[31:45] of the optimal point, the optimal boundary.
+[31:50] Okay?
+[31:51] So this will be a tight inequality.
+[31:54] This inequality is saturated for the support vectors.
+[31:58] And so what that means is I'm going to get this twice.
+[32:01] Once for the support vector from one class and once with the other sign for the support
+[32:04] vectors in the other class.
+[32:06] So that means that the total margin is going to be like twice this minimum and we call
+[32:11] that row and it's going to be twice one over delta.
+[32:17] So that's the total margin.
+[32:19] That's for the optimal choice of w and b.
+[32:22] This is the total margin.
+[32:26] Okay?
+[32:27] So I want to maximize the margin.
+[32:32] That's the same as minimizing this w.
+[32:35] Okay?
+[32:36] Is it clear?
+[32:38] Okay.
+[32:39] I'll show another picture.
+[32:43] Am I doing on-site?
+[32:45] Okay.
+[32:46] Show another picture.
+[32:49] So here we have some points.
+[32:52] You know, focusing on this support vector right here.
+[32:55] You know, xr for red.
+[32:57] Right?
+[32:58] This is one which saturates this inequality.
+[33:00] So it sits exactly on this boundary.
+[33:03] Right?
+[33:04] And this one, this point over here.
+[33:05] Maybe I should have drawn a circle around that one too.
+[33:09] There's also a support vector.
+[33:10] Here's a third support vector in this example.
+[33:14] So these support vectors actually saturate that inequality.
+[33:17] Right?
+[33:18] This line is still the separating hyperplane.
+[33:20] W transpose x plus b is zero.
+[33:23] Right?
+[33:24] And this margin row, this margin row is going to satisfy two
+[33:29] divided by the length, the Euclidean length of this weight
+[33:33] vector w.
+[33:34] Okay?
+[33:35] So that's what's happening here.
+[33:38] If you can follow up with me, would you say it's saturating?
+[33:40] Saturating in inequality means like, you know, I could say like three is greater than
+[33:45] or equal to one.
+[33:46] And that's true.
+[33:48] Right?
+[33:49] But it would be tight to say three is greater than or equal to three.
+[33:53] Right?
+[33:54] So like with functions, it's a little more complicated because I could do something like
+[33:56] this.
+[33:57] I could say like log of x is a function that looks like this.
+[34:02] And log of x is less than or equal to, you know, 5x plus 10, which is some line that
+[34:08] looks like that.
+[34:10] But log x is also less than or equal to x.
+[34:13] And that's tight because if I draw the line x, it actually touches log at the end of
+[34:17] the data point.
+[34:18] So I cannot improve that inequality.
+[34:22] Other famous examples like you've probably seen at some point in one of your math classes,
+[34:26] the koshi shwarts inequality, which says that like the dot product between two vectors
+[34:31] is always less than or equal to the product of the lengths of the two vectors.
+[34:36] Right?
+[34:37] And so like, or the triangle inequality is another example.
+[34:40] Like if I have two numbers a plus b, absolute value, it's less than or equal to a plus b.
+[34:47] And that's tight if a and b are both positive.
+[34:49] Right?
+[34:50] But if they have a cancellation, then it's not tight.
+[34:54] Right?
+[34:55] So it just means that, it just means that there exist examples where the equality is achieved.
+[34:59] Right?
+[35:00] So these support vectors are ones where the inequality is actually achieved and is tight.
+[35:05] You cannot get better than plus one or minus one.
+[35:11] And the reason it's tight is because we did this canonicalization or normalization.
+[35:15] We fixed the overall normalization for our classifier.
+[35:20] Okay.
+[35:22] A little bit more math.
+[35:25] So we now want this maximum margin.
+[35:28] We have an expression that we've just derived for this margin.
+[35:31] Okay?
+[35:33] And our goal is to find w and b such that this is maximized.
+[35:39] Okay?
+[35:41] But we need some conditions on this, not just any w will do.
+[35:44] Remember, we need the classification condition.
+[35:47] So the classification condition after normalizing says, you know, if the example is in class
+[35:52] plus one, then this is greater than plus one, if it's in class minus one, then this is
+[35:57] less than class, then this is less than minus one on this example.
+[36:02] Okay?
+[36:03] So those are the only w's and b's that I'm allowed.
+[36:05] I can put these things together.
+[36:07] So we've already seen how to put these two constraints together and do a single constraint
+[36:12] that looks like this.
+[36:13] We already saw how to do that.
+[36:15] Okay?
+[36:16] But the other thing I can do, instead of maximizing one over the length of w, right?
+[36:22] I can minimize the squared equity and length.
+[36:27] Okay?
+[36:28] The optimizer w that achieves this is going to be the same point, right?
+[36:34] It doesn't matter whether I minimize the length in the numerator or maximize it when it's
+[36:42] in the denominator because it's like a monotonic function.
+[36:46] Like, the thing that minimizes this is also the thing that maximizes this.
+[36:51] Okay?
+[36:56] So with that reformulation, I now have something which is a very special algorithm.
+[37:05] Okay?
+[37:06] It's a quadratic program, but it's a general non-convex quadratic program.
+[37:12] But can, in general, be NP hard, but this special case is in fact convex.
+[37:18] Remember the magic of convexity.
+[37:21] Who remembers the magic of convexity?
+[37:23] Why is convex magic?
+[37:25] Why are not magic?
+[37:26] But, you know, what's so great about convex loss functions?
+[37:29] Right.
+[37:30] But you didn't send the number to the climate.
+[37:35] Yes.
+[37:36] So with a few small caveats, there are still some caveats.
+[37:39] But roughly speaking, your intuition when you hear convex is gradient descent is always
+[37:43] going to converge to a global optimal solution.
+[37:45] That's not quite true because there are a couple pathologies, right?
+[37:50] Like you can have things that are convex that are shaped like they're flat, right?
+[37:54] Like this is a convex function.
+[37:57] But like you go off to infinity before you hit the answer.
+[38:01] So you need something a little bit stronger than this.
+[38:03] You need something called strongly convex.
+[38:05] You need it.
+[38:06] You need something slightly stronger than what I've said.
+[38:08] Those are technicalities.
+[38:10] Your intuition should be, oh, it's convex.
+[38:13] Great.
+[38:14] Right?
+[38:15] The opposite of convex, if you will.
+[38:19] Well, the opposite is non-convex.
+[38:20] But like, you know, your intuition should be, if somebody tells you it's non-convex,
+[38:25] you should be thinking, uh-oh, you know, it might look like this.
+[38:28] And that's very, very bad.
+[38:29] Right?
+[38:30] That's bad news for gradient descent.
+[38:32] Okay.
+[38:33] So convex, your intuition should be, oh yeah, I'm in really good shape.
+[38:36] You know, you're 100% always true, but pretty good.
+[38:39] It's a reasonable heuristic.
+[38:44] So that's a good answer.
+[38:46] Right.
+[38:47] So this is convex.
+[38:48] And in fact, it's even better than that.
+[38:50] Like, people have optimized, optimized solvers specifically for this problem for SVMs.
+[38:55] So highly optimized solvers exist for solving this problem.
+[38:59] Those of you who took an algorithm's course may recall.
+[39:05] You probably talked about linear programming and this notion of a dual problem, a dual
+[39:09] optimization problem.
+[39:11] So this is a, this really beautiful thing where you have an optimization problem and you're
+[39:17] trying to minimize it.
+[39:18] You can find like another problem, which is a maximization problem, which is also a convex
+[39:23] function.
+[39:24] And the two solutions, actually, the maximum of the one problem gives you the minimum
+[39:29] of the other.
+[39:30] And there's this beautiful theory.
+[39:31] So if you find the dual problem and you solve that, you can find these additional parameters
+[39:36] called dual parameters.
+[39:38] And it turns out you solve this associated problem instead, Q of alpha.
+[39:44] And so I'm going to optimize this instead and I'm going to maximize this.
+[39:48] Subject to some other slightly different constraints.
+[39:51] These are called a dual constraints or dual variables.
+[39:53] Okay.
+[39:54] I'm not going to test you on, you know, deriving this dual or deeply understanding this.
+[39:59] So just telling you that this is the dual is because it does actually come up sometimes
+[40:02] and it is extremely important if you continue on studying machine learning or algorithms
+[40:07] more generally, you are going to want to understand this stuff.
+[40:09] So that's why I'm bringing it up.
+[40:11] But to just get the machine learning of SVMs to work, you don't actually need to know this.
+[40:16] It's just helpful background.
+[40:17] Okay.
+[40:18] So the solution works by invoking this notion of dual.
+[40:22] And there is some geometric understanding of where these things come from.
+[40:26] And we'll actually get to that in a little bit in some way.
+[40:30] Okay.
+[40:31] So what's the structure of the solution to this?
+[40:37] So the solution you can prove in terms of these so called dual variables, these alphas
+[40:42] that I've been a little bit circumspect about.
+[40:46] You can write the optimal weights as linear combinations over some of the training data
+[40:51] to XI and their classifiers times these dual weights.
+[40:55] Okay.
+[40:57] And then B is some, you know, there's some other linearized expression in terms of the weights.
+[41:02] Okay.
+[41:03] And so every non-zero alpha, if alpha is non-zero here, it indicates that the corresponding
+[41:09] XI is a support vector.
+[41:11] So most of these alpha is are actually going to be zero in an optimal solution.
+[41:16] So it zeroes out almost all of these dual variables, almost all of them go to zero except
+[41:20] a very small number of them.
+[41:22] And so what that means is this sum is from one to S instead of one to N.
+[41:30] Right?
+[41:31] So I've written that maybe it wasn't so, yeah, maybe should have been a little bit more
+[41:35] explicit on this slide.
+[41:37] There are S support vectors.
+[41:39] And in general, S is much smaller than what I was saying N was the number of training
+[41:45] data points.
+[41:46] All right.
+[41:47] So this is a prototype method.
+[41:49] Right?
+[41:50] Now, I've kept the S prototype methods and I have some principled method now of finding
+[41:54] those prototypes.
+[41:55] Right?
+[41:56] They are the ones that maximize this margin.
+[41:59] Okay.
+[42:00] Now you might be thinking, okay, you might be thinking this sounds a little bit concerning.
+[42:09] Okay?
+[42:10] Like let's take an extreme limit.
+[42:12] Let's take an extreme limit where I have a prototype method, but there's only one prototype
+[42:17] data point.
+[42:19] Surely, well, is this, does this sound good or bad?
+[42:22] Again, not a trick question.
+[42:24] Is this good or bad?
+[42:29] I give you a prototype method and I say, yeah, you just have to look at this one data
+[42:33] point.
+[42:34] That'll tell you everything that you need to know about all future classification.
+[42:39] Very bad, right?
+[42:41] Very bad.
+[42:42] Right?
+[42:43] It's, so it's very bad.
+[42:44] So you might be worried about bias or overfitting with this idea, right?
+[42:49] So in particular, with one data point, right, you're just, I guess there's really only one
+[42:54] thing you can do just to always report that class, right?
+[42:58] So this is very badly biased.
+[43:01] Okay?
+[43:02] There's also sensitivity to noise without liars.
+[43:04] Okay?
+[43:05] So you have to worry about this stuff.
+[43:07] So here's an example from the ISL book Introduction to Statistical Learning, where here's the
+[43:12] maximum margin classifier for these data.
+[43:15] You have the blue and the red.
+[43:16] And then the diff between these two pictures is exactly this data point here in blue.
+[43:22] And you see that it shifts this dash line is for is the solid line on the left.
+[43:27] Those are the same line.
+[43:29] But now what happens to the maximum margin classifier when I add this outlier?
+[43:33] It shifts radically, right?
+[43:36] So you may be nervous about robustness to noise and things like this.
+[43:41] It suggests that there's a problem with bias or with overfitting with these things.
+[43:46] So how can we improve robustness and still classify most of the training observations?
+[43:52] So to understand that, we have to understand non separable data.
+[43:55] So we're going to drop now the assumption that there is a perfect linear classifier.
+[44:00] Okay?
+[44:01] And so now the picture you should have in mind looks more like this.
+[44:04] All right?
+[44:05] So over here, most of the points are blue, but there's a red point over here.
+[44:11] So the points are red, but I have a blue point over here.
+[44:14] And I'm going to introduce what I call slack variables.
+[44:17] Okay?
+[44:18] Again, if you've taken an algorithms course and you've studied linear programming, you
+[44:22] will have seen this notion of slack variable before.
+[44:25] They're deep and important.
+[44:28] They're a deep important topic, but we're only going to give them a superficial treatment
+[44:31] because it's not our core focus.
+[44:34] You can do all the machine learning you need to know in this course without having that
+[44:38] deep understanding, but it's pretty useful to build onto future learning that you understand
+[44:44] this term slack variables.
+[44:45] And you think, oh, yeah, that's important.
+[44:47] I need to go look that back up again at some point.
+[44:50] So these slack variables are saying, okay, how badly mischaracterized are these points?
+[44:54] Okay?
+[44:55] We're going to try to quantify that and then minimize something that's a little bit
+[44:58] more sophisticated than just the margin.
+[45:00] Okay?
+[45:01] We're going to try to adjust the previous objective function so that we minimize the errors,
+[45:07] not just maximize the margin.
+[45:10] So the ISL book calls this support vector classifiers.
+[45:14] You will sometimes hear people call this soft margin and they will call the previous
+[45:19] classifier that we used that assumed separability.
+[45:21] They will call that hard margin.
+[45:24] Okay?
+[45:25] So soft margin is typically what you have on most data sets because most data sets aren't
+[45:29] perfectly classifiable.
+[45:31] Okay?
+[45:32] So the support vector classifier allows margin violations through what's called soft margin.
+[45:38] Okay?
+[45:39] So I'm not going to try to derive this.
+[45:41] Okay?
+[45:42] You can sort of, you know, I encourage you to try to work out a derivation of this just
+[45:47] by staring at this picture long enough.
+[45:48] It's actually not hard to do, but I'm not going to cover that.
+[45:52] I'm not going to ask you to do that.
+[45:56] The idea is the primal problem as opposed to the dual problem.
+[45:59] The primal problem is we're still going to minimize this length of this weight vector,
+[46:04] but we're going to add, we're going to penalize the length of these slack variables.
+[46:09] Okay?
+[46:10] We're going to penalize that and we're going to put, what does this look like?
+[46:14] What does this look like?
+[46:16] This is a regularization parameter again, right?
+[46:21] So remember when we were doing linear regression, right?
+[46:24] We had an optimization.
+[46:25] We talked about two types of regularizers.
+[46:27] We talked about L2 or ridge regression and L1 or lasso, right?
+[46:33] And we said there's more than one way that you can write those optimization problems, right?
+[46:38] But one of the ways that you can do it looks like a balance between fitting the data and
+[46:42] regularizing the properties of the fit.
+[46:45] Okay?
+[46:46] This looks exactly like that.
+[46:47] This is the thing that says, oh yeah, maximize the margin by minimizing the length of W.
+[46:53] Okay?
+[46:54] So here says with some proportionality constant C, which I get to tune, right?
+[47:01] I'm going to minimize violations as quantified by these slack variables.
+[47:05] Okay?
+[47:07] It turns out you can stare at the figure on the previous page and
+[47:11] you see this is now what it means to classify correctly or possibly incorrectly or
+[47:18] ambiguously, right?
+[47:20] So if this slack variable drops to zero, then I've classified perfectly.
+[47:23] If this slack variable is positive, but less than one, then I'm within the margin.
+[47:29] And if it's greater than one, then I've misclassified.
+[47:31] Okay?
+[47:32] So I'm going to define a good classifier to be one that minimizes the sum of those variables
+[47:38] and also tries to balance that by maximizing the margin.
+[47:42] What do I mean by balance?
+[47:43] It means that I've picked concretely some positive number C in order to trade them off against
+[47:47] each other.
+[47:48] How do I choose C?
+[47:49] Somebody tell me, how should I choose C?
+[47:53] How do I choose C?
+[48:05] Do I do a bunch more calculus and derive some true optimal answer?
+[48:14] Do I use algebraic geometry to, do I take two more years of math courses to figure out
+[48:21] how to solve this?
+[48:22] Exactly.
+[48:23] Yes.
+[48:24] Well, yeah, you can use cross-validation.
+[48:27] You use hyperparameter tuning and cross-validation and you optimize it over a validation set.
+[48:33] Your goal is to minimize the trade off between bias and variance.
+[48:38] So you can tune that.
+[48:39] That's a hyperparameter that you can tune.
+[48:41] That's exactly right.
+[48:45] So what's the interpretation?
+[48:46] I mean, I've already said it, but I'll say it again.
+[48:48] Large w is small margin, right?
+[48:51] Because the margin is 1 over, it's twice the length of w.
+[48:56] Okay.
+[48:57] So large w means small margin, minimizing this term encourages a wide margin, but these
+[49:02] things are measuring the margin violation or misclassification.
+[49:06] So C trades off wide margin versus training violations.
+[49:09] That's the idea behind this optimization.
+[49:14] Okay.
+[49:17] I already said this roughly, but there's one other thing that I want to sort of bring to
+[49:22] your attention when you read literature or when you're playing around in psychic learning
+[49:26] things like this.
+[49:27] You'll see this term hinge loss.
+[49:30] So hinge loss is a loss function that says, you know, I've got this thing which is this
+[49:40] is greater than or equal to 1, right?
+[49:43] If I take 1 minus this, when I correctly classify, right?
+[49:48] So if I take the max of 0 or this, right, this hinge loss drops to 0 as soon as I get
+[49:54] something that's correctly classified, right?
+[49:57] So soft margin SVM is equivalent to adding this hinge loss here.
+[50:03] You can check that.
+[50:04] These slack variables are doing exactly this.
+[50:07] Okay.
+[50:08] So the hinge loss is a term you'll see in the literature.
+[50:12] So like logistic regression, this is just another way to see that what we're doing here
+[50:16] is regularizing an optimal fit.
+[50:19] This is the thing that I'm trying to optimize.
+[50:21] Well, actually, you can see it the other way around too, right?
+[50:24] I'm trying to minimize this hinge loss, but I want to have a wide margin to do it with.
+[50:29] Okay.
+[50:30] And in logistic regression, which we use a logarithmic loss function, this was this log
+[50:35] likelihood, the hinge loss actually goes exactly to 0 once the margin exceeds 1.
+[50:39] Once we're perfectly classifying those examples.
+[50:42] Okay.
+[50:43] If you actually study the log likelihood function, you see that it decays exponentially as
+[50:47] I move away from the separating hyperplane, but this actually goes exactly to 0.
+[50:51] So like a very strong notion of classification.
+[50:55] There's a dual objective function.
+[51:00] You solve it.
+[51:01] The only point that's relevant on this slide really is that as C goes to infinity here,
+[51:08] as C goes to infinity, then you recover the hard margin solution when the data are separable.
+[51:17] So all the slack variables go to 0.
+[51:19] If the data are truly separable.
+[51:21] Okay.
+[51:22] I think I already said this as well.
+[51:25] I'm slightly nervous about time.
+[51:28] How am I doing on slides?
+[51:32] Yes.
+[51:33] I'm doing okay.
+[51:35] Actually, I think I'm doing good.
+[51:36] Yeah.
+[51:37] So I said this already, but right, at the optimal point, so you solve this optimization,
+[51:41] or you get a psychic learn to solve this for you.
+[51:44] You've picked a regularization parameter.
+[51:46] In this case, C, which trades off between how wide the margin is and how well you fit this
+[51:51] hinge loss function.
+[51:54] And so then all of your examples fall into three categories.
+[51:58] There's the non-support vectors.
+[51:59] These are the ones where the hinge loss is 0.
+[52:03] So the slack is 0.
+[52:04] The dual variable alpha is 0.
+[52:07] And they're exactly classified, perfectly classified because they sit on one side of one
+[52:14] of the supporting hyperplanes, not the separating hyperplane, but the supporting hyperplane.
+[52:18] They're on the other side of it, the correct side of it with the correct sign.
+[52:22] Okay.
+[52:24] There's margin support vectors.
+[52:26] Actually, there's really, I should say there's really four.
+[52:30] The margin support vectors are the ones that exactly saturate the classification inequality.
+[52:37] So they sit right here on this boundary.
+[52:40] And then there's the violating points.
+[52:42] And the violating points, they come in a couple of flavors.
+[52:45] Let me scroll back briefly.
+[52:49] You could have violating points that sit within this margin.
+[52:53] That's why it's called a soft margin.
+[52:55] So I could also have a point that sits right here, for example.
+[53:00] Or a red point that sits here.
+[53:03] That might still be a minimizer.
+[53:05] Okay.
+[53:06] So those are, that's what's soft margin SVM looks like.
+[53:14] Okay.
+[53:15] Now, so these are what are, yeah, this is either soft margin or support vector classifier.
+[53:23] Again, sometimes you will see this just called a support vector machine without further
+[53:27] context.
+[53:28] But there's one more solution, which ISL calls a real support vector machine.
+[53:34] Okay.
+[53:36] And that's the following.
+[53:37] So those of you who've already finished your homework assignment and aren't going to turn
+[53:40] it in at 1159, I've already seen this two concentric circles data set that's in the homework
+[53:47] assignment.
+[53:48] Right.
+[53:49] So this is very similar to that.
+[53:50] So let's consider, let's consider these data right here.
+[53:55] Are these separable, are these linearly separable?
+[54:07] What's the hyperplane look like that separates these?
+[54:12] Anyone?
+[54:15] They're not linearly separable.
+[54:20] So hyperplane is just, you know, a point, right?
+[54:23] They're not linearly separable.
+[54:24] Okay.
+[54:25] So if you draw it, it doesn't matter.
+[54:27] I'm always going to make a classification error.
+[54:28] Okay.
+[54:30] So we've talked about doing this, right?
+[54:32] What are we going to do?
+[54:33] We're going to add some features.
+[54:35] Okay.
+[54:36] So it turns out, I didn't want to try to draw this one.
+[54:41] I just square all these points, right?
+[54:43] So if this feature, if this is feature x1 or it's just x, there's only one feature here.
+[54:50] I have feature x and I add feature x squared.
+[54:53] Okay.
+[54:55] So I've literally just squared all of those point values and I've plotted it again.
+[55:00] So now they are linearly separable.
+[55:01] So I can just add a line right here that separates them.
+[55:06] So there's a line that separates them.
+[55:08] They're definitely linearly separable.
+[55:12] And in fact, I can actually apply a maximum margin classifier to these new data once I've
+[55:22] added this new feature.
+[55:24] So here is the actual maximum margin classifier on this new feature space where I've added
+[55:30] an extra dimension.
+[55:31] And here are the support vectors, here, here, and here.
+[55:34] Okay.
+[55:35] So this is an alternative solution.
+[55:38] And this is what people mean when they talk about support vector machines is to try to
+[55:42] approach this idea of adding features or adding higher dimensional features, allowing features
+[55:49] in an abstract, in general, infinite dimensional feature space.
+[55:53] And we're going to let this thing sort of explore that space and try to find a separating
+[55:58] hyperplane in that space.
+[56:01] Okay.
+[56:02] Right.
+[56:03] I already drew that.
+[56:05] Okay.
+[56:06] So we've seen nonlinear transformations.
+[56:11] So we can assume the existence of a mapping.
+[56:14] So in general, we're going to say there's some mapping phi.
+[56:16] So I'm going to take every point x to some point five x in some higher dimensional space.
+[56:22] And suppose that there were some linear transformation that could separate these.
+[56:27] So maybe it looks something like this.
+[56:29] Okay.
+[56:30] So for the point on the left, you will have already done it in your homework assignment.
+[56:33] But you know, you could also do it by lifting it to some higher dimension.
+[56:36] Okay.
+[56:37] So here I tried my best to draw something in three dimensions where over here, again,
+[56:44] there's no linearly separating hyperplane, not in the two dimensional space.
+[56:49] But now there's a two dimensional hyperplane separating them in a three dimensional space
+[56:55] because I've added some new feature x three, which is a function of x one and x two.
+[57:00] Okay.
+[57:03] So that's the idea.
+[57:04] So I can do this.
+[57:05] I can pick whatever function I want.
+[57:07] Phi.
+[57:08] Right.
+[57:09] It doesn't just have to be adding one dimension.
+[57:10] I could add like a hundred dimensions.
+[57:11] And indeed, mathematically, you can, in fact, add infinite dimensions, mathematically.
+[57:16] Okay.
+[57:18] And that's the idea behind support vector machines.
+[57:21] Okay.
+[57:22] So you may have heard the phrase the kernel trick before.
+[57:27] Okay.
+[57:28] So the kernel trick, the kernel trick means the following.
+[57:34] So I guess nonlinear transformations is what some people think the kernel trick means.
+[57:39] That's not really what it means.
+[57:40] Okay.
+[57:41] You can always like add new features and try to separate your data or fit your data with
+[57:45] these new features.
+[57:47] The kernel trick means you don't actually have to perform the mapping.
+[57:51] That's the kernel trick.
+[57:53] Okay.
+[57:54] In general, you just need a function that evaluates some kernel function.
+[58:01] So instead, so you have these data x i and you have some map phi that you'd like to apply.
+[58:07] You just need some way to apply this map.
+[58:10] Okay.
+[58:11] Just this inner product between these two things.
+[58:13] In fact, not all kernels have this inner product structure.
+[58:18] But most of what I'm going to say applies when it has this inner product structure.
+[58:22] I will mention a few kernels that don't have this structure as well because they're none
+[58:26] the less they're important.
+[58:28] But you have to be having this inner product structure grants you a lot of very nice properties,
+[58:34] let's say.
+[58:35] So some of the best kernels have this structure built in.
+[58:39] Okay.
+[58:40] So let's assume that there is some kernel function and that I can evaluate this kernel.
+[58:45] So I don't necessarily know this map phi exactly, but I don't have to go through and apply
+[58:49] this map to everything and then take all this inner product pairwise.
+[58:53] I just need to be able to compute this function.
+[58:55] Okay.
+[58:56] So the point is this.
+[58:57] It's exactly this point here.
+[58:59] The classifier only relies on the inner products between the instances.
+[59:03] So a support vector machine can just do exactly this.
+[59:08] I assume that there's some kernel function.
+[59:10] I haven't told you how to pick it yet.
+[59:14] And how do you pick it?
+[59:17] Okay.
+[59:18] Without being too precise, your goal is to have something that corresponds to some notion
+[59:23] of similarity between these points.
+[59:29] So I can consider this thing as now a matrix across all my training data.
+[59:34] So I have a matrix K i j.
+[59:37] That has all of these training data in it.
+[59:38] I don't necessarily need to form this matrix explicitly, but it can be useful to think
+[59:42] of this thing as a matrix.
+[59:44] This kernel function is what's called a Graham matrix.
+[59:47] Okay.
+[59:48] In the mathematics literature.
+[59:50] It is a matrix whose entries are inner products of all these feature vectors.
+[59:55] The Graham matrices have this amazing fact about them, which is that they're symmetric.
+[60:02] And all of their eigenvalues are non-negative.
+[60:04] So that is to say, they are positive semi-definite matrices.
+[60:08] You may have seen this term in your linear algebra course.
+[60:10] If not, you're seeing it now.
+[60:13] Such matrices are very special.
+[60:16] They have a lot of really nice properties.
+[60:18] So kernels, the best kernels have this property.
+[60:23] And they inherit it from this inner product structure.
+[60:25] Okay.
+[60:26] So we're going to pick our kernel function.
+[60:28] We're going to hope that it has this structure.
+[60:29] And then this confers like many things in machine learning.
+[60:32] We're going to make some assumptions because it gives us a lot of nice properties to work
+[60:35] with.
+[60:36] Okay.
+[60:39] So I'm going to recap this terminology that I used just to break all this down one more
+[60:44] time.
+[60:46] So we've seen now three different things that are often conflated in the literature.
+[60:52] The first one was the maximum margin or hard margin classifier.
+[60:56] We assumed perfect separability.
+[60:58] And we just maximized the margin, which was one over the length of this W vector.
+[61:02] That was this optimizer right here.
+[61:04] Right.
+[61:06] And then we said, okay, I can relax that by allowing slack variables and get soft margin
+[61:10] SVM or support vector classifier.
+[61:15] Still a linear classifier.
+[61:16] But now I have to pick a trade off where I introduce slack, which says I'm trying to
+[61:21] make the margin Y, but I'm trying to avoid misclassification.
+[61:25] Okay.
+[61:26] And I can trade that off.
+[61:27] Okay.
+[61:28] Support vector machine means that I've colonized the support vector classifier.
+[61:34] It means I've replaced x i dot x j everywhere with a kernel.
+[61:40] Okay.
+[61:41] So x i dot x j appeared in the dual formulation here, which I didn't write.
+[61:45] It means I replaced these dot products by a kernel function.
+[61:49] Okay.
+[61:50] So that's what people usually mean in practice when they talk about support vector machines.
+[61:55] They mean colonizing the support vector classifier.
+[61:58] However, people are vague about this point.
+[62:01] So if you read the literature, check hard margin, soft margin linear versus kernel.
+[62:06] What are the two type parameters?
+[62:07] Is there some value for C?
+[62:09] Those are all relevant questions if you're reading a study or you're trying or you're trying
+[62:13] to explain how you analyze your data.
+[62:16] You're going to want to make it clear what those things are.
+[62:19] Okay.
+[62:20] All right.
+[62:21] So we've introduced these kernels, but I haven't really said what they are or what they
+[62:24] do.
+[62:25] Well, I said what they do, but I haven't really given you a concrete example.
+[62:28] So let me run through a concrete example.
+[62:29] Let's say I have two features and I'm going to pick a kernel x i x j.
+[62:34] So k of x i x j is one plus the inner product quantity squared.
+[62:39] Okay.
+[62:40] So I want to argue that this can be written as a dot product of some function of the x
+[62:45] factors.
+[62:46] Okay.
+[62:47] So I want to lift it to some larger function and show I can write this as an inner product
+[62:50] in that larger space.
+[62:52] So k x i x j is by definition one plus x one or x i sorry transpose x j quantity squared.
+[63:04] I can just write that out.
+[63:05] I get one plus x one i or I guess x sorry x i one squared x j one.
+[63:14] And I'm just going to write out this inner product brute force.
+[63:18] So like Wolfram Alpha can do this for you.
+[63:21] x i one x j one x i two x j two plus x i two squared x j two squared.
+[63:34] And so on.
+[63:35] I'm going to get some cross terms to x i one x j one.
+[63:41] I'm going to get.
+[63:42] So there's a plus sign there plus two x i two x j two.
+[63:50] Okay.
+[63:51] So that's writing it out.
+[63:52] So now I claim if my mapping 5x is the following vector which is longer now.
+[64:12] So now there are instead of only two points in my feature space I have one two three four
+[64:26] five six.
+[64:28] I've lifted this to a six dimensional space.
+[64:31] Okay.
+[64:32] I claimed that the dot product.
+[64:34] So I claim and I'm low on time.
+[64:37] So I'm not going to show this exact calculation.
+[64:39] But I claim 5 x one transpose.
+[64:44] 5 5 x i transpose 5 x j is exactly.
+[64:50] K x i x j right.
+[64:54] You can just check term by term.
+[64:56] Actually it's going to give you exactly this right.
+[65:01] You just write it out take this thing put put eyes on everything put j's on everything.
+[65:05] Dot it into each other and you get exactly this expression.
+[65:08] Okay.
+[65:10] So indeed this is a kernel check.
+[65:13] All right.
+[65:14] So that's an example of how this lifting works or how you can check in practice that
+[65:19] something is a kernel.
+[65:20] Now usually you're not going to have to go and check that something is a kernel right
+[65:23] because there's a lot of kernels that people use in a lot of different situations.
+[65:29] And some of these are already known to be kernels.
+[65:31] Some of them are not.
+[65:32] Okay.
+[65:34] So the standard one is just the dot product kernel.
+[65:37] Okay.
+[65:40] There's also polynomial kernels.
+[65:41] So we just saw an example of that.
+[65:43] You can also tune these with some various constants.
+[65:46] So what this is doing is this is lifting into a feature space where I consider monomials
+[65:52] in the features that have degree D.
+[65:54] Right.
+[65:55] So instead of considering features x one and x two, I can fit or can figure.
+[66:01] I consider x one to the D and x two to the D.
+[66:04] All right.
+[66:05] That's a polynomial kernel.
+[66:06] I could also consider all the monomials of every degree all the way up to D.
+[66:10] So I give you two features x one and x two.
+[66:12] I consider one and x one and x two and x one squared and x two squared and x one times
+[66:19] x two.
+[66:20] Right.
+[66:21] That's what we just saw an example of on the previous slide was the D equals two polynomial
+[66:25] kernel that gives me all the monomials all the way up to D equals two.
+[66:31] Okay.
+[66:32] Right.
+[66:33] So that's a polynomial kernel.
+[66:36] I could consider what's about a Gaussian kernel or sometimes RBF or radial basis function.
+[66:40] You'll see if you see RBF in the literature, they're talking about radial basis functions.
+[66:46] Okay.
+[66:47] This considers functions of this form.
+[66:50] So this thing here sigma is like a tuning parameter here for this kernel.
+[66:54] Okay.
+[66:55] Something like the spread of a Gaussian.
+[66:57] Okay.
+[66:58] This is a Gaussian function.
+[66:59] So think of a bell curve, but in higher dimensions.
+[67:02] And this sigma is considering is is tuning the variance of that.
+[67:05] Okay.
+[67:06] So whether it's widely spread or narrowly peaked.
+[67:09] There's something called a sigmoid kernel.
+[67:10] This is not always positive.
+[67:12] You have to be a little bit careful, but it does appear a lot in neural networks, which
+[67:15] we will talk about later.
+[67:18] People have all kinds of kernels out there.
+[67:19] Like honestly, I can't even tell you all the kernels that are out there.
+[67:23] This isn't like my area of research.
+[67:25] I think the people who work in this field know, I don't know, you know, thousands of kernels,
+[67:29] right?
+[67:30] So there's kernels for strings, trees, graphs, DNA sequences, anything you want.
+[67:33] Okay.
+[67:34] I'm sure most of these are already implemented in scikit learn.
+[67:37] There's probably packages where people have like their favorite kernel.
+[67:40] You can just download it.
+[67:41] You don't have to implement your own kernel.
+[67:42] Of course, you could implement your own kernel as well.
+[67:45] Okay.
+[67:46] But if you can establish one that has the stop product property, then it's positive.
+[67:51] It immediately confers all the advantages of SVMs.
+[67:55] If it's not positive because it doesn't have this stop product property, you have to be
+[67:59] a little bit cautious.
+[68:01] I think to the best of my understanding, it's actually a research question what to do when
+[68:05] kernels are not positive, but there are some workarounds there.
+[68:10] So you have to be a little bit careful if it's not a positive kernel.
+[68:13] Okay.
+[68:14] So what is the kernelized decision function?
+[68:17] So I've said, you've replaced the dot products in our classifier by this kernel, or sorry,
+[68:24] in this dual problem by this kernel.
+[68:28] So here we go.
+[68:29] Here's the kernel.
+[68:30] The classifier is exactly this.
+[68:31] Remember, once we've trained the only alpha i things, they find which of these things are
+[68:38] support vectors.
+[68:39] And then from that point forward, my notation was a little bit inconsistent.
+[68:43] I see.
+[68:44] I had the sum going from one to S.
+[68:46] And I think at some point I realized that's a little misleading because it's not the
+[68:48] first S vectors.
+[68:50] It's just the ones there in the support vector set.
+[68:53] So whenever these alpha i's are non-zero, those are the support vectors.
+[68:57] So I sum over those.
+[68:58] This is my classifier.
+[69:00] I just evaluate the kernel applied to the thing that I'm trying to classify, call that
+[69:05] X.
+[69:06] And I just do this sum over just the support vectors.
+[69:09] That's this prototype feature.
+[69:11] Only the elements in the support vector set are the prototypes.
+[69:14] And then the sign of this tells me how to classify that data point.
+[69:18] That's my estimator for the class.
+[69:21] So the training depends on the kernel matrix, right?
+[69:25] But the prediction cost is only the size of this support vector set order S, okay?
+[69:31] Where S is the number of support vectors.
+[69:33] Okay.
+[69:34] I'm almost out of time.
+[69:38] So more practical notes.
+[69:39] So with linear kernels or this radial basis function kernel, you have to standardize features,
+[69:47] right?
+[69:48] So we saw this as well with things like K and N, right?
+[69:52] With K and N, if you have one feature which is measured in inches and another which is
+[69:57] measured in like kilometers, your distance is radically asymmetric.
+[70:03] So you need to standardize your features, okay?
+[70:05] So something like linear or RBF kernels standardizing features can change results dramatically.
+[70:10] So you have to pay close attention to that.
+[70:12] You'll get dramatically different results if you don't use scaling across your features.
+[70:18] You can still have a tuning parameter C, wider margin, more violations, more regularization,
+[70:24] larger C, fewer violations, but maybe a smaller margin.
+[70:27] Okay.
+[70:28] So there's always that trade off.
+[70:32] Yeah.
+[70:33] With the Gaussian or RBF, I mentioned how this parameter gamma is like the variance, okay?
+[70:41] So like large gamma, sorry, excuse me, I misspoke.
+[70:45] Large sigma is large variance.
+[70:47] It's a very wide Gaussian, it's doing a lot of blurring, a lot of smoothing, okay?
+[70:52] Gamma, sometimes you'll see these things parameterize this way, is the inverse of that,
+[70:56] right?
+[70:57] So a large variance is like a very small gamma.
+[71:02] It means that this fall off of this exponential is really slow.
+[71:04] Okay, so it's blurring a lot of things, okay?
+[71:09] So small gamma is a smooth boundary, that's large variance, large gamma is a more complex
+[71:14] boundary.
+[71:15] These things are rapidly falling off, okay?
+[71:20] Whenever we have these tuning parameters that we can vary over, we can do things like
+[71:24] and we're doing a classification problem, we can look at ROC curves, right?
+[71:27] So this is a picture, this is a screenshot I took from the ISL book that shows, I can
+[71:32] tune the regularization parameter and I can make an ROC curve and I can try to pick some
+[71:39] optimal point where optimal means, what is optimal?
+[71:43] Remember, I stress this, depends on your application.
+[71:46] Maybe false positives are really expensive for new non-training data as it comes in.
+[71:53] So maybe I need one particular operating point or maybe another, maybe I have two
+[71:57] different classifiers depending on those relative costs, right?
+[72:00] But you can do this and you can trade off with soft margin to try to find such an ROC
+[72:04] curve, okay?
+[72:08] Multiple classes and then we're almost out of time.
+[72:12] It follows a very similar strategy to what we talked about with logistic regression.
+[72:16] There's ways to try to reduce this to binary classification.
+[72:20] So for example, we can do one versus rest, right?
+[72:23] We can train K binary SVMs, right?
+[72:28] And we can train it such that we train against one class versus all the others and then we
+[72:32] can make our prediction as something like the max among all of these or maybe some largest
+[72:37] margin score.
+[72:38] Okay, that's very similar to what we did with the logistic regression.
+[72:43] There's also one versus one where I can train across all the different pairs, right?
+[72:48] And then I can predict based on some kind of majority vote where I can aggregate all the
+[72:52] different margins together in some way, like summing them, right?
+[72:54] We summed the total probability in the logistic context.
+[72:58] Here we don't quite have that same probabilistic interpretation that we got for free when we
+[73:03] did logistic classification, right?
+[73:06] Remember in the one versus one or in the multi class case, we summed all those different
+[73:13] probabilities, but they all had different meanings.
+[73:15] And so it could, the sum of those probabilities wasn't again a probability.
+[73:18] It was summing like probabilities of different events.
+[73:22] And so those probabilities could sum to one.
+[73:24] Remember that.
+[73:25] So here we could sum up the margins, for example, right?
+[73:28] There's a few different things that you could do.
+[73:30] Majority vote is another idea or aggregated margins.
+[73:33] Okay, so those are a few different strategies that you can use.
+[73:36] There are direct multi class methods, like honestly, I don't know much about them.
+[73:41] There's something called Kramer singer and they solve some direct joint optimization problem.
+[73:46] So these things do exist as well.
+[73:50] So yeah, you can also look into those.
+[73:52] Okay, I'm almost out of time, so check out the notebook.
+[73:56] So in the notebook, remember the very first slide I said that these SVMs kind of interpolate
+[74:01] between model free methods and like a really brute force K and N, which is, sorry, model
+[74:09] free methods and like model complete model methods, right?
+[74:14] So here's like a Gaussian kernel and you can sort of show this notebook is tuned in
+[74:18] such a way that you can see that the boundaries that they define are sort of roughly similar,
+[74:24] right?
+[74:25] Like once you have distance cut off, so I mentioned, the last thing I'll mention, with
+[74:31] K nearest neighbors, you don't necessarily have to rank things.
+[74:34] Remember I said you could say I only look at the majority vote of the things in some neighborhood,
+[74:39] right?
+[74:40] The radial basis function is doing something very similar to that.
+[74:43] And you see that here in these two diagrams.
+[74:45] So go check out the notebook.
+[74:48] I, yeah, the homework assignment is due tonight.
+[74:52] I put out homework assignment three is up already.
+[74:56] I made it do next Friday so that nobody has to work on it during spring break.
+[75:03] So you can be mad at me that I made it do slightly earlier or you can thank me that you're
+[75:09] not going to have to worry about it over spring break or you can do both.
+[75:13] And I'll try to balance the trade off there between anger and happiness like we balance
+[75:18] all things in machine learning.
+[75:20] Okay.
+[75:21] See you all Thursday.

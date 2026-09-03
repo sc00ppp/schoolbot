@@ -1,0 +1,591 @@
+[00:00] Okay, welcome back everybody.
+[00:05] So we're going to continue our discussion of probabilistic methods today.
+[00:13] One more brief review because these are really core concepts that you should all understand.
+[00:20] We've talked about joint probability, the probability that two events happen together, a and b.
+[00:27] We've talked about marginal probabilities, where regardless of what happens in say b, I can ask about the probability of a or vice versa.
+[00:38] And in the context of a joint probability, these are called marginals.
+[00:42] And then we talked about conditional probabilities, where I say, you know, the probability of a given b.
+[00:49] And we've shown lots of examples of this.
+[00:53] And the joint probability, I just said, is the probability that a and b happened together.
+[00:59] Some examples like your homework performance and your test performance.
+[01:04] You have some symptoms and you have some disease.
+[01:06] This is some symmetric function of these two events, a and b here.
+[01:13] Okay.
+[01:14] And the marginals.
+[01:17] Are the probabilities regardless of the other event?
+[01:20] And if I start, if I know the joint distribution over two different events,
+[01:26] then I can sum over all instantiations of whatever this event is,
+[01:31] everything that's possible that can happen in this variable right here to get the marginal.
+[01:37] So I just sum over all things.
+[01:39] So like if I had some joint distribution between like weather and traffic.
+[01:45] And I understood the interrelationship between them as a joint probability distribution.
+[01:50] If I just summed up all the data over all the different variables,
+[01:54] all the different values that traffic could take in my data set,
+[01:57] we get the marginal on the weather.
+[01:59] Okay.
+[02:01] So this is what happens with a with or without b.
+[02:05] Is the simplest way to say it or regardless of what happens with b.
+[02:09] And then conditional probability would be the probability of a given b.
+[02:13] So in the traffic weather example, what's the probability that there's traffic given that there's some weather?
+[02:18] So if I condition on its sunny, then I guess it's DC so it's still kind of high.
+[02:23] But if it's snowing, then it's like really high.
+[02:28] Right? And there's a formula for that that relates all three of these concepts that the conditional probability
+[02:33] is the ratio of the joint probability divided by the marginal probability of that event.
+[02:40] And I'm assuming here that this is non-zero.
+[02:43] So when I rearrange that, I get this expression right here.
+[02:48] So the way to remember it is that conditioning on the restricts attention to the cases where b is happening.
+[02:52] It's like you're focused on a world where only b happens.
+[02:55] And then you ask about the probability of a given that possibility.
+[03:01] That brings us to Bayes rule, right?
+[03:04] Which is just I can use the symmetry property here to write this joint distribution two different ways
+[03:10] and I get two different expressions for the conditional probabilities and the marginals,
+[03:15] depending on whether I split this using a, b or b, a.
+[03:21] And if I just rearrange that, it's one line, then I get this formula.
+[03:28] And these terms are so useful that people give them all names in the context of using Bayes rule.
+[03:34] This is called the posterior.
+[03:35] This is called the likelihood.
+[03:36] This is the prior and this is the evidence.
+[03:40] And so Bayes rule, that's a switch, the order of conditioning.
+[03:43] And this is extremely useful as we've seen a couple times now because it can often be very hard to compute what's the probability, directly, what's the probability that you have a disease given that you have a positive test.
+[03:56] But if I know how the test responds in the presence of disease.
+[04:00] And I know the prevalence of the disease and the efficacy of the test, right, the prior and the evidence.
+[04:08] Then I can actually compute the posterior and I can tell you what that is explicitly.
+[04:14] Okay, so computing these things, the difficulty of computing these things is quite directional.
+[04:20] And Bayes rule lets you switch that direction and take advantage of the fact that one way is easier than the other.
+[04:27] And then we talked about the other core concepts were independence and conditional independence.
+[04:33] Independence just says that a joint distribution factorizes into a product, P.A. Times P.B.
+[04:39] And it's equivalent to say that P.A. Conditioned on B is the same as P.A.
+[04:45] So learning about B tells you nothing about A.
+[04:50] Conditional independence is subtly different.
+[04:55] It says that only once I know what C is, do A and B become independent.
+[05:02] Right, so I say that conditioned on C, I can factorize the joint distribution of A and B.
+[05:08] So it still uses factorization as its core driving thing, driving the definition here.
+[05:17] But it's only factorizing once I know what C is.
+[05:22] This is equivalent, by the way, there's a couple other equivalent things that you can say.
+[05:27] You can say P.A. Given B and C is the same as P.A. Given C.
+[05:33] Okay, so it's like one side conditioned learning B doesn't tell me any additional information, which is very similar to this formula here.
+[05:39] It's just I've conditioned both sides on C.
+[05:43] Right, so it's only I'm using that same independence equivalent formula for independence, except now it only holds one side conditioned on C.
+[05:50] So that's what these equations are saying.
+[05:53] So B doesn't change your beliefs about A. That's independence.
+[05:57] Conditional independence is once you know C, B doesn't change your beliefs about A or B adds no new information about A.
+[06:05] Okay, so you guys should all understand that you guys should all be able to answer questions about these basic probability concepts.
+[06:16] Okay, and then the key machine learning things that we talked about last class was the naive base classifier.
+[06:23] And we said, okay, I give you some doesn't have to be a document. I give you some data set.
+[06:30] And I've got a list of features and a set of classes and I want to classify it.
+[06:35] And then naive base classifier says, let's just pretend that every single one of these features is conditionally independent conditioned on knowing the class.
+[06:43] And then we just take whatever that joint distribution is over P of F1 of two of three and C.
+[06:51] Right. So there's like F plus one capital F plus one different things in that joint distribution.
+[06:56] I just assume once I know C, I recursively apply conditional independence and I get the following distribution here.
+[07:05] And I say my naive base classifier is I estimate the class by just taking whichever class maximizes this quantity.
+[07:15] Okay, that's what naive means. I just brutally apply conditional independence.
+[07:20] And that's this formula right here. Okay.
+[07:24] And we saw why this was necessary because otherwise these joint probability distributions on dozens or you could have thousands of factors.
+[07:32] Right. You could even more than that. Sorry, features.
+[07:35] They're the number of parameters grows exponentially. Okay.
+[07:41] So it's impossible to understand these things without some kind of assumption along these lines. Okay.
+[07:47] And we saw some practical things that we need to do in order to make this effective.
+[07:54] There's a ton of different model choices that come with experience.
+[08:00] And so, you know, we've gotten a tiny bit of exposure to them.
+[08:03] Basically me showing you this lies and saying you have to play with these things and build this.
+[08:08] This is how you master these techniques is like trying out all of these different things,
+[08:12] seeing what works, building your experience, building your intuition.
+[08:16] And one of them is just a pure math thing.
+[08:20] You don't multiply a bunch of numbers that are between zero and one.
+[08:23] A large number of them. Otherwise, you get underflow.
+[08:26] So always work in log space when you're doing that. That was the first thing.
+[08:32] But the more practical things that we talked about are if it is a text, a corpus of text,
+[08:37] we talked about some things you might do. You would pre-process. You would standardize case,
+[08:41] strip junk formatting, get rid of things like diacritics or accents.
+[08:46] Do things like stemming. So reduce run, runs, running, will run down to just a core run.
+[08:53] Lamanization, finding some canonical version in a dictionary that you have.
+[09:00] Stop word removal, get rid of words that don't add semantically to the thing you're trying to classify.
+[09:05] So and or in but. Like unless you're studying conjunctions,
+[09:09] those probably aren't changing that much. You can probably get rid of them.
+[09:13] Splitting things into tokens is another technique.
+[09:18] And then even after doing all that, you're likely to have way too many features.
+[09:21] So you need to down select, do a little bit of feature selection.
+[09:25] And so there are a ton of different ways to do this. Again, there's no right way to do it.
+[09:30] You have to try and explore, use things like cross validation, test out ideas on your validation set,
+[09:37] see how they're working. That's how you explore this landscape. That's how you build intuition.
+[09:44] So you rank candidate features by some quantity, popular things include functions like the mutual
+[09:51] information or something called chi squared or in class frequency, things like that.
+[09:56] And then you might union the top ranked features across classes.
+[09:59] Okay, so these are various ways that people try to take a very, very large feature space and
+[10:03] down select it. We will revisit the idea of dimensional reduction later sometime after spring break.
+[10:10] I don't remember exactly when. These are other ways to try to reduce the size of feature spaces.
+[10:15] So we will talk about more techniques for doing that that are like a little bit more agnostic.
+[10:21] Like some of these things. Well, yeah, these are techniques that don't necessarily depend
+[10:26] semantically on like what these features mean. Okay. And then we talked about a couple different
+[10:33] ways that you might encode in this text context. So positional independence is one common assumption.
+[10:41] And then whether or not you retrieve counts or just presence or absence. So presence or absence
+[10:45] might be good enough if you're analyzing relatively short texts, something like emails.
+[10:51] But for longer texts, counts tend to be more important.
+[10:56] And then we spent some time talking about probability estimation.
+[10:59] So it can be extremely important to not use naive estimates of probability when you have a very large dictionary.
+[11:07] And if you're training examples, don't contain things in them.
+[11:14] Now you've probability estimates are going to return a zero estimate for those probabilities.
+[11:20] Right. So you have some training corpus. You want to estimate these conditional probabilities so that you can run them in the naive based classifier.
+[11:28] This is what I mean by the naive estimate. It's not very naive. It's the maximum likelihood estimate.
+[11:33] It's a very good estimate. But only if the counts, the number of times you've seen the word are sufficiently high.
+[11:38] Okay. So the drawback is it returns a zero probability for any word not seen in the class.
+[11:43] And we talked about two really three different ways of correcting for this.
+[11:49] One was this idea of Laplace smoothing where functionally what you do is you add a dictionary
+[11:54] into your training corpus and you say, I'm going to pretend that that's one of the texts that I'm trying to classify.
+[11:59] And I'm going to add the counts from that dictionary.
+[12:01] That has the effect of just adding all of those to the counts and it adds one to every word in your dictionary.
+[12:07] Okay. This is called Laplace or add one smoothing.
+[12:11] This one has a different drawback. It overweights the unseen words.
+[12:15] Right. So this one underweights them. This one overweights the unseen words.
+[12:20] And then the sort of Goldilocks region would be this good-turning estimator.
+[12:25] I mean, it also has some drawbacks.
+[12:28] So the good-turning one was where we group things into words that appear with the same number of times.
+[12:34] So if they appear zero times, one time, two times, etc.
+[12:37] We group things together and we form this estimate for the probability of all the words that are in that
+[12:45] equivalence class, things that appeared are times.
+[12:48] Okay. And this estimator starts to break down when R gets very large.
+[12:53] So in practice, what you would maybe do is this hybrid of MLE and maximum likelihood and good
+[13:00] turing where if you see a lot of counts of some words, then you should just use the MLE estimate
+[13:06] of those because it'll be a pretty good estimate.
+[13:10] But if the counts are very low and MLE is sort of unreliable, then you switch to this good-turning
+[13:17] estimate. And you can use this to estimate things that are below maybe some threshold that you
+[13:25] set. Right. And you'll have to tune that threshold. There's no, there's no like provable value that
+[13:31] you need to set this threshold to. You're going to have to tune that. That's a hyperparameter that
+[13:35] requires tuning. Another technique that you can use that's along the same lines is you can
+[13:42] fit some kind of curve and extrapolate to try to regularize sparse counts. When you do this,
+[13:47] you have to be careful that your normalizations are consistent. Otherwise, when you estimate all
+[13:53] of the conditional probabilities, remember every column of that matrix of conditional probabilities
+[13:59] needs to sum to one. Okay. And if that's violated, you're going to get wrong predictions from your
+[14:04] classifier. Okay. So there's just like a ton of stuff where you have to go out, you have to play,
+[14:10] you have to explore, you have to try things out and see what works and then learn from your experience.
+[14:16] There's no right way to do it. But these are just some of the bags of tricks that you can bring to bear.
+[14:22] There were a couple others that I ran out of time to talk about last class. I'll just very briefly
+[14:26] mention them. I didn't talk about continuous features. There's a couple different ways that you
+[14:32] can deal with continuous features. One of them is you can sort of assume that the feature is Gaussian
+[14:36] distributed. Why would you do that? Again, it's a convenience assumption. And then you could try to
+[14:45] estimate some properties of these Gaussian's directly using the following estimators. So like
+[14:52] these are just big ugly equations that just count things that are in some class. Like every time
+[14:57] the data are in this class, I just add that to some prediction of a mean and a variance for
+[15:04] those classes. That's all these equations are saying. Okay. So one way to do it is model the features
+[15:10] as the continuous features as Gaussian distributed. You could pick other distributions as well.
+[15:14] Gaussian is a particularly simple and convenient assumption.
+[15:20] More encoding issues that I didn't have time to talk about. You might have mixtures of continuous
+[15:24] and discrete features. You might be able to do something like discretize continuous features
+[15:30] into equi-depth buckets. So for example, let's say Gaussianity fails really badly. And let's say
+[15:37] I empirically notice that a distribution over something looks maybe like this. I might do the
+[15:44] following. I might fill a bucket. I might say, well, I'm going to discretize this into 10 buckets.
+[15:49] So I'm going to fill the bucket to here until I have one tenth of the mass of this distribution.
+[15:54] Then I'm going to fill the next bucket. It's going to be a little, I don't have to go quite as long
+[16:00] until I have one tenth. And then I'm going to do it again until I have one tenth, etc.
+[16:08] And then I get all the way over to this last bucket.
+[16:15] So I could just fill these values and basically discretize into equi-depth buckets.
+[16:20] Another thing you can do is, and we'll talk about this more next time we talk about
+[16:26] after the midterm, next time we talk about our last lecture on probabilistic methods,
+[16:32] I don't necessarily have to factor everything completely. So if I'm looking at, let's say I'm looking
+[16:38] at letters instead of words, for example, or actually I could look at pairs of words.
+[16:44] So instead of looking at features that are like word-wise across single words,
+[16:51] I might look at pairs of words. So there are lots of examples where pairs of words unlock a lot of
+[17:01] different meanings. And although, in principle, the position independent encoding should be at
+[17:11] least somewhat sensitive to this, you might be much more sensitive if you keep some positionality
+[17:16] around by keeping pairs of words. So these types of things are called like bi-grams or more generally
+[17:22] end-grams. So you could factorize across things but sort of keep them a little bit blonde together.
+[17:29] And then the last thing that we didn't talk about is how to handle missing values. This is just a
+[17:34] generic problem in machine learning, of course. But you need to make choices, you need to make decisions
+[17:39] about how you choose to handle certain missing values when you're doing this. Okay? Okay.
+[17:47] Any questions about any of that? There's really a lot. Like really, I'm just surveying these ideas
+[17:54] for you. So it's probably hard to have a question. The point is really be aware of these ideas,
+[18:00] go play, go play with them. Okay. Any specific questions?
+[18:08] Okay. If not, then let's move on. Okay. I want to, in the first part of this class, derive for you,
+[18:16] what you might think of as a theoretical explanation, in a sense, for why the naive-based classifier
+[18:23] does surprisingly well, even though it violates almost no data set that you have is going to be
+[18:30] genuinely, conditionally independent. Okay? So the question is, the question we'd like to answer is
+[18:36] why does it work, even though it's typically false, that things are conditionally independent.
+[18:43] And the answer, roughly speaking, is that although the assumption is strong,
+[18:47] it's strong at the level of the probabilities, but it is not as strong at the level of the
+[18:54] ordinal boundaries between the classes. Right? So let me illustrate what I mean by that. Right?
+[19:02] I give you, I give you the probability of like, f1 given c1, probability of f2,
+[19:12] given c1, probability of c1, and I ask, is this greater than or less than the same thing,
+[19:21] but with c2. Right? So this inequality is what determines the classifier. Right? And what we would
+[19:38] really like is like f1 and f2 given c1 versus p of f1, f2, given c2. Right? So although this number
+[19:52] changes, and this number changes, this inequality is still respected much more often than you might
+[20:00] think. Right? So for example, you know, let's say up here, I get like, you know, I multiply these
+[20:06] numbers, I get like 0.2, and over here, I get like 0.1. But then afterwards over here, I might get,
+[20:14] I don't know, like 0.25, and this one will be like 0.09 or something. Like a good go either way.
+[20:22] Right? Or maybe I go like 0.15 or something over here. And this one could go up. Like it could
+[20:30] go 0.12. Okay? But the point is whichever way it went, whether it did this or it did this,
+[20:38] the inequality, the left hand side is still greater than the right hand side. Right? So the
+[20:42] ordinal nature of this inequality was respected. Now that's not always true, but it's true more often
+[20:49] than you might think, given that it's pretty brutal to go and split this on general data sets
+[20:55] across a large number of features. Okay. So in order to, in order to show this, so this is a famous
+[21:02] paper from 1997, maybe almost 30 years old now. So we'll go through a calculation from that paper
+[21:13] to show this. So, you know, the upshot is this, right? Like it's actually not necessary to have true
+[21:19] conditional opinion, independence, and still be optimal. So we're going to consider a toy model
+[21:25] to illustrate this. Suppose we have three features, f1, f2, f3. And let's say that both of the classes
+[21:32] have equal prior probability. Okay? So p of c1 marginal equals p of c2. Okay, that's just a
+[21:41] simplifying assumption for us. Okay? Equal probable classes. And then what we're going to do is we're
+[21:47] going to make f1 equal to f2. We're just going to take that feature column in our data set and copy it.
+[21:54] Just copy it. Okay? And then we're going to set up f3 so that it is truly conditionally independent,
+[22:01] given c. All right? So f1 and f3 respect the assumption of conditional independence, but f1 and f2
+[22:07] like maximally violate it. Okay? Because they're just exactly copies of each other. Okay?
+[22:14] f1 and f2 are not conditionally independent, but f1 and f3 are. Okay? So what would an optimal? Yeah?
+[22:27] Yeah, that's right. We're assuming there's only two classes and whatever the data set is.
+[22:32] Like I'm not even actually going to do, I'm not even going to show you a data set. I'm just going
+[22:35] to argue that class one is represented the same number of times as class two in the general population.
+[22:43] And if I were inferring an equal number of times in my data set so that I would assign these
+[22:48] probabilities to each of the classes and then the same. Right? So what would the optimal classifier do?
+[22:55] Well, the optimal one would say, okay, I actually know that f1 is equal to f2. And I'm only going to use,
+[23:02] let's say f1 and f3 to do the classification. Okay? It knows that this one is fake and it's not going
+[23:09] to try to like use that fact because it might make a wrong inference if it did.
+[23:18] So then the only independent assumption that it's going to make is that f1 and f3 are conditionally
+[23:22] independent. And then I've enforced that this is true. I have forced f1 and f3 by assumption to be
+[23:30] conditionally independent. Okay? So the naive one is going to try to use all three features.
+[23:37] Right? It's going to conditionally, it's going to factorize across f1 and f2 and f3 even though it can't
+[23:44] correctly factorize across one and two. Right? So we will correctly factorize one and three,
+[23:50] but it will incorrectly factorize one and two. Right? And we want to see, does this going to like
+[23:55] break things or how badly does this break things? Okay. So I'll show you some math.
+[24:01] So the optimal classifier is going to do the following. It's going to say, all right, I only need to know
+[24:09] one and three. Right? So when I factorize, give in say c1, I have this.
+[24:24] And I'm asking, is this true or not? Right? This is what the optimal one will do.
+[24:31] Okay? So these classes are equi-probable. So I can cancel that from both sides.
+[24:38] Right? And then I can factorize. Right? Because I know and in fact it is true. Well, let's say I
+[24:44] don't even know it, but I'm assuming and it happens to be true. That f1 and f3 are conditionally
+[24:53] independent. So this is true. It's not just a convenient assumption in this case. In this toy
+[25:00] model, it's actually true. Right? Okay. So now I can use Bayes rule. So now I use conditional
+[25:13] independence and then I use Bayes. So I'm going to flip these guys here and I'm going to get the
+[25:20] probability of c1 given f1 times the probability of f1 over the probability of sorry c1.
+[25:40] Right? I'm going to do it over here as well, probability of c2.
+[25:50] You already see what's the next step. Sorry. C2. Right? So I just use Bayes rule twice.
+[26:07] Right? But what can I do now? This cancels this. Right? This cancels this. This is the same as
+[26:18] this. This is the same as this. So it simplifies a lot. Right? A lot of things cancel.
+[26:26] So let me introduce some notation. Whatever that probability is, I don't know what it is. I'm going
+[26:32] to let p be the probability of class 1 given feature 1. And I'm going to let q be the probability of
+[26:38] class 1 given feature 3. Okay? Oh, sorry. I wrote it 2 there. I'm going to write a 3. Sorry.
+[26:52] So when I write that out, so I just substitute those in. I'm going to get pq is greater than 1 minus
+[26:59] p1 minus q. But this is the same. I'll skip an algebra step here. This is the same as this.
+[27:10] Okay? So whatever those probabilities are, I don't know what they are. Okay? I really don't know
+[27:15] what these are. These are just parameters, parameters that parameterize the class of things that I'm
+[27:21] considering in this toy model p and q. They can be any probability between 0 and 1. This is the
+[27:27] decision boundary for the optimal classifier. Okay? What does the naive base classifier do?
+[27:36] Okay? Well, this time it's going to do something similar. Right? It's going to do something very
+[27:40] similar here. I'm going to factorize, except I'm going to get an extra factor. Right? I'm going to
+[27:45] get an extra factor. And that extra factor is going to be a copy of this term. Right? Except with
+[27:53] f2, but f2 is equal to f1. Right? So I'm going to keep factorizing, except I'm going to get another
+[27:59] factor that looks like this with an f2 on both sides. Right? And I'm basically getting another copy.
+[28:07] Okay? So I'm going to jump ahead. I'm going to use this formula that I derived, and I'm going to
+[28:11] copy this term, this term, and this term. Okay? So we get an extra factor, the probability of f2,
+[28:26] given c, you know, whatever, j. Okay? And so that's going to lead to p squared q greater than
+[28:36] 1 minus p squared q is our decision boundary. So this is our decision boundary.
+[28:52] For the naive Bayes classifier, if you simplify this, you find the following inequality.
+[28:57] I'll skip an algebra step. Okay? So now I have two equations for two different decision boundaries.
+[29:13] I've got a whole bunch of models here. I've got a whole bunch of like potential data sets that
+[29:18] exist in the world. It's like a two parameter family of data sets that might exist labeled by
+[29:24] p and q, p and q are just numbers from zero to one. And the first decision boundary is q greater than
+[29:30] 1 minus p, and the second one is this more complicated function. Okay? So here's what happens when I plot
+[29:40] where those inequalities agree and where they disagree. Okay? So this is a plot of p on this axis
+[29:48] and q on this axis and it's orange. So orange,
+[29:56] agree. So like optimal, sorry, it's optimal equals naive Bayes classifier. If it's orange,
+[30:08] and then this here is like unequal wherever it's blue. Okay? So the point of this
+[30:18] slide is if I imagine that I have a random data set somewhere out in the world,
+[30:25] only if the sort of underlying parameters that I don't know lie in this relatively narrow blue
+[30:32] region is there going to be a difference between the naive Bayes classifier and the optimal classifier.
+[30:39] On the other hand, there's this huge swath of parameter space where the naive Bayes classifier gives
+[30:46] the in fact optimal answer. It's the same as the optimal answer. Okay? So this is like if you will
+[30:54] an explanation for why naive Bayes performs so well. You know, it's just a toy model, but I think it
+[31:03] does give some insight into why it works as well as it does. Okay? Any questions about that? Yeah?
+[31:09] Yeah. I'll start that. Well, it does exist if the model truly satisfies all these toy model
+[31:18] assumptions that I built in. Right? So like real world models don't have that. That's why it's a toy.
+[31:23] But like you can write down probability distributions across F1, F3, C1, and C2 that have these two
+[31:30] parameters such that like I can mathematically write this thing down. It does exist. And for that
+[31:38] class of generative models, this would in fact be the optimal classifier. It's the one which,
+[31:45] if you only had access to these features, F1, F2, which is a copy of F1 and F3, this would be the
+[31:52] optimal thing you could do like from some sort of information theoretic standpoint. So in practice,
+[31:59] the reason you never haven't truly optimal classifier is first of all, you don't generally satisfy
+[32:05] assumptions of somebody's theorem that proves optimality. Usually it's like assume a, b, c,
+[32:10] then optimal. And usually you can only approximately satisfy them.
+[32:18] Yeah. But in this case, yeah, it really is truly optimal given the rather strong assumptions. But
+[32:24] it more is to illustrate the point that there's a large region where the truly optimal thing,
+[32:31] you can prove that it's optimal and it aligns really well with what naive base gives.
+[32:36] Okay. Right. So there's a notebook. I encourage you to go check it out, play with it.
+[32:44] naive base classifier on some New York City taxi data. Now I did just use a word. I just used a word.
+[32:53] I used the word generative. So before I go to the next slide, everybody talks about generative AI,
+[33:00] right? That's like probably the hottest thing. Does anybody know what is the opposite of generative AI?
+[33:16] Any guess?
+[33:23] Nobody wants to guess? Opposite of generative.
+[33:30] Opposite in what way?
+[33:38] Yeah. So generative means, well, I'll just go to the next slide. The opposite is discriminative.
+[33:45] Okay. So discriminative AI means basically that I'm searching for something that is only
+[33:54] able to discriminate different classes or provide some sort of description.
+[33:58] A generative means I can actually generate new data that's similar to my existing data set.
+[34:05] Okay. And if you go back and actually think about it, this naive base method is the first
+[34:13] example that we've seen. We've talked about several things, right? We've talked about linear
+[34:16] regression, logistic regression, K-nearest neighbors, SVMs, all these things. All they do is
+[34:23] classify, like given some data, I can output a classification, but I can't output more data
+[34:30] that looks like the existing data. Okay. Not solely using those tools. You would need some other
+[34:37] ingredient. If you wanted some way to output more data, even the trees, right? Trees just classify.
+[34:44] I have no way to like output more data that resembles the existing data. Okay. Not from the tools
+[34:51] that we've already used. But this base one actually allows us to do it, right? So this is our
+[34:58] first example of a discriminative, excuse me, a generative model. Okay. So discriminative models,
+[35:05] model just the decision boundary directly, like learn a class, given some data, right? So all of
+[35:11] these things are discriminative in this way. The generative models ask, I want to actually learn
+[35:18] how to generate the data given the class and then apply base rule, right? So like what data would
+[35:25] class C tend to produce? Okay. So we're going to talk about Gaussian mixture models today,
+[35:33] large language models are like the example of this. And you can have sort of mixtures of these
+[35:40] things. I'm not claiming that naive base is particularly good at this, right? If we try to use
+[35:46] this to generate text, and we use a position independent encoding like bag of words,
+[35:53] what are we going to generate? We're going to generate text that is complete nonsense,
+[35:58] right? We're just going to generate sentences that have no structure. They won't even be grammatical,
+[36:04] right? They'll just have words with the right frequencies, the right sort of,
+[36:08] you know, single copy frequencies even potentially, right? So I'm not claiming it would generate
+[36:17] useful data, but it would generate something, right? So yeah, it is the first example that we have
+[36:27] of generative. Now for a long time, people thought that you want to classify spam, so classify spam,
+[36:34] why would you even try to be able to generate spam? Like, why would you want to train a model to
+[36:40] generate spam? Okay, maybe if you are like professionally a spammer, you like run some botnet somewhere,
+[36:46] and like, I don't know, that's how you make your money is by spamming. I mean, if you do that,
+[36:51] probably please quit this class and like find something better to do with your life. But anyway,
+[36:57] yeah, if you're a spammer, you want to do that. But actually, it turns out, surprisingly,
+[37:01] this was not expected. Being able to generate things actually improves your ability to discriminate
+[37:08] between classes. So it actually improves the ability to do discriminative machine learning when
+[37:13] you're able to do generative machine learning. Okay, so these things turned out to be valuable
+[37:19] to pursue even though it does seem like overkill if all we want to be able to do is discriminate
+[37:25] between classes. Okay, so these are generative models. Naive Bayes is our first example of this.
+[37:35] And I'm going to talk about another one today. I'll spend the rest of today talking about another one,
+[37:41] Gaussian mixture models and how we might learn Gaussian mixture models. That's what I'll spend
+[37:46] the rest of today's class on. So this is another generative process. Okay, so imagine that I
+[37:54] generate data points through the following generative process. I pick a bunch of Gaussian's.
+[38:01] Okay, I choose a label for them like one, two, three. And for each component, one, two, three,
+[38:11] I sample from some Gaussian that has some mean, let's say, me one and some covariance. Let's call it.
+[38:18] So usually when Gaussian's are one dimensional, they're called sigma. I'll use a capital sigma
+[38:22] when they're multi-dimensional, like this is a two-dimensional example here. So maybe there's a
+[38:27] covariance sigma one, sigma two, sigma three. Okay, so I first pick an index one, two, three,
+[38:37] and then I draw a sample from a Gaussian distribution with some known mean, me one,
+[38:43] and some known covariance sigma one. Okay, and you know, if one is the index that I draw. Okay,
+[38:49] so this is a Gaussian mixture model for generating data. Okay, so let me unpacked multivariate
+[38:59] Gaussians. We've briefly seen an example, I guess two lectures ago I reviewed the Gaussian
+[39:05] distribution. This is the multivariate generalization. Okay, it's a complicated expression.
+[39:12] Usually you don't need to manipulate this expression very much. It's in any library you'd ever
+[39:17] want to use these Gaussian distributions, but I think it's probably useful to see how this works.
+[39:26] If I have a single fixed Gaussian, and suppose that I choose my covariance matrix, that's this
+[39:35] matrix right here, to be proportional to the identity matrix. So in this example, this is a 2D
+[39:42] Gaussian. Okay, so I realize here I'm recycling, yeah, so actually, no, this is fine, this is fine,
+[39:56] nevermind. And so I have two features or two variables, two directions that I can choose x1 and x2,
+[40:04] and I'm going to choose my covariance matrix to be proportional to the identity matrix. Okay, so
+[40:09] that means sigma is equal to like, I'll call it lowercase sigma squared, well, I'll call it sigma to
+[40:21] be consistent times the identity matrix. Okay, and if I do that, then I get a bell shaped curve,
+[40:29] but sort of rotationally invariant shifted by some amount given by this mean mu. Okay, and the
+[40:37] sort of characteristic drop off scale of this is like one over this thing here. Okay, more generally,
+[40:44] this is a matrix inverse that goes here. So that matrix, this covariance matrix needs to be an
+[40:48] invertible matrix and you just have a matrix inverse. This thing here is the determinant of that
+[40:57] matrix. This is the notation, this is the same as saying the debt of sigma square root. Okay,
+[41:08] and in general, here m is the dimension. So here m equals 2 on this page. Okay, so what do they
+[41:22] look like more generally? So more generally, if I choose that covariance matrix more generally,
+[41:30] I can represent things that are like squished along different directions. Okay, so these are the
+[41:36] level curves of a Gaussian distribution that has been shifted by some amount mu over here,
+[41:43] but the covariance matrix is no longer proportional to the identity. So it's going to specify some
+[41:49] kind of rotation by a change of basis matrix, and it will have some eigenvalues,
+[41:57] which tell you the relative elongation of these two axes. Okay, so I've got one more figure that
+[42:04] demonstrates that. So if I were to write sigma in its eigenbasis, I would have two matrices. I'll
+[42:14] call them O and then lambda and then O transpose, where O is a rotation matrix. It's like a change
+[42:26] of basis matrix. It's a orthogonal matrix. So O times O transpose is the identity matrix. Okay,
+[42:36] that's what an orthogonal matrix is. It's just our rotation in a space. And lambda is a diagonal matrix.
+[42:46] Okay, and in fact, it is a positive semi-definite matrix,
+[42:51] a diagonal and the entries lambda i are non-negative. Okay, you can have a degenerate case where some
+[43:03] of those eigenvalues are zero, but that's pathological. I will ignore that case. Okay, so it's a positive
+[43:08] matrix. It's got positive entries on its diagonal. All such covariance matrices have such a form,
+[43:14] and they can be interpreted as follows. I rotate some coordinate system and then I like
+[43:21] shear it in some direction. Right? So like, oh, I guess can I hold on? No, I can't, okay, I can't do
+[43:31] that. I could like rotate this. But yeah, like what I've done is I've squished and stretched. I've
+[43:36] squished along this axis. That corresponds to a lambda less than one, and I've stretched along this
+[43:42] other axis. That's a lambda greater than one. Okay, if both of those land is where one, I do neither.
+[43:48] If both of them are greater than one, it means I have a large amount of uncertainty. If both of
+[43:52] them are less than one, I have less uncertainty. I'm more certainty. Okay, and then I can shift
+[43:56] away from the origin by some mean mu. Okay, so that's geometrically what's happening in these
+[44:01] Gaussian's, and it's all encoded in these two parameters. The mean mu, which is just a vector,
+[44:06] which tells you the offset, and this covariance matrix, which tells you the rotation and the various
+[44:13] squish factors. Geometrically, you want to think of this as like just an ellipse. Okay, this ellipse
+[44:18] tells you like, where are the typical points? If I sample a Gaussian that has this covariance matrix,
+[44:24] and this mean where are the typical points of that Gaussian, they're roughly inside that ellipse.
+[44:29] Okay, they're inside that ellipse. Here's a data set where, so this is the old faithful data set,
+[44:38] you can like Google for this. Old faithful is a geyser in Yellowstone National Park. I've actually
+[44:46] seen it. It was pretty cool. It goes off very regularly. I guess every 50 to 90 minutes,
+[44:54] apparently, pretty typically. It was cool. We pulled up, and as we were stepping out of the car,
+[45:02] people had been waiting there for like two hours or something, and it was really packed, and right as
+[45:07] we pulled up, it erupted, and we were like, this is awesome. We didn't have to wait at all. And then
+[45:12] I looked around, and I was like, it was really crowded because it had been like two hours or something.
+[45:17] I was like, we have to sprint back to the car to beat all of these people out of this parking lot.
+[45:21] So yeah, if you're ever there, you have to run back to your car. Otherwise, there's like a 30-minute
+[45:26] traffic jam trying to get away from old faithful when there's all these people that have been waiting
+[45:30] for two hours to go and see it. Anyway, it's kind of, if you try to describe this data set
+[45:36] with a single Gaussian, it is not Gaussian. It is not Gaussian. Okay? However, it's reasonably
+[45:42] well described by two Gaussians with two slightly different covariance matrices and two slightly
+[45:47] different needs. Okay? So over here, you know, this was a best fit that I computed for a single Gaussian,
+[45:59] and this is the best fit of a mixture of two Gaussians. Okay? So this sort of shows you,
+[46:05] you know, the covariance matrix that gave me the best fit is sort of capturing the data that is
+[46:11] one standard deviation away from the mean, or two standard deviations away from the mean,
+[46:15] and most of these data points sit within those ellipses. Okay? Right? So this is a data set. It's a
+[46:23] very nice data set. If you just know these two features, you can predict a lot about it.
+[46:31] So more generally, so you might think, you know, Gaussians are really nice, right? They're very
+[46:37] nice functions. They have a lot of really nice properties, and they've already come up several
+[46:41] times in this course. They're really ubiquitous. So you might think mixtures of Gaussians are
+[46:46] probably also really nice, and in some ways they are, but in other ways, they can actually be
+[46:52] extremely complicated, extremely complicated. So here's just a single example of three Gaussians. So
+[47:01] just look over here at the left hand side first, right? If I just said, oh yeah, you know, I've drawn
+[47:06] some data from a mixture of like the red Gaussian or the green or the blue. You know, what does that
+[47:15] look like? And you sort of look at that, and it looks rather simple. If I draw the level curves over
+[47:20] here, it starts to look a lot more complicated, right? This is starting to look like a topographical
+[47:25] map of some, you know, complicated hike or something that you want to, that you might have to do, right?
+[47:32] And then when I show you the actual surface, it's quite complicated, right? It's quite complicated.
+[47:37] So you can imagine if you have five, six, seven, or in some higher dimensional space, a bunch of
+[47:41] these Gaussians that you're adding together and they overlap in strange ways, you can represent
+[47:45] quite complicated functions with mixtures of Gaussians, okay? Quite complicated functions. So the
+[47:53] potential these have for fitting data grows pretty quickly as I add more of these Gaussians, right? So
+[48:02] you know, if I start adding four Gaussians, five Gaussians, I would rapidly start overfitting
+[48:09] on this old faithful data if I were to do that, right? I'd say, oh yeah, here's a Gaussian and
+[48:13] like, here's a little Gaussian, right? There's a risk of overfitting when you start using too many
+[48:18] Gaussians, okay? They can do quite complicated things. So you know, what would you do? You might
+[48:25] regularize like you do all the standard tricks, right? Cross-validation, etc. To avoid that overfitting.
+[48:32] Okay, but things are going to get a little bit trickier here, okay? So it's easy to estimate
+[48:40] this mixture if we know which data point came from which Gaussian, right? If I know in advance,
+[48:46] this data point already has this label, then I just gather those data points together, fit a Gaussian
+[48:53] to it. That's a regression problem. We know how to solve that. So if I'm able to a priori
+[48:58] classify my data according to which Gaussian it's in, it reduces to regression and it's basically
+[49:03] a solved problem. But what's wrong with this picture? We don't know. We don't have access to that
+[49:10] label, right? All you're able to do is observe the data point, but you aren't told which mixture,
+[49:18] which component of the mixture does it come from? Okay? So how are we going to be able to estimate or
+[49:24] learn the parameters? Our goal, right? Our goal is to learn the mean and the covariance as well
+[49:28] as the mixing weights. I guess if there's three of them, there's going to be like three probabilities,
+[49:32] P1, P2, P3, that add up to one that describe the mixture across the three components of the Gaussian.
+[49:39] Okay, so how are we going to learn those parameters? So this introduces us to an important concept
+[49:46] of machine learning called latent or hidden variables. Okay? So what are hidden variables?
+[49:54] So a hidden variable is a variable which tracks which component was actually used to generate
+[50:02] that point. Okay, this is a thing that we don't know. So latent just means, Xi is part of the model
+[50:08] but is not directly observed. Okay, it's never directly observed. So we have to infer that
+[50:14] thing from the data. Okay? And so what we get, there's sort of two things, right? If I was able,
+[50:21] before I write this equation, maybe I'll say, like if I were able to estimate the probability
+[50:26] of some data point given, I'm bundling, so I'm going to let theta, I will sometimes do this.
+[50:32] Theta is going to be the collection of all the means and all the, let's call that like j.
+[50:39] And all the covariance matrices, I've just bundled them up into one long, one symbol called theta.
+[50:47] Right? If I were told, you know, which index I sampled from?
+[50:54] Right? If I were told, oh yeah, the index is like, you know, three. Right? Then I would just be
+[51:04] able to do this with regression, right? But I'm not able to condition on that. I have to marginalize
+[51:11] over that, right? So whatever these parameters are for the model, those are fixed, but I have to
+[51:17] sum over the different realizations that that latent variable can take. It's being marginalized.
+[51:22] I don't know what it is. Okay? So I'm given access only to this marginal information.
+[51:29] Okay? I can't condition on it. I have to marginalize on it. Okay?
+[51:36] So we have to learn that even though we can't see it. Okay?
+[51:42] In order to do this, so this is like the classic example of a latent variable is in these Gaussian
+[51:47] mixture models. And the way we learn Gaussian mixture models and disapplies more generally to latent
+[51:53] models that have latent variables, we use what's called the expectation, maximization algorithm
+[52:00] is the famous algorithm. So this algorithm iterates between inferring some latent variables
+[52:08] and refitting the parameters. So we're going to, we're going to like, guess some values, adjust some
+[52:15] parameters, go back, adjust the latent variables, go back, adjust the fit parameters, and just iterate.
+[52:21] Okay? That's the idea. So yeah, I just said that right. We're going to estimate the latent
+[52:28] component labels and then update the mixture parameters. So we have to initialize with some
+[52:34] guess for the means and the co-variances and the mixture weights. So you can choose these to be
+[52:38] like somewhat random. There's like some initialization setting in SK learn that
+[52:45] that lets you like pick these. And then you're going to do what's called the expectation step.
+[52:53] This is the step that says, okay, I'm going to compute so-called soft assignments. Okay? So I'm
+[53:02] going to compute a bunch of values for these. So these are now, I could use Bayes role to flip this,
+[53:09] but I have XI here and I'm going to compute these so-called soft assignments for these latent variables.
+[53:16] Okay? And then this is like the posterior probability that this point came from that component.
+[53:23] Okay? Then I'm going to do the maximization step. The maximization step says, okay,
+[53:30] let's suppose that that's the ground truth. Let's suppose that's reality. Then I can do a parameter fit
+[53:36] based on that. And I can update what these parameters should be the means and the
+[53:41] and the co-variances. Okay? So I'm going to have- I know what the weights are. I'm going to update the
+[53:48] the the means and the co-variances. And then this is like supervised- this is like a supervised
+[53:53] learning task. But the labels are sort of fractional in a sense because these are just probabilities.
+[53:59] Okay? And then I'm going to go back and repeat the E step and then the E step and then the E step
+[54:05] okay? And we're going to keep doing this until I've maximized some loss function. Maybe it's
+[54:12] like a log likelihood or maybe until the parameters stop changing by much. So within some tolerance
+[54:18] that I'm interested in. Or maybe I just reach some maximum number of iterations that I can tolerate.
+[54:24] Okay? That's it. I just iterate until convergence. So how do I know that this even converges?
+[54:31] Well, it does converge. It converges because you can actually prove we're not going to prove it,
+[54:37] but I'll tell you that this is a true- this is true. It never decreases on any iteration. It can only
+[54:44] increase. So it has like a monotonicity property. Okay? If you compute the log likelihood of the data
+[54:51] and you have some list of parameters after the t-theteration and then you compute the log
+[54:56] likelihood again, it can only improve. Okay? So for maximizing, I guess, minus the log
+[55:05] likelihood, then we're always improving. Okay? So it's similar to gradient descent in that sense.
+[55:16] And in fact, it has the same drawbacks as gradient descent that generally speaking,
+[55:22] it will eventually converge to an optimal point, but it's only a local optimal point.
+[55:29] Right? So the likelihood surface, unlike with logistic regression, unlike with linear regression,
+[55:38] it is a non-convex optimization now. This likelihood function is not convex. So it looks more like this.
+[55:45] Right? So if you start doing gradient descent and you start right here, you're in luck.
+[55:54] You've gotten to the global optimum. But if you start over here, you're going to end up here.
+[55:59] And if you start right here, you're going to end up here. Okay? So it depends heavily on your
+[56:04] initialization. Okay? You can run it. It will converge, but you don't have any guarantee that it
+[56:10] will converge to a globally optimal solution. So yeah, and it could converge even to saddle points as well.
+[56:21] Okay. So there are some practical things that we want to do if we're using the EM algorithm.
+[56:28] Oh, I think I'm like going way too fast, maybe. I realize. Right? So what are some practical concerns?
+[56:36] So one thing you can do is you can start by trying to find a rough sketch of where the clusters are.
+[56:45] We haven't talked about clustering. We will talk about clustering in a few weeks.
+[56:49] But you can use what's called a k-means algorithm. We will talk about that to try to find clusters.
+[56:54] And then you can try to assign, you can try to pick like the number of mixture components that you want
+[56:59] and a rough estimate for the covariances and weights by starting with that.
+[57:04] You can also do the following. This is like a typical thing when you have something that only finds local
+[57:09] optima is you just do random restarts. Do lots of multiple random restarts. And then you keep trying
+[57:15] ones until you find the best likelihood function. So just trial like 100 or whatever you could tolerate
+[57:21] initializations, pick the best one. Standard trick, right? We see that all the time, combinatorial
+[57:27] optimization, et cetera. Sometimes there's a problem structure that you can exploit that you might be
+[57:34] able to utilize that helps you get some kind of better handle on it. But that's not very general.
+[57:41] So the runtime of this algorithm, it can be a little bit expensive. The iteration cost depends on
+[57:46] not just the number of points, but it's like the number of points times the number of components times
+[57:50] the dimension. And there's a bit of complexity associated with the covariance as well.
+[57:58] So it's kind of an expensive algorithm. It tends to converge more rapidly on the initial steps.
+[58:04] And then you find diminishing returns afterwards. And I already mentioned sort of how you choose
+[58:11] stopping criteria. There's one other sticking point in using this algorithm that I
+[58:20] want to highlight, which is you can sometimes find that unconstrained covariance matrices will collapse
+[58:29] onto a single point in order to boost the likelihood. So this is like, you know, I mentioned,
+[58:34] let me go back to like the old faithful data set, right? Sometimes this is a symptom of overfitting.
+[58:42] But you know, you might have like, oh yeah, I have some Gaussian that just sits like around really
+[58:48] tightly around one point or something like this, right? That would be really bad. Like maybe I
+[58:52] have another little one like right here or something dumb like this. So they can they can sometimes zoom
+[58:57] in on some individual point and then like juice the likelihood function by just focusing on that
+[59:05] one point, right? And so this is like an obvious failure of the algorithm. And it's it's sort of
+[59:11] challenging because like you know it when you see it, but then how do you algorithmically detect
+[59:16] that this is what's happening? Okay. So a few ways to try to detect this are things like regularization,
+[59:23] you know, validation, cross validation. It's the standard tricks. The other one, regularization,
+[59:30] you can regularize a couple different ways. You can regularize the number of mixture components
+[59:35] in a similar way to when we talked about lasso. Remember what did lasso do? Lasso does what? Who remembers
+[59:40] what lasso did in linear regression? Remember's lasso.
+[59:57] Also called L1 regularization. Who remembers that?
+[60:03] So this was the one where we said I'm going to fit, but then I'm going to say the sum of the absolute
+[60:09] values of the regression coefficients. I'm going to add that as a penalty. So I'm not just going
+[60:13] to minimize the error. I'm also going to try to minimize the sum of the absolute values. And what
+[60:18] this tends to do is it tends to zero out a lot of those components. So you'll remember I showed a
+[60:23] graph of like a diamond and a little ellipse that was sliding around. This was like lecture two or
+[60:28] three maybe. And for most of the values of the parameters that you learn in that toy model,
+[60:34] some of them were zero. So what that tends to do is it tends to make models more sparse,
+[60:39] have fewer parameters in them. So you can use regularization through L1 type methods. You can also
+[60:46] use regularization by just adding some minimal amount of covariance. You say I never want the
+[60:53] covariance to get smaller than epsilon. So I would say you can do something like this.
+[61:00] When I do this fit and there are parameters you can tune in scikit learn, I want to say
+[61:09] the eigenvalues of this matrix, I will write this schematically like this.
+[61:14] Are always at least as big as epsilon. So this is how you would write this in a matrix notation.
+[61:24] So that's one way to avoid some of these pathologies. So let me show you.
+[61:28] Okay, so check this out. So this is the EM algorithm in action. 20 iterations of it.
+[61:37] On just some random data that I generated. So what's happening here? So I generated it from three
+[61:47] gaseans. And then I picked some random initial point. I wish I could pause this, Jeff, maybe
+[61:54] yeah. So it's a little hard to see. But when it cycles back around, I did 20 iterations. When
+[61:58] it cycles back around, each of these little bubbles right here tells me the probability that EM is
+[62:05] assigning that that particular data point belongs to any of the three. And so initially they start
+[62:12] out very uncertain. So even pick this one up here, it's like very uncertain. I don't know. It could
+[62:18] be in anything. It's a third red, a third green, a third blue. Okay, but very quickly, the algorithm says,
+[62:24] oh yeah, these points up here are very likely to be blue. These points down here are very likely
+[62:30] to be green. Looking at these points in the middle, they start out looking like they're going to go
+[62:34] green and then they eventually go blue. Okay. And so after about 20 iterations, it stops and it finds,
+[62:42] it finds, you know, a local optimum. I probably should have checked it against the actual. I think it
+[62:50] actually finds the global optimum in this case, but I didn't verify that. I should go back and look at
+[62:55] my code and verify that. I think that's it. I finished a little early today. There's another notebook.
+[63:02] It should be up. I didn't check that it's up. It should be up. If it's not up, I'll put it up
+[63:05] right after this. That lets you play around with the EM algorithm. So check that out. Okay. I will,
+[63:15] okay, so that's it for this lecture. I will be emailing instructions for, especially those of you
+[63:20] in Blacksburg. I'll be emailing instructions about hopefully tomorrow, if not, over-spring break.
+[63:29] So check your email at least once over-spring break. Check it by Monday, at least, after spring break.
+[63:34] I'll be emailing instructions for where to show up for the exam for those of you here in northern
+[63:39] Virginia. The exam is here in person. So enjoy some rest and relaxation. Don't study too hard.
+[63:48] Remember, study this stuff conceptually. There's not going to be a lot of calculations that
+[63:53] calculations that I ask you to do should be pretty trivial. They will be hand calculations at most.
+[63:58] Okay. I'm testing whether or not you've understood these concepts. Okay.
+[64:05] So we'll be testing things up to probability distributions, like basic facts about probability
+[64:13] distributions. Okay. So that's what I'll test on. I'll go easy on the things about SVM because I
+[64:20] know we haven't done that homework yet. So if I ask a question about SVM, it'll be very simple
+[64:24] and conceptual. Okay. All right. That's it. Enjoy your break.

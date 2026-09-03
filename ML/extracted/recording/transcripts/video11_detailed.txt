@@ -1,0 +1,658 @@
+[00:00] Okay. Hello, everyone. So today, I decided I'm going to spend today basically reviewing
+[00:13] some things in probability theory. So some of these, a few of these we've sort of talked
+[00:19] about a little bit and I've assumed some familiarity with probability theory. But I want to be
+[00:26] a little bit more systematic because for the next several lectures, we're going to talk
+[00:30] about a few different methods in probabilistic machine learning. I want to make sure that
+[00:36] everybody's on board. So I'm not sure if there's like, if nobody stops me and asks questions
+[00:43] or anything, I might finish a little bit early today. Yeah. So I guess we'll just see
+[00:50] how this goes. But please feel free to stop me and ask questions if you have questions.
+[00:57] But this is meant to be this is meant to be review. Okay. So yeah, okay. I just said that.
+[01:04] We're going to go through and talk about sort of basics, what are events, what is conditioning
+[01:10] in particular. I want you to pay special attention to the notions of independence and conditional
+[01:15] independence. And then I also wanted to share with you one of my favorite comics from
+[01:20] XKCD. I used to think correlation implied causation. I took a statistics class. Now I don't.
+[01:27] Sounds like the class helped. Well, maybe. Yeah, that's pretty pretty. Okay. So what is probability?
+[01:36] I mean, I don't want to be too philosophical here. But roughly speaking, there are two
+[01:40] sort of schools of thought. And they're roughly corresponding to frequentists and Bayesian.
+[01:49] So frequentists tend to tend to view probabilities. I don't know. I think it's probably. I don't
+[01:56] think there's anybody who truly believes that this is the definition of probabilities.
+[02:02] Somehow that things have some intrinsic frequentist definition. But they find it valuable
+[02:08] to treat probabilities as things that are like a long run relative frequency. So this is,
+[02:15] I'll give examples on the next slide. And by comparison, Bayesian's believed that probabilities
+[02:22] are subjective, okay, that these are just a degree of your personal belief in something.
+[02:28] Okay. And that probabilities should be updated when you get new information. I guess they both
+[02:36] believe that probability should be updated with new information. But Bayesian's believe that
+[02:40] that's like the only sense in which you can define probabilities. They both have the same
+[02:49] axioms. Okay. So using one paradigm versus the other isn't going to like change the rules
+[02:55] of probability theory. It's just like a manner of thinking that you can bring to bear on a
+[03:00] problem. And sometimes it's useful to adopt a frequentist perspective. And other times it's
+[03:05] useful to adopt a Bayesian perspective. I would say that the Bayesian perspective is somehow
+[03:13] closer to being, I would say frequentist tends to be useful if you're in a rather controlled
+[03:22] circumstance where you're designing an algorithm that has some properties or something like this
+[03:26] or you're designing something where you kind of have control over the probabilities. Whereas
+[03:32] the Bayesian method is often more useful if you're trying to squeeze everything you can out of
+[03:37] some sort of analysis. But sometimes you have to fall back on a more frequentist perspective
+[03:42] because sometimes a Bayesian perspective can be too computationally challenging. So you have to
+[03:47] model something as if you didn't have the option of updating degrees of belief or subjective
+[03:53] probabilities. Okay. So they both use the same rules to illustrate the difference of frequentist
+[04:01] would say, well, the probability of a coin is defined to be like I take a long sequence of coin flips
+[04:11] and then I take the empirical average, you know, I say it's one if it's heads and zero if it's
+[04:16] tails. And then I average that random variable over many, many trials. And in the limit that I take
+[04:21] an infinite number of trials, I will get the true probability that this coin comes up heads,
+[04:27] let's say. And so then they would say I can build estimates of that. This is like the practical
+[04:33] side of things. They would say I can build estimates of that by taking the sample average over 100
+[04:38] trials. So if I toss that coin a hundred times and I observe 54 heads, I would say the sample
+[04:44] average of that random experiment that random trial gives me an estimate of 0.54. And there are
+[04:53] ways we will talk a little bit about them later today to try to estimate a bound on how close
+[04:59] this is to this true or limiting relative frequency if I really were to take an infinite number
+[05:05] of experiments. And so more trials, unless you're a random variable, there are pathological examples
+[05:11] where the empirical average doesn't converge to a true estimate of a parameter. I'm not going to
+[05:17] talk about those unless I'm forced to. So you have to be a little bit careful with this. But
+[05:23] roughly speaking, you're trying to interpret the true probability that the coin comes up heads
+[05:28] as a limit of a bunch of experiments, which you could average over. And so Abazien says,
+[05:35] well, there are no infinitely large experiments. And so we should try to use a slightly different
+[05:44] perspective. And we should start with a prior belief about what the bias value is of the coin,
+[05:50] the probability that it comes up heads. And you get to choose what that belief is.
+[05:57] So, you know, naively, if I just said, well, this is a coin and I'm not a magician or anything,
+[06:02] then you're like, well, okay, probably it's going to come up 50-50, right? But if instead,
+[06:07] you know that I'm a magician or I've got like some like YouTube, or you know, I don't know,
+[06:12] I'm like streaming this interaction and I come up to you on the street. You're like immediately
+[06:17] suspicious. Like this is some thing for like social media content. You have, you don't believe
+[06:22] what's about to happen is actually fair in any sense, right? So, you know, there are situations
+[06:28] where you might have a different degree of belief about what the probability is that this coin comes
+[06:32] up heads. And if you have the ability to write that down systematically, I'll be clear about what I
+[06:38] mean by that later in the lecture. Then what you can do is you can update to get what's called a
+[06:43] posterior. And if you were to do this 100 times and 54 of them came up heads in 46 tails,
+[06:49] then you would have some formula, up A's rule, we'll talk about it later, which would adjust your
+[06:54] posterior distribution and it would shift towards something that was peaked at .54. And so,
+[07:01] if you were, if some of you then asked you what is like your best estimate for the probability,
+[07:05] you might say, well, I'm going to guess that it's like the peak of my posterior distribution and
+[07:10] it's peaked at about .54. So, I will guess that that's the bias of the coin or something like that,
+[07:15] or it's consistent with being fair because, you know, it's not, it's close to that. Okay, so those are
+[07:21] roughly speaking the sort of two philosophies behind probability theory. They give the same predictions,
+[07:28] okay? So, it doesn't really matter which one you adopt, but your frame of mind when you approach
+[07:33] your problem, it can assist you in thinking about a problem from one side or the other, okay?
+[07:41] Right, so training data, updates, beliefs about parameters is sort of an example,
+[07:46] and we will talk about the night, what's called the naive-based classifier next class.
+[07:50] Okay. Right, so I haven't told you the definition of probability theory. So, like, if you actually look
+[07:58] up the rigorous definitions of these things, it's a little bit complicated, probability theory,
+[08:07] you know, you would think that probability, this is just an aside, you would think that humans would have
+[08:15] thought that you would think that probability theory would be very old, right? Like, geometry goes
+[08:19] back to the Greeks, but we've had calculus actually longer than we've had probability, right? And,
+[08:27] you know, despite the fact that like, they do these excavations in Italy and they find like Roman
+[08:33] soldiers would have dice games and things like this, right? So, like, we've known, and probably
+[08:37] it's much older than this, right? So, we've known that there are like games of chance or notions of
+[08:42] chance for a long time, but the mathematical analysis of this stuff didn't really start until
+[08:46] Pascal or something. So, like, maybe the 17th century or something like this. So, yeah, I guess
+[08:54] about the time of calculus, but not, yeah, you would have thought it would have been much earlier.
+[09:00] And even then, I don't think it was really satisfactorily axiomatized mathematically until
+[09:05] substantially later, right? So, anyway, the point is probability theory, I think, is not particularly
+[09:13] intuitive, especially if you try to get a rigorous understanding. I'm not trying to convey a rigorous
+[09:18] understanding of it mathematically, but I think it's important that you just see these axioms once
+[09:22] so that if you do have a misunderstanding, you can try to at least trace it back a little bit.
+[09:28] So, one of the key concepts is what's called the sample space, okay? And this is just the set of
+[09:36] possible outcomes. So, you're going to do something that has, that you're modeling probabilistically,
+[09:41] okay? You have to identify a set of possible outcomes and that's called the sample space. It's
+[09:45] typically denoted by omega. And so, some examples might be you roll a fair,
+[09:51] six-sided die. It doesn't have to be fair. You just roll a six-sided die and you can distinguish
+[09:55] the six labels, one, two, three, four, five, six. So, that would be your sample space. And then you
+[10:00] can define events as subsets of those sample spaces, right? So, I might ask you what's the event
+[10:07] that it comes up even? And then a subset of these six numbers is just two, four, and six.
+[10:14] That is the event that the diural was even. The event that it's greater than five is it's,
+[10:19] it comes up five or six, right? The event that it's exactly three is just the singleton,
+[10:24] you know, the singleton event, three, right? Okay. So, those are sample spaces and these sample
+[10:33] spaces, they don't have to be, they don't have to be discrete, right? Like, my sample space could be
+[10:38] like the set of real numbers, right? So, I could, I could say, pick a random, pick a real number
+[10:43] at random, okay? From some probability distribution, but yeah, I could say, pick a real number, right?
+[10:49] Or pick a number somewhere between zero and one. And then the sample space,
+[10:53] pick a number between zero and one would be like all the real numbers between zero and one, right?
+[11:01] Okay. So, the core axioms of probability theory is that probabilities on events are real numbers
+[11:11] between zero and one, okay? That are non-negative, they're non-negative in particular. So, I'm
+[11:16] going to assign a number to an event, okay? And it has to be non-negative. That's the first axiom,
+[11:24] okay? We all know probabilities can't be negative, they can't be greater than one. And the second
+[11:29] axiom is normalization. If I look at the probability of all possible events in the sample space,
+[11:36] then that's one. So, I roll a die, something has to happen, right? One of those events has to happen,
+[11:42] okay? So, in particular, if I have a six-sided die, then I'm not allowed to say that omega is like
+[11:49] one and two, right? Like I can't do that, I'm not allowed to do that, I have to include all the
+[11:54] possible outcomes, okay? Right. And then the last axiom is additivity or disjointness. So,
+[12:08] if the intersection between two events is empty, okay? So, just an aside on notation,
+[12:18] right? So, this symbol means intersection, or it means AND, okay? The way I remember this is
+[12:30] like the capital letter A looks like this, right? And that sort of looks like that, okay? That's the way
+[12:39] I remember it, that's my little pneumonic, okay? So, if I have two events that are disjoint, okay? So,
+[12:46] A and B can't both happen. So, heads and tails can't both happen. I flip one coin, I can't get
+[12:52] heads and tails. I can't get even AND odd, right? I can get even AND 2, right? That's possible,
+[13:00] right? I can get even AND 6. So, A and B in this example could both happen. They are not
+[13:07] disjoint, even and odd, those are disjoint, right? So, if the intersection between these two events
+[13:15] is empty, that means empty set, then they're union, okay? So, union, U is for union, and union
+[13:27] means like OR, right? A ORB, it means the exclusive OR, A ORB ORB, okay? Is the sum of these two?
+[13:38] So, if they are disjoint, then the probabilities add, okay? So, this is the additivity axiom,
+[13:47] right? I think this is pretty clear. If they're disjoint, now you have to be careful, if they're
+[13:53] not disjoint, then you cannot apply this, you cannot apply this, okay? So, in particular, I have a
+[14:01] different thing, which is a consequence of these axioms, okay? If I want to look at the union,
+[14:07] or the OR of A and B, and I want to compute that probability, then I need to subtract the
+[14:13] probability of their intersection. Probably all of you have seen a Venn diagram that looks like this,
+[14:21] right? And actually, let me do it in two different colors to make it even clearer.
+[14:27] All right, so let's say I have A on the right, and I have B on the left, right? Then the probability
+[14:36] of A and B, right, is I color in the entire thing, right? Let's see if I can use like a, yeah,
+[14:44] so it'd be like everything in there. That's like A and B, okay? The probability of, oh, sorry,
+[14:54] that's the union. Ah, I just said the complete wrong thing, sorry, that's the union. I was like,
+[15:02] yeah, okay. The union of A and B, okay, is this one, that's why I'm drawing it there.
+[15:12] Sorry, where's my thing? Okay, it's the probability of A. This is the probability of A right here,
+[15:19] it's the area inside here. The probability of B is the area inside here, but now what did I do?
+[15:26] I double counted the area in the middle, right? That's the AND. Sorry that I misspoke a minute
+[15:32] ago. That's the AND. So I need to subtract one of the two that I double counted in here.
+[15:41] All right, so I subtract that and put it back in just one time. Sorry, that's my best ability to color
+[15:48] it in properly. Right, so that's where this formula comes from, okay? It's
+[15:56] says that if I consider the union of A and B, then it's, I add the two, but then I subtract because
+[16:02] I accidentally double counted in case they both, they both happen, okay? The other useful derived
+[16:10] identity is if I have a subset A of the event space, and I say, well, what's the probability of not
+[16:19] A? Okay, so this notation is means complement.
+[16:26] Which is the same as saying not, okay? So this is the probability of not A. That's just one minus
+[16:37] the probability of A, right? Not A just means all the events except for the ones in the set A.
+[16:43] It's just literally the set complement. What's the probability that it was even? Well, it's one
+[16:47] minus the probability that it was odd, okay? Okay, so a worked example, right? So let's say I look at
+[16:59] everybody's homework assignments and some of you are using Python, some of you are using R,
+[17:04] some of you are using a mixture of these two languages. So I could ask a question,
+[17:12] what fraction of the class? Suppose I draw a student at random, uniformly at random from the
+[17:17] student population, what's the probability that this student uses at least one of either pi or R?
+[17:29] Okay, so this is a question about the union, right? When I say, or I mean the,
+[17:34] if I say, or and I don't qualify it further, I mean pi or R or both, okay? So that's the
+[17:42] that's asking about the probability of pi union R, Python union R. So I can use the formula on the
+[17:49] previous page and in order to do the calculation, I need to know what's the marginal probability that
+[17:54] somebody uses Python, okay? The marginal probability that someone uses R and then the probability that
+[18:02] they used both and subtract it because I've just double counted that, okay? So plugging in these numbers,
+[18:08] that's 0.7 plus 0.25 minus 0.10, okay? Which is 0.85, okay? So the probability that somebody uses
+[18:21] pi or R or both, 0.85, that means 15%, there's a 15% chance that they use neither, maybe they're using
+[18:31] Julia, maybe they're using C, okay? So this is how you use this formula in practice. Okay, I use
+[18:38] another word here, which is the word marginal. Okay, when I have more than one thing that I'm comparing
+[18:48] in an event, actually, let me come back to the word marginal. It means, you know, not considering
+[18:54] the other variables. I'll come back to it. Okay, joint probabilities. So if I write p of a comma b,
+[19:08] it means p of a and b, okay? So this and notation is often seen as tedious in many contexts,
+[19:17] and so people don't use it very frequently. Instead, they use this a comma b, okay? Now, whenever
+[19:28] you see this notation, it's symmetric, okay? So the probability of a and b is the same as the
+[19:33] probability of b and a, right? So examples, you might be interested in filtering. So, you know,
+[19:40] just, I guess we understand pretty well now what the, what the and means, right? Probability that an
+[19:46] email is spam and it contains the word free, where the probability that a symptom is present and
+[19:51] the disease is present. So we will write those things like this, okay, with a comma separating those
+[19:56] things. Okay? Sometimes there might be several events, like I might say, I have like events a
+[20:03] and b and c, right? I might bundle them all into a vector and call it x, and then I might say,
+[20:09] what's the probability of x? And that means like everything in that list has to happen. Okay? So that
+[20:16] would be like a natural extension of this. If I write it like that and it's unqualified, I mean,
+[20:20] everything in that list, everything in that array or whatever it is has to happen, okay? Okay.
+[20:27] So I'm going to talk about a couple different, sometimes these are called paradoxes. I don't
+[20:37] think they're paradoxes, but these are, I think fallacy is maybe a better term for them.
+[20:43] So for any events a and b, the probability of a and b is less than the probability of a,
+[20:49] and it's less than the probability of b, okay? And so this was famous, so two famous
+[20:55] psychologists, it's fairsky and condiment. This example on the slide is a little bit cringed,
+[21:03] because I think it came from the 70s, but I use the original example here. So apologies for the cring.
+[21:11] But this came from the original research in the 70s where they observed this thing called
+[21:15] the conjunction fallacy. So I'll ask, I'll ask the same question that they asked in their research
+[21:21] in the 70s. They asked a bunch of volunteers for some study they were doing and they asked them
+[21:27] the following question. They said, Linda is 31 years old. She's single, outspoken and very bright.
+[21:32] She majored in philosophy. As a student, she was deeply concerned with issues of discrimination
+[21:37] and social justice and also participated in anti-nuclear demonstrations, which is more probable,
+[21:44] a, Linda is a bank teller, or b, Linda is a bank teller and is active in the feminist movement.
+[21:50] So which of these two is more probable? You think b. Oh, a, okay, who said b? It's a msa b and I just
+[22:00] know. So a is more probable, right? Because of these inequalities above, right? But when you ask
+[22:07] people and you haven't just, you know, started off a lecture on probability theory, they're much
+[22:12] more likely, you know, typical people who are not in the middle of a probability theory lecture
+[22:18] are much more likely to select b because, you know, you've been primed to do this by the language
+[22:26] in the, in the description, right? So human beings have these cognitive biases where we judge by
+[22:32] representativeness instead of strictly by set inclusion, right? So if I think of the set of all
+[22:38] bank tellers and the set of all people who are active in the feminist movement, right? Then
+[22:45] by this conjunction inequality, definitely it's more probable that she's only a bank teller,
+[22:53] right? Even though reading this description, you're like, well, yeah, she's quite likely active in
+[22:58] the feminist movement. And yeah, maybe I should have looked up like what the actual numbers were
+[23:03] from this paper from the 70s, but, you know, some like shockingly high percentage of participants
+[23:08] were like, oh, yeah, b, it's more probable. Okay? So I mentioned this fallacy because these are
+[23:14] the kind of things that want to be aware of and ones thinking one one is reasoning. We all fall
+[23:20] victim to these things, by the way. Yeah, there's a question. Sorry. The only way it would be strictly
+[23:29] equal is if there are no people in like the intersection, right? So like the only way,
+[23:42] the only way that this could be equal is if, wait, let me see, is if every, wait, I don't want to
+[23:52] say this wrong. Is it every bank teller is a feminist? No, I don't think so. I think
+[23:57] it's true that they could be equal. That's the same as saying the probability of a and b is equal
+[24:03] to the probability of a. That's saying b is a subset of a, right? That's saying b is a subset of a.
+[24:11] And so I think that's saying that like every single bank teller is active in the feminist movement.
+[24:17] Which is it or yeah, sorry, the a and the b here have me confused. Yeah. Every person who's active
+[24:28] in the feminist movement is a bank teller, which is probably not true, right? So I think it's
+[24:37] much more likely that every bank teller is a feminist. So yeah. So I think anyway, this is an example
+[24:48] of something which what this illustrates is that you you need to actually use math sometimes to
+[24:56] guide intuition, intuition is not enough. Okay. So maybe, maybe everybody on this call having been
+[25:02] primed by the title of this slide and shown these inequalities could immediately identify this,
+[25:08] but in other contexts, there's it's it's all too easy to fall prey to cognitive biases and
+[25:18] fallacies when reasoning about probabilities of events. So yeah, one should exercise caution.
+[25:26] Okay, I'll show I'll give another example a little bit later, which probably some of you have seen.
+[25:32] Okay, so the next topic is conditional probability. So we introduce the following notation. I say P
+[25:43] of a given b. Okay, so that's what so when I when I write this, we say a given b is how that's
+[25:56] pronounced. And the way that I like to think about this is this is the probability of a in the world
+[26:05] where b happened. So we imagine a world where the event b did happen. And then I ask given that
+[26:11] that happened given what's the what's now the probability of a. Okay, and there's a formula for
+[26:18] this and it's the following. We assume that the probability that b happens is non zero. If it's zero,
+[26:26] you can't do this because you'd be dividing by zero. Okay, so this comes with the caveat that
+[26:30] the probability of b is positive. Then the probability of a given b is the probability that both a and b
+[26:37] happened divided by the probability that b happened. Okay, so we can rearrange this and we can use
+[26:45] the symmetry that we saw before for joint probabilities. And you can just see the probability of a and b
+[26:54] multiply this by probability of b. I get two different expressions for the joint probability.
+[27:00] Okay, two completely different expressions. One, the probability of a and b is the probability of a given
+[27:07] b times the probability of b. It's this one. But it's also equal to the probability of b given a times
+[27:15] the probability of a. Okay, both of those statements are true. And I can use either one of those formulas
+[27:21] if I want to try to compute this joint probability. Okay. Okay, so we can do an example.
+[27:34] So suppose I want to know, so I have the probability that someone gets admitted to the computer
+[27:39] science department, let's say it's 20%. Sorry, that they get admitted to the university. It's 20%
+[27:50] and the probability that they major in CS, CS is very popular. Let's say is 50%. So half of
+[27:56] everybody wants to major in CS. The probability that they're admitted and in CS is 0.14. Okay, so
+[28:08] we can compute the joint, sorry, the conditional probability, the probability that they're admitted
+[28:13] given that they're a CS major would be this. I just apply the formula. The probability that they're
+[28:18] admitted and CS, right, which we have here divided by the probability that there are CS major,
+[28:24] I get 0.28. Okay, so CS applicants are admitted at a higher rate. It would be the point. Okay. Okay,
+[28:36] so if I have my event space, omega, and I form what's called a partition. Okay, so a partition is
+[28:45] a set of subsets of omega that is disjoint, but also covers omega completely.
+[28:53] Right, so what I'm saying is like bi intersect, bj is empty,
+[29:02] and the union of all the bi equals omega. Okay, so an example might be, I have dy, I roll a single
+[29:14] die, and I say b1 is 1, 2, b2 is 3, 4, and b3 is 5, 6. Right, so that would be one example. They
+[29:30] don't have to be the same size. Right, like I could do this. Right, okay, so that's a partition
+[29:42] of the outcome space of rolling a single die. Whenever I have a partition, then I can split a
+[29:50] probability of an event a into a bunch of conditional events. Right, as long as I know the
+[29:58] probabilities of each of the constituent events in the partition. Okay, so this is called the
+[30:05] law of total probability. It says the probability of event a is the probability of event a given
+[30:11] bi times the probability of bi. So b1 plus b2 plus b3 and so on in this formula all the way up till
+[30:18] I get to the size of the partition. Okay, if this were a continuous set in general, this has to
+[30:26] become like an integral and things get a little bit tricky, but we can mostly imagine that this is
+[30:32] discrete. Okay, so we will actually do this type of conditioning when we study things. I mean,
+[30:38] when we do a naive based classifier, it appears in mixture models, all kinds of places. This is an
+[30:46] important rule. Okay, so that brings me to base rule. So base rule, just it's just a I take the product
+[30:58] rule. So remember the product rule, the product rule said that if I have the probability of a and b,
+[31:05] then I can write this as the probability of a given b times the probability of b, or I can
+[31:16] write it as the probability of b given a times the probability of a. Right, so let's assume that a
+[31:24] and b are not probabilities of a and b are not zero. Then I can divide this, I can take these
+[31:30] later two expressions for the joint probability. I can divide through by pb. Let me just do that.
+[31:46] Right, and just looking at this part of the expression, right, that's exactly this.
+[31:56] Right, that's exactly this.
+[32:00] Okay, I can plug in from the law of total probability, a probability formula that uses only properties
+[32:11] of a and conditional probabilities of a. Right, so I could plug the law of total probability in here as
+[32:19] well, and I could get p of b given a, b of a divided by a sum over i, p of b given a i,
+[32:35] probability of a i. Right, so if I want to reverse the order of conditioning in a sense,
+[32:44] right, let's look at this, let's look at what this says. In a world where b happens, what's the
+[32:49] probability of a? I can actually compute that knowing the raw probability of a, the so-called marginal
+[32:55] probability of a, or some other events that look a-like, and I can use them to condition on
+[33:02] probably the on b. I've reversed this. So in worlds where a happens, I look at the influence on b,
+[33:09] and if I can add those up properly, I can actually infer the probability they'd given b.
+[33:15] This formula is kind of remarkable actually, we need to look at it. Okay, so some more terminology.
+[33:23] This is called the posterior. This is called the likelihood. So let me, let me highlight these terms.
+[33:30] This is called the posterior. This term right here is called the likelihood, and these terms here
+[33:49] are the prior, okay, prior information, okay, or marginal information too, okay. So let's see how this
+[33:58] works. These are like the most famous examples are these medical tests, right? So let's consider
+[34:10] two events. There's a disease, you can either have the disease or not, and there's a test that you
+[34:17] can take, which reports, yes, you have the disease or no, you do not have the disease, but the test
+[34:23] is not perfectly reliable, and you come back and your test is positive, right? Okay, that's scary,
+[34:33] that's scary. So you want to know what is the probability that you have the disease given that you
+[34:39] just saw a positive test, okay? So we need to know something in order to compute this. We need to
+[34:47] know a few things. So we need to understand the prevalence of the disease in the community. We're
+[34:53] assuming you're a random person, right? You're drawn randomly from a population, and we're not,
+[34:59] you know, in the real world, maybe just as an aside, right? In the real world, diseases have lots of
+[35:04] things that would make someone who shows up and says, I'd like to get tested for some disease.
+[35:11] This is not generally a random person, right? You know, typically they will have risk factors,
+[35:18] or maybe the reason they're in there is because they fear that they may have been exposed to some
+[35:22] pathogen or something like this, right? So you have to be a little bit careful applying these
+[35:28] in the context of real data, but let's push forward with the example. You know, this is the
+[35:37] prevalence in the community of which this person is a random, is randomly sampled, okay? So 1%
+[35:46] of the population has this, and you've just drawn a random individual, okay? And given that they have
+[35:53] the disease, this test comes back positive 99% of the time, okay? So, but there are false positives,
+[36:04] okay? So if they don't have the disease, then 5% of the time the test still comes back positive,
+[36:12] okay? So this goes way back to when we were talking about classifiers and ROC curves, right? So
+[36:17] you may want to have tests with very high sensitivity, and it's okay if the false positive rate is
+[36:23] kind of high, 5% you know, kind of high, right? As long as there's maybe some other tests that you
+[36:28] can do afterwards that will validate it, maybe that test is a little bit more expensive, and this is
+[36:32] just a first screening test. So it's okay to have a 5% failure for false positives. So let's see,
+[36:39] let's run the numbers, right? So 99% of the time it says true, if you do have the disease, but 5%
+[36:46] of the time it says true, if you don't have the disease, the complement of that. So what we really
+[36:53] want to know as the patient or the doctor is what's the probability of the disease given now the
+[36:58] positive test. So the way that we compute this is using Bayes rule, okay? So we take this and we
+[37:06] flip the conditioning around. Well, this is the probability that we have the disease given
+[37:11] that we have the positive test is the probability that we have the positive test given the disease
+[37:17] times the probability of the disease, the prevalence in the community, the prior probability that we
+[37:21] might have had it if we were selected at random. So that's 1%, and this is given that we have the
+[37:28] disease that's 99%. Okay? But then we have to divide by the marginal probability that the test
+[37:37] is positive, right? So remember in order to compute that, the probability that the test was positive,
+[37:44] we use the law of total probability. So this is the probability that the test is positive given
+[37:50] the probability of the disease, now given the disease times the probability of the disease,
+[37:56] plus the probability that the test is positive given that we do not have the disease times the
+[38:02] probability that we do not have the disease. Okay? So what are those numbers? Those numbers are,
+[38:10] well, the probability that we have the test given the disease is 99%, but only 1% of people actually
+[38:16] have this disease in the population that we're sampling. For those that don't, that's 99% of the
+[38:23] population, 5% of them are going to show up positive. So you know, you plug this into your calculator,
+[38:30] you do these numbers, the probability that you have the disease, well, it's much bigger than 5%.
+[38:36] But there's still a pretty high chance that there's a mistake. Okay? So this is about like
+[38:45] 1-6th or something, I guess, right? So there's about a 1-6th chance, given that 1 positive test,
+[38:55] a very sensitive test, but with a reasonably high false positive rate, there's only a 1-6th chance
+[39:00] that you actually have the disease. Okay? So a good doctor will see this, they will know the sensitivity
+[39:06] of their test, they will know the false positive rate, and they will tell you, okay, we're going to take
+[39:11] 2 more tests, basically, or we're going to take another test, and it's a test with a lower false
+[39:18] positive rate, we're going to give you that test next, right? Maybe this was some, like, I don't know,
+[39:23] breath thing, and then they're going to give you a blood test, right? Like the classic examples,
+[39:27] like pregnancy tests are like this, right? Like the, like, you pee on some stick or something,
+[39:34] but then you can, for sure, sort of, find pregnancy via a blood test, right? So there's lots of tests
+[39:42] like this. Okay? So the blood test is like, they don't want to do that, who wants to go home and
+[39:48] like test pregnancy by like drawing their own blood, right? So even though there's like this false
+[39:53] positive rate, you just don't really want to do that, because it's invasive, it's painful, right?
+[40:00] Okay. Right. So this is like the classic use of Bayes rule, and again, you see a kind of hallmark
+[40:07] of these things in probability theory is like, if you were to just ask somebody, even if I told
+[40:12] you these numbers, and I didn't give you the calculator, and I just say, like, what's your best
+[40:17] guess for the probability that you have the disease given, given that you just took this positive test?
+[40:24] This is, I think, substantially lower than what most people guess when they think intuitively
+[40:30] about these questions. So again, I just want to highlight that intuition is hard to come by.
+[40:38] You, there's no substitute for running the numbers. Let's see. Okay. Independence. Okay, this is
+[40:46] another key concept. So we say two events are independent if A and B is the product of the
+[40:52] individual probabilities. Okay. So what does the Venn diagram for independent events look like?
+[40:57] It looks like this. Here's A, here's B, they're disjoint. Okay. Right. So, wait, is that true?
+[41:08] Yeah. So the probability of A and B is just the probability of A times the probability of B.
+[41:15] Okay. This is equivalent. So if the denominators make sense, this is the same as saying P of A given B
+[41:23] is just P of A, and P of B given A is just P of B. Right. So another way to think of this is like,
+[41:29] if I tell you something about, if I tell you something about B, it doesn't influence the probability
+[41:38] of A at all. Right. In a world where B is true, well, that doesn't influence A at all. There's no
+[41:43] change in the probability of A. Okay. So that's independence. And I think we often, like often,
+[41:50] you will also see other probability fallacies based on people treating things as independent,
+[41:55] that aren't independent. That's like a really common fallacy actually. So, you know, here's
+[42:04] an example. Are these probabilities independent or not? Right. So I give you a probability of an
+[42:10] event A is 0.4 and an event B is 0.5. And I say, okay, the joint probability is 0.3. Well,
+[42:18] if I multiply these two, I would get 0.2. Right. If I multiply those two numbers, I would get half
+[42:25] of 0.4 is 0.2, which is not the same as 0.3. So these are not independent events. Okay.
+[42:33] If I compute the conditional probability of A given B, I can use the formula from before,
+[42:39] the probability of A and B divided by the probability of B, it's 0.3 divided by 0.5 is 0.6,
+[42:46] which is not the same as 0.4. Right. So these probabilities don't factorize into products.
+[42:53] Okay. Which is what independence means. Okay. So a classic example of independent things is like
+[42:59] two fair independent coin flips. I flip a coin and then I flip another coin. Like these are
+[43:04] independent events. So the probability of heads heads is half half. It's a quarter. Right.
+[43:10] What's the probability of the weather today versus the weather a year from now on the same day?
+[43:17] Probably approximately independent events. Right. The probability of the weather now versus the
+[43:22] weather an hour from now, not independent events. Right. Not independent events. If it's a really
+[43:29] hot day, it's likely to still be hot. You might have done this earlier, but could you provide a
+[43:33] definition in common language? Is the sample space a independent of b? If they're not the same
+[43:40] sample spaces have any of the same events? No. So I think it's more a property of
+[43:49] it's more a property of, so it's exactly this definition here or it's on the previous page.
+[43:56] It's exactly the probability of a and b factorizes into the probability of a times the
+[44:03] probability of b. So the classic examples are things like independent coin tosses. Right. So
+[44:11] I have a coin labeled a and a coin labeled b and I want to know what's the probability of heads
+[44:18] heads. Then it's just the product of the two probabilities of heads on the two separate coins. Right.
+[44:24] But I could cheat. Right. Like I could do something weird. Right. I could take an envelope and I could
+[44:32] stick both coins in facing up as heads, slide them carefully into an envelope and then flip the envelope.
+[44:39] Right. So then another like stuck together. Right. Like they are not independent anymore. And the
+[44:44] probability that one is heads, given that I see one of them heads, the other one's definitely heads
+[44:50] because I basically glued them together side by side. Okay. So an event is independent. Like these
+[44:57] events are independent. If there are probabilities factorize. Okay. That's the right way to say is
+[45:03] they factorize. Okay. Okay. Yeah. So I think there's no like plain language way to say it in terms
+[45:14] of the samples space. I think the example you should have in mind is like independent coin flips.
+[45:23] Right. Other examples of independent events. You know, like basically, you know, we tend to think
+[45:34] of these classic experiments and like the sort of basic examples you compute in probability theory,
+[45:40] rolling dice and things like this as being independent. Things that are not independent are,
+[45:49] yeah, like I said, the weather at this moment versus a minute from now or an hour from now,
+[45:53] not independent. Let's see. Linda is active in the feminist movement and
+[46:04] you know, voted for certain candidates, I suppose, is not an independent, those are not independent events.
+[46:14] Right. Because yeah, like some candidates will be more aligned with her views than others. Right. So those
+[46:23] are not going to be independent events. Right. So the independent ones are the ones where the
+[46:29] probabilities factorize. And this extends as well. Right. So like I have a b c. Right. You can say
+[46:43] a b and c are all completely independent. Right. But you can also have situations where
+[46:49] it's only sort of partially true. Like a is independent of b and c, but b and c are not mutually
+[47:03] independent. Right. Okay. So that brings me to conditional independence. Okay. So conditional
+[47:12] independence, a and b are conditionally independent. If there's some other event c,
+[47:19] and when I condition a and b on that, it factorizes after having conditioned. Okay. Um,
+[47:29] so the intuition is once you know c, learning b gives no extra information about a. Okay.
+[47:38] That's the intuition here. Like c contains all the information that you need to know to determine
+[47:45] the probability of a b would not provide any additional information if you knew it. Okay. That's
+[47:51] conditional independence. Now independence is very tricky, I should say. Conditioning, like this
+[48:01] makes it, this is a definition, right. This is a definition of conditional independence.
+[48:06] Conditioning can also create dependence. Okay. So it's not, it's not the case that this always holds.
+[48:13] Right. This is the exception rather than the generic case. Okay. If this happens to happen,
+[48:20] if you, if you have a set of events a b and c, where this happens, it's sort of special. Right.
+[48:26] Um, when this doesn't happen, they are not conditionally independent.
+[48:32] And in particular, I can take things that were previously independent, condition on something,
+[48:37] and then make them dependent afterwards. Okay. So, um, you don't like preserve
+[48:45] independence if you start conditioning on things in general. I could condition on something
+[48:50] and then create a dependency having conditioned on that. Okay. So, um, it can be very tricky.
+[48:58] Conditioning can, in general, create dependencies. These are sometimes called colliders in the
+[49:04] data science literature, or it can remove dependencies. These are common causes. Right. So common causes.
+[49:14] Um, right. So confounders and colliders, common causes are confounders. Right. This is where like c
+[49:20] kind of implies a or creates a and it also creates b. Right. So, um,
+[49:28] a and b now are typically dependent, um, but I could split them maybe conditioning on c.
+[49:34] Okay. A collider is like, uh, uh, you, you sometimes see people use this notation like a,
+[49:42] uh, arrow c b arrow, sorry, a arrow c b arrow c. Um, so a and b might be independent marginally,
+[49:51] uh, but then they're no longer independent once I condition on them. Okay. And so I mentioned
+[49:57] this because, um, selection effects, right. So if I start filtering data sets conditioned on things,
+[50:04] you have to be very careful. I can create dependencies that weren't there previously,
+[50:09] where I might remove dependencies that were relevant for the analysis. Okay. So, um, selection
+[50:15] effects by conditioning and filtering data sets can either introduce or remove. I should say
+[50:20] or remove can introduce or remove.
+[50:26] Spurious correlate, uh, you know, can introduce spurious correlations or remove, uh, real correlations.
+[50:37] Okay. So these are things to be aware of. Okay. Here's another, uh,
+[50:43] uh, here's another example of, of conditioning and the difficulty of reasoning clearly about,
+[50:50] uh, probabilistic events. So there was this game show in, I don't even know how long ago it is,
+[50:56] the 60s or the 70s or something, a very long time ago. Um, and it was called, I guess it was called
+[51:02] the Monti Hall show. In any case, the, the host was named Monti Hall and he would give away prizes.
+[51:09] And they would do the following. They would have three doors like this. And behind one of them
+[51:16] is like some fancy sports car, something like this, right? Um, and then behind the other two
+[51:23] was like a goat. Okay. And, uh, I presume everybody here would prefer to have a sports car
+[51:30] than a goat. Uh, if nothing else, you could sell the sports car, even if you can't afford the
+[51:34] insurance on it. Um, probably harder to sell the goat. Um, and so you don't know, you don't know which
+[51:42] of these things, uh, has happened, right? Like you, you don't know which door the sports car is hidden
+[51:46] behind. Okay. And you're asked to guess a door. Okay. And so you pick a door, right? So somebody
+[51:56] pick a door. So you don't know where I've hit the sports car. I'll hide the sports car.
+[52:03] Somebody pick a door, right? You don't know. One doesn't matter, right? So you say I pick, I pick
+[52:09] door number one. Okay. Monti Hall says, show me what's behind door number three. And then he shows you
+[52:18] and it's a goat. And then he says, would you like to stay with your original guests or would you
+[52:24] like to switch? Okay. Now, what do you think your chances are if you stay versus if you switch?
+[52:34] 50 50. Almost everybody says 50 50 and it's wrong. So almost everybody. And there's a famous
+[52:43] story of this. You should read about this online. This woman, her name was, I think she's, she's
+[52:48] probably still alive. Her name is Marilyn Voss. So yeah. So in this case, you do need to switch, but
+[52:53] what if I had put the, like, if the car were here, right? You don't know that, right? So like, I've
+[53:01] hidden this car, right? And all I've done is shown you that this other door has a goat behind it.
+[53:09] Should you switch or not? So if it was actually here and you switch, like you say, okay, I'll switch,
+[53:15] you just got to go and you just gave up a car, right? So this woman, her name is Marilyn Voss
+[53:23] Savant. She used to have a syndicated column in a newspaper or something. And she wrote about this
+[53:30] and she said, oh, yeah, you should switch. And like all these people wrote in and they were like, no,
+[53:35] you're wrong. I have a PhD in mathematics and you're wrong. And like, she's right. She was right.
+[53:43] She was completely right. And most people have the intuition that you should, that it doesn't matter,
+[53:51] that it's 50-50, right? And why is that? I'll tell you what the incorrect argument is.
+[53:58] The incorrect argument that most people say is like, well, it didn't matter, right? Like, I picked a
+[54:03] random door showing me some other door that has a goat in it. Like, doesn't, doesn't tell me anything,
+[54:09] right? Like, I still have this like random door that I picked. So if I switch, I just am picking
+[54:15] another random door. So it doesn't matter, right? It's 50-50 now. But this is not true, right?
+[54:21] So the, he's always going to show you a goat. He always shows you a goat, right?
+[54:29] There's a couple of ways to do the computation, okay? Let's see, be the event that your first choice
+[54:34] is the car, all right? Then initially, you guess the car with probability one-third and you guess
+[54:41] not the car two-thirds of the time, okay? If C occurs, right? If I guess the car initially and then
+[54:48] I switch, then I just lost. I lose the car, right? That's really bad. But if not C occurs,
+[54:56] then switching wins because the host always removes the only goat that's remaining afterwards.
+[55:03] Okay, so not switching, sorry, so switching wins in the event that I didn't pick the car, okay?
+[55:10] So therefore, the probability that I win by staying is a third. The probability that I win by
+[55:14] switching is two-thirds. So you should switch. So if you've seen this, if you're just seeing this
+[55:21] for the first time, congratulations. This is a very tricky one. There's a few different,
+[55:29] there's a few different ways to make this more intuitive. One of them, and so like she got
+[55:35] hate mail from people like, how could you be so dumb? This woman, I think her IQ was 200 or something.
+[55:44] Like her column was called the world's smartest person or something, because I think she had the
+[55:50] highest IQ that had ever been tested or something. Anyway, very smart person. So yeah, she got hate
+[55:57] mail telling her she was dumb and of course she's not dumb. So she said to see that this is correct.
+[56:02] One intuition is imagine that there's a hundred doors. You pick a door, right? So there's like door one,
+[56:08] door two, door three, door one hundred, some door in here, door next to it, right? The car is like
+[56:15] over here and you pick this door. You're like, yeah, I'm going to go with that. And then the host opens
+[56:21] up all the other doors and it's like, go, go, go, go, go, opens up all those doors, all of these
+[56:33] every other door over here, that door gone. And says, do you want to switch? You're like, oh,
+[56:38] yes, please, I would very much like to switch because the odds that you guess the car on the first
+[56:41] shot are really, really low, really, really low. Okay. A simpler way to say this. So this guy Tim
+[56:49] Gower's famous mathematician says the way to see it is staying requires you to be right immediately
+[56:56] on the first guess, whereas switching requires you to be wrong on the first guess. And it's just easier
+[57:02] to be wrong in this setup. Okay. So this, yeah, the point of this is another cautionary tale about
+[57:12] intuition and probabilistic calculations. And there's no substitute for doing the conditional
+[57:18] computations. So these are conditional computations that we've done here. I didn't use the full
+[57:23] like notation to do them. And I'll also just mention they actually like interviewed this guy
+[57:30] Monti Hall. And he was like, yeah, but I don't actually have to show them the other door. And I might
+[57:36] try to entice you to switch if I think you're on the car. So like, it's a little more complicated
+[57:40] than this if you're on an actual game show, by the way. And there's also a psychological effect in
+[57:47] this. There's something called the endowment effect, which the endowment effect is like
+[57:59] like if you find $10 on the street or something, and then you later lose $10, like you feel
+[58:05] worse about having lost the $10, then you feel good about having found the $10. Like losses
+[58:11] is more painful than an equivalent gain. And so like people are like they want to like stick
+[58:18] with their choice because they don't want to feel the extra pain of having guessed the car
+[58:22] correctly and then switch off of it. That seems that's like psychologically something that breaks
+[58:27] a lot of people. And so yeah, anyway, the endowment effect. Okay, we're almost actually, oh wow,
+[58:35] we only have 15 minutes left. Okay, that's fine. I've covered most of what I want to cover.
+[58:39] I really use conditional independence as the what we're going to talk about most next time.
+[58:43] But a little bit more notation as a reminder. So random variables are just functions, right?
+[58:50] Where I take some something X and I map it to some I map these outcomes to some numbers.
+[58:58] Okay, it's just a way for me to map outcomes to numbers. Right, so heads, I say is one, tails,
+[59:04] I say is zero, that's a random variable that encodes the outcome of a coin flip. Okay,
+[59:13] these are really useful for summarizing properties of probability distributions.
+[59:19] So the probability mass function is the probability that the random variable gives me some specific
+[59:24] outcome. Okay, so the way we use random variables is to compute averages and variances. So we've
+[59:33] been doing this already, right? But I'm just using a slightly more formal language now, right?
+[59:39] So I would say like the probability that the random variable gives me that specific number times
+[59:43] that number and then I sum over all the outcomes in the sample space. That's the expected value or
+[59:49] the mean of that random variable. Okay, and it, you know, it becomes an integral if it's continuous.
+[59:56] We're not going to talk about that right now. And the variance is if I were to square that number,
+[60:03] and then subtract the mean squared, I average that and then subtract the mean squared,
+[60:08] that's the variance. And it's easy to check the following formula holds that that's like saying,
+[60:14] I take the random variable and I subtract the mean away and then I square the residual and
+[60:20] average that, that's the variance. Okay, some key properties. So expectations are linear over
+[60:32] random variables. It's just always true. Expectations always linear over random variables.
+[60:36] There's a lot of nice formulas. You can look these up on Wikipedia. There's a formula for the
+[60:41] variance of a sum of random variables. It's like in your homework, you can look these things up.
+[60:47] It involves the covariance, which we've also talked about back when we did
+[60:54] linear regression. So there's a few really important probability distributions that I think are
+[61:01] useful and relevant and come up a lot. The Bernoulli-Rann-A-Variable is just the classic coin flip,
+[61:07] random variable. I have a probability, I have a random variable x, we say it's a Bernoulli-Rann-A-Variable
+[61:14] with probability p. If the probability that x is 1 is p, and the probability that it's 0 is 1 minus p.
+[61:20] All right, so this would be like a coin flip where I assign heads as 1 and tails as 0. The expected
+[61:26] value of this is p, and the variance of this is p times 1 minus p. If I plot p1 minus p,
+[61:36] p goes from 0 to 1. It kind of looks like this. That's p at a half equals 1 quarter. Exactly when
+[61:47] p equals a half. An unbiased coin has the most variance among all coins. Just kind of intuitive.
+[61:56] If they were completely biased, you would see, yeah, you would just always see the same thing.
+[62:03] There would be very low variance. The other one is called a binomial-Rann-A-Variable,
+[62:09] and I can model this as a sum of independent Bernoulli-Rann-A-Variables. So I flip n coins independently,
+[62:17] and then I tally the number of heads. That's exactly what this number here s is. I flip the coin i
+[62:23] equals 1. Then i equals 2. Then i equals 3. I add it up. What did I get? Well, I got 1 plus 1 plus
+[62:28] 0 plus 1 plus 0. That's a binomial-Rann-A-Variable. Now, if those coins were biased,
+[62:36] I'm not necessarily going to get anywhere near 50-50. So I'm not going to get approximately n over 2.
+[62:43] I might get something more skewed towards n or more skewed towards 0. By linearity of expectation,
+[62:50] I can take the expectation of this. The expected value of s is the sum
+[63:01] of the expected values of the xi, which is the sum of just p. They're all independent,
+[63:07] which is just n times p. Then a similar calculation can be done to find the variance of this.
+[63:14] Completely, you can check these calculations.
+[63:22] So sometimes, if you average things, a formula I may be sure to put on the previous slide.
+[63:29] If you average lots of independent things, their variance goes down. If I were to take this thing
+[63:38] and define a new random variable, s, let me call it p hat. p hat is 1 over n times s,
+[63:50] where s is a binomial-Rann-A-Variable. Then the mean of this, the expected value of p hat
+[63:59] is p. The variance, it turns out, you can apply some formulas. The variance for a sum of
+[64:11] independent random variables, you apply the correct formula, and then you use this formula here.
+[64:17] You will find that this is the variance for this variable p hat.
+[64:22] So summing up independent random variables tends to decrease variance. I should say
+[64:28] averaging random variables that are independent tends to decrease randomness. We saw this when we
+[64:35] did bagging. Remember random forests? We actually tried to decorelate things. Almost that of time.
+[64:45] I think I'm almost out of slides too. The Gaussian distribution, so we saw the Gaussian function
+[64:52] last class when we talked about radial basis functions for support vector machines. The Gaussian
+[64:58] distribution is a probability distribution over the real numbers. It has two parameters, a mean,
+[65:06] mu, and a variance called sigma squared. This is the probability density function. The probability
+[65:13] that I see an individual number x is proportional to this. In practice, I can only ever ask about
+[65:21] probabilities in some region. I might say, what's the probability that I observe something x is
+[65:29] less than 0.1, greater than 0 and less than 0.1. I have to integrate this function between those two
+[65:41] limits. The importance of this, it's really a ubiquitous thing. It comes up in many different
+[65:50] contexts. I can ask about probabilities of events by, and I would write, I would denote it like
+[65:56] this, and I would have to integrate out x over this function. The reason that this is important,
+[66:06] yeah, I guess, let me skip that. The reason this is important is actually averaging things tends
+[66:13] to drive them towards Gaussian distributions as well. This is a fact called the central limit
+[66:19] theorem. It's a famous theorem in mathematics. If I average a bunch of independent variables
+[66:25] with some mean mu and variance sigma squared, then their sample average of those random variables,
+[66:33] it doesn't matter what these random variables are. As long as they have a mean and a variance
+[66:39] that I can compute, I remember I cautioned that there are some pathological random variables that
+[66:45] don't have an expected value or a variance. This statement isn't, you have to have some caution
+[66:53] mathematically with the statement. If I average a collection of independent random variables,
+[66:58] then they will limit to this Gaussian distribution. If I then subtract the mean and divide by this
+[67:05] normalized standard deviation, I get what's called the standard normal. You probably have heard
+[67:10] in a statistics class this notion of standard normal. That's really all I wanted to say.
+[67:23] This should be a refresher rather than the first time that you're seeing this,
+[67:26] but just in case, so you know which three brown, one blue videos or whatever it is,
+[67:32] people were recommending on the thread that you need to watch. To back this up, you should be
+[67:38] comfortable with these notions of union intersection complement with Bayes rule. The law of
+[67:45] total probability using Bayes rule, go back to that medicine example, work some examples like that,
+[67:50] if you're not comfortable with that. This notion of independence and conditional independence.
+[67:56] And remind yourself about some basic properties of expectation and variance.
+[68:02] Right. Actually, we're not going to do this next time. We're going to talk about
+[68:05] an naive Bayes classifier next time. Okay. And then so that's it.
+[68:12] Briefly, I just want to talk about the midterm. So I started thinking about the midterm.
+[68:21] It's going to be, so it's in class, it's going to be closed book. It's going to be basically,
+[68:30] there may be some extremely light calculations, but nothing that requires computing anything with
+[68:42] like Python. It might be like those calculations that I just showed you where it was 0.4 divided by
+[68:48] 0.5 is 0.2. Sorry, is 0.8. Whatever. So you should be able to do extremely simple calculations by hand
+[69:01] like that. Nothing that you can't do by hand, it will be mostly conceptual. So I'm really trying to
+[69:10] test your conceptual understanding of things. Yeah, it's going to be, I haven't entirely decided yet.
+[69:20] It might be like, choose 4 out of 5 or something like that. I genuinely trying to make it easy,
+[69:27] so that if you study and you understand these concepts, it should not be hard. Okay, that's the goal.
+[69:32] Okay. I'm trying to make the homeworks make you do more work for the homeworks and you know,
+[69:37] build your understanding so that that way, you can just simply demonstrate it on the exams. Okay.
+[69:45] Yeah, so any questions about the midterm? I don't have any practice questions for you. Sorry,
+[69:52] yeah, question.
+[69:53] The question is, do we have to memorize equations?
+[70:06] Maybe, maybe because I'm not asking you to memorize, so let me give you an example of something
+[70:13] that you should not worry about memorizing those equations for the SVM that were the slides
+[70:18] last time. No, definitely not. You know, linear regression, maybe, right? Like that's so foundational,
+[70:29] base rule or something like that. Like these are really basic things.
+[70:40] I wouldn't ask you something that I feel is complicated, but that's maybe not super informative,
+[70:47] because like, what do I think is complicated? But definitely those equations that determine
+[70:52] like the equation for the margin or things like that, I would give you something if it were complicated
+[70:58] like that. I don't think I'm not planning on asking any questions that involve that I need to
+[71:05] tell you again, you know, what is the convex optimization that you solve to find the margin or
+[71:11] something like that? No, that's not. You look that up to remind yourself how that works or
+[71:18] you just ask, scikit-learn to solve the equations for you. You don't need to know them. But
+[71:24] if it's relevant to a conceptual question, it may be useful to know. I mean, I think good examples
+[71:30] of what would be in bounds would be something related to linear regression or maybe,
+[71:38] base rule or something like this. Like they're so basic. They're the kind of things that like
+[71:44] even if you're sort of outsourcing most of your mathematical mind to the computer,
+[71:51] it's still so important that you be able to write those equations down and do quick,
+[71:56] heuristic reasoning using them that I expect that you would know them. But yeah, I don't think
+[72:03] yeah, for the most part, no, but maybe some simple things.
+[72:11] It couldn't hurt to know base rule and a few of those other rules. They're really basic and
+[72:18] they're really important. So, oh yeah. So I'm going to figure out how it gets proctored.
+[72:27] So someone asks, if you're in the Blacksburg campus, so yeah, a couple of questions.
+[72:33] Okay, I see more questions online. So are there areas that we should focus on as the first question?
+[72:40] Anything that we've talked about to date, I haven't decided if I'm going to include
+[72:44] what we're going to talk about on Monday or not.
+[72:51] So everything that we've talked about up until now, yes, is fair game.
+[72:57] It's possible I might include a little bit more about probability stuff like when we do 90 days
+[73:03] classifier, I haven't decided yet. Should we expect to do any calculus or matrix operations?
+[73:11] Not unless, I mean, no, I don't think I'm going to ask you to compute gradients of things.
+[73:18] Unless it's extremely simple, right? Like I said, linear regression, it's a quadratic function.
+[73:23] Like if you don't know that the derivative of x squared is 2x, you should know that.
+[73:31] So that's a calculation that I expect you to be able to do.
+[73:35] Right? Dividing two numbers that only have one decimal of precision, I expect you to be able
+[73:41] to do that. Right? Like I'm going to tune the example so you're not dividing like, you know,
+[73:46] I don't know, three divided by seven. Okay, like yes, you can work that out, but it's like a messy thing.
+[73:51] Right? Two divided by four. Okay, that's the kind of, like I'm not testing your ability to like
+[73:57] divide numbers. Okay. But no, calculus or matrix operations, no, but I might ask you to explain
+[74:06] those operations. You know, like what would you need to do in order to solve this problem? Like
+[74:14] explain it to me, right? Like explain gradient descent to me. That's a question I very well
+[74:20] might ask, right? Explain gradient descent. So I'm not asking you to do calculus, but you know,
+[74:30] you need to understand what it is, how it works, when it works, those types of things.
+[74:37] What about the online class? So it will be proctored. I haven't figured out exactly how it's
+[74:41] proctored yet. It might be that I'm asking the TA to procter it or there may be some testing service
+[74:47] that does this. This is my first time teaching a hybrid class. So I don't know. I will have more
+[74:52] details about that next week. Is it similar with the homework questions? No, it will be like I said,
+[74:59] I hope that it will be simpler than the homework questions. It will be more conceptual. So some of
+[75:04] the homework questions where it's like, you know, true or false or you know, like, those types of
+[75:14] questions. Let me look at some of the old homeworks actually for a second.
+[75:23] Right. So like in homework two, which everybody has turned in now,
+[75:35] yeah, it was like, could you learn this function with gradient descent?
+[75:39] Right? Like, or sorry, with linear regression. That was like one of the questions on homework
+[75:43] two. Right? That's a totally valid question, I think, because it is kind of conceptual. You don't
+[75:48] need to be able to compute anything to answer that question. And it superficially looks like it has
+[75:54] math in it, but it really doesn't. It's conceptual question. And in homework three, right? It was like
+[76:03] true or false, you know, ID three does the following, right? Or something like this, right?
+[76:16] Like those were like kind of, because I mean, I might not ask you something so specific about
+[76:20] ID three, but about like classification more generally, I think, right? Like, or best practices for
+[76:28] learning, right? These are conceptual type questions. So be prepared to like write and explain and
+[76:35] justify rather than calculate. If you can give examples, that's good. I'm really trying to test
+[76:44] your understanding. Okay. It will be 75 minutes. It will be during class, during the class period,
+[76:51] so it'll be 75 minutes. It'll probably be something like, yeah, I'm not sure yet. It'll
+[76:58] it'll either be four questions or maybe it'll be like five questions, but like choose four of them.
+[77:06] Or I mean, you can answer all five if you want, and I'll pick your best four, but it'll be something
+[77:11] like that. Like I said, I'm hoping that if you've understood the concepts that I'm presenting,
+[77:20] it should be relatively easy. Okay. That's the hope. Maybe I'm miscalibrated. I hope I'm
+[77:29] not miscalibrated, but that's the hope. All right.
+[77:41] See you all Tuesday.

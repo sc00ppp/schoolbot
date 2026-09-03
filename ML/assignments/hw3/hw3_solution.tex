@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+
+\title{Assignment 3: Trees}
+\author{David Feira}
+\date{CS 5805: Machine Learning}
+
+\begin{document}
+\maketitle
+
+\section*{Problem 1 (10 points)}
+
+\begin{enumerate}[label=\alph*)]
+
+\item \textbf{True.} You can always keep splitting until every leaf has only one class, which makes entropy zero. This is basically memorizing the training data and will overfit badly, but it is always possible to do.
+
+\item \textbf{False.} ID3 is greedy, it just picks whatever attribute has the highest information gain at each step and never goes back to reconsider. Finding the actual smallest tree is NP-hard so there is no guarantee that the greedy choice at each node leads to the best overall tree.
+
+\item \textbf{False.} This is backwards. Features that provide no discrimination are useless, they just add noise and make the model worse. You want features that actually separate the classes. The word ``unbiased'' here is being confused with the fairness sense of the word which is a completely different thing.
+
+\item \textbf{False.} You do not have to grow until everything is correct. Pre-pruning and post-pruning exist specifically to stop early or cut back the tree after the fact to avoid overfitting. A fully grown tree will almost certainly overfit.
+
+\item \textbf{False.} Once you convert a tree into rules, each root-to-leaf path is its own independent rule and you can prune conditions from any rule without affecting the others. This means you can end up with a set of rules that does not correspond to any single pruned tree, since pruning a tree requires you to chop off entire subtrees at once rather than individual conditions from different paths.
+
+\end{enumerate}
+
+\newpage
+\section*{Problem 2 (20 points)}
+
+\subsection*{(a) Decision Boundaries}
+
+Tracing through the tree:
+
+\begin{itemize}[nosep]
+\item \textbf{A}: $f_1 < 10$ and $f_2 < 15$
+\item \textbf{B}: $10 \le f_1 < 25$ and $f_2 < 15$
+\item \textbf{C}: $f_1 < 5$ and $f_2 \ge 15$
+\item \textbf{D}: $5 \le f_1 < 25$ and $f_2 \ge 15$
+\item \textbf{E}: $f_1 \ge 25$ and $f_2 < 15$
+\item \textbf{F}: $f_1 \ge 25$ and $f_2 \ge 15$
+\end{itemize}
+
+The boundary lines are $f_1 = 25$ (full height), $f_2 = 15$ (full width), $f_1 = 10$ (only below $f_2 = 15$), and $f_1 = 5$ (only above $f_2 = 15$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{q2_decision_boundaries.png}
+\end{figure}
+
+\newpage
+\subsection*{(b) Alternative Tree}
+
+Swap the root to $f_2 < 15$:
+
+\begin{verbatim}
+                f2 < 15
+               /       \
+            yes         no
+             |           |
+          f1 < 10     f1 < 5
+          /     \     /     \
+        yes    no   yes    no
+         |      |    |      |
+         A   f1<25   C   f1<25
+             / \         / \
+           yes  no     yes  no
+            |    |      |    |
+            B    E      D    F
+\end{verbatim}
+
+This is syntactically different but produces the exact same six regions.
+
+\newpage
+\section*{Problem 3 (10 points)}
+
+\subsection*{Training Data}
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$f_1$ & $f_2$ & $f_3$ & $f_4$ & class \\
+\midrule
+a & 1 & c & $-1$ & c1 \\
+b & 0 & c & $-1$ & c1 \\
+a & 0 & c & $1$ & c1 \\
+b & 1 & c & $1$ & c1 \\
+b & 0 & c & $1$ & c2 \\
+a & 0 & a & $-1$ & c2 \\
+a & 1 & a & $-1$ & c2 \\
+b & 1 & c & $-1$ & c2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+8 instances, 4 c1 and 4 c2. $H(S) = 1.0$.
+
+\bigskip
+\subsection*{Root Split Calculations}
+
+\begin{itemize}
+\item $f_1$: both $f_1{=}a$ and $f_1{=}b$ give [2c1, 2c2] with $H = 1.0$. $\text{IG}(f_1) = 0$.
+
+\item $f_2$: both $f_2{=}0$ and $f_2{=}1$ give [2c1, 2c2] with $H = 1.0$. $\text{IG}(f_2) = 0$.
+
+\item $f_3$: $f_3{=}c$ gives [4c1, 2c2] with $H = 0.9183$; $f_3{=}a$ gives [0c1, 2c2] with $H = 0$.
+$\text{IG}(f_3) = 1.0 - \tfrac{6}{8}(0.9183) - \tfrac{2}{8}(0) = 0.3113$.
+
+\item $f_4$: $f_4{=}-1$ gives [2c1, 3c2] with $H = 0.9710$; $f_4{=}1$ gives [2c1, 1c2] with $H = 0.9183$.
+$\text{IG}(f_4) = 1.0 - \tfrac{5}{8}(0.9710) - \tfrac{3}{8}(0.9183) = 0.0488$.
+\end{itemize}
+
+\bigskip
+Best root split: $f_3$ with IG $= 0.3113$.
+
+\newpage
+\subsection*{Full Tree}
+
+\bigskip
+$f_3{=}a$: all c2, leaf.
+
+\medskip
+$f_3{=}c$: [4c1, 2c2]. Next best split is $f_1$ (IG $= 0.2516$). $f_1{=}a$ gives pure c1, leaf. $f_1{=}b$ gives [2c1, 2c2], both $f_2$ and $f_4$ have IG $= 0$. Split on $f_2$ (tie-break), then each branch splits on $f_4$ to separate the last two instances.
+
+\bigskip
+\begin{verbatim}
+                      f3
+                    /    \
+                 a /      \ c
+                  /        \
+               [c2]        f1
+                         /    \
+                      a /      \ b
+                       /        \
+                    [c1]        f2
+                              /    \
+                           0 /      \ 1
+                            /        \
+                          f4          f4
+                         / \         / \
+                       -1   1     -1   1
+                       /     \     /     \
+                    [c1]   [c2] [c2]   [c1]
+\end{verbatim}
+
+\bigskip
+All 8 instances are correctly classified.
+
+\newpage
+\section*{Problem 4 (10 points)}
+
+\subsection*{(a)}
+
+$\hat{f}_{\text{bag}}(x) = \frac{1}{B}\sum_{b=1}^{B}\hat{f}_b(x)$.
+
+\begin{align*}
+\text{Var}(\hat{f}_{\text{bag}}(x)) &= \frac{1}{B^2}\left[\sum_{b=1}^B \text{Var}(\epsilon_b) + \sum_{b \neq b'}\text{Cov}(\epsilon_b,\epsilon_{b'})\right] \\
+&= \frac{1}{B^2}\left[B\sigma^2 + B(B-1)\rho\sigma^2\right] \\
+&= \frac{\sigma^2}{B} + \frac{B-1}{B}\rho\sigma^2
+\end{align*}
+
+Which simplifies to:
+\[ \boxed{\text{Var}(\hat{f}_{\text{bag}}(x)) = \rho\sigma^2 + \frac{1-\rho}{B}\sigma^2} \]
+
+\subsection*{(b)}
+
+$\rho = 0$: $\text{Var} = \sigma^2/B$. Variance shrinks as $1/B$, the ideal case where independent estimators average out.
+
+$\rho = 1$: $\text{Var} = \sigma^2$. No benefit, all trees predict the same thing so averaging does nothing.
+
+\subsection*{(c)}
+
+With $\sigma^2 = 1$ and $B = 100$:
+
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+$\rho$ & Variance \\
+\midrule
+0   & 0.0100 \\
+0.1 & 0.1090 \\
+0.5 & 0.5050 \\
+0.9 & 0.9010 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{(d)}
+
+Original: $B=100$, $\rho=0.2$, Var $= 0.2080$.
+
+Option A ($B = 1000$, $\rho = 0.2$): Var $= 0.2008$, reduction $= 0.0072$.
+
+Option B ($B = 100$, $\rho = 0.05$): Var $= 0.0595$, reduction $= 0.1485$.
+
+Option B wins easily. Reducing correlation matters way more than adding trees because $\rho\sigma^2$ is basically a floor on the variance and throwing more trees at it barely helps.
+
+\subsection*{(e)}
+
+\[ \lim_{B\to\infty}\text{Var}(\hat{f}_{\text{bag}}(x)) = \rho\sigma^2 \]
+
+No matter how many trees you add, the variance bottoms out at $\rho\sigma^2$. The correlation between trees is the limiting factor. This is why Random Forests randomly subsample features at each split. It makes the trees less correlated with each other, which lowers that floor and lets bagging actually help more.
+
+\newpage
+\section*{Problem 5 (20 points)}
+
+The Bank Marketing dataset has 41,188 instances, 20 features, and a binary target (subscribe to term deposit: yes/no). It is heavily imbalanced at 88.7\% no and 11.3\% yes.
+
+\bigskip
+\textbf{Missing values:} Six columns had ``unknown'' entries: job (0.8\%), marital (0.2\%), education (4.2\%), default (20.9\%), housing (2.4\%), loan (2.4\%). Each was replaced with the mode of the known values. Dropping rows was not viable since default alone would lose 20\% of data.
+
+\textbf{Encoding:} Label encoding (ordinal mapping) was used for categorical columns. Trees can split on any threshold so the ordering does not matter, and this avoids blowing up dimensionality with one-hot.
+
+\textbf{Cross-validation:} 5-fold stratified to preserve class balance in each fold.
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Algorithm & Accuracy & Precision & Recall & F1 \\
+\midrule
+ID3 (Entropy)       & 0.8896 & 0.5098 & 0.5267 & 0.5180 \\
+CART (Gini)         & 0.8883 & 0.5043 & 0.5065 & 0.5053 \\
+Random Forest       & 0.9147 & 0.6540 & 0.5166 & 0.5771 \\
+Gradient Boosting   & 0.9175 & 0.6676 & 0.5338 & 0.5932 \\
+XGBoost             & 0.9146 & 0.6411 & 0.5504 & 0.5922 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+\item Accuracy: fraction of correct predictions. Misleading here since just predicting ``no'' every time gets you 88\%.
+\item Precision: how often the model is right when it predicts ``yes''. Matters for not wasting phone calls on people who will not subscribe.
+\item Recall: of the people who actually subscribed, how many did we catch. Matters if you want to reach as many potential subscribers as possible.
+\item F1: harmonic mean of precision and recall, if either is bad then F1 will be bad. More useful than accuracy when classes are this imbalanced. One limitation is that F1 weights precision and recall equally, but the bank might care more about one than the other. If missing a potential subscriber means lost revenue then recall matters more, but if every wasted call costs money then precision matters more.
+\end{itemize}
+
+ID3 and CART both sit around 89\% accuracy and about 0.51 F1, the weakest of the five. Single trees just overfit too much. Random Forest jumps to 91.5\% accuracy and 65\% precision since bagging and feature subsampling reduce the variance significantly. Gradient Boosting has the best accuracy (91.8\%) and precision (66.8\%) because it builds trees one at a time where each new tree tries to fix what the previous ones got wrong, so it ends up focusing more on the hard minority class examples. XGBoost has the best recall (55\%) which means it catches the most actual subscribers. Gradient Boosting and XGBoost are basically tied on F1 at about 0.59.
+
+See notebook for code and visualizations.
+
+\newpage
+\section*{Problem 6 (20 points)}
+
+The Forest Cover Type dataset (10\% sample) has 58,101 instances, 54 features (10 continuous + 44 binary wilderness/soil indicators), and 7 classes (Cover\_Type 0--6). No missing values, all features already numerical, no encoding needed.
+
+\textbf{Cross-validation:} 5-fold stratified to handle the class imbalance (type 3 has only 259 instances).
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Algorithm & Accuracy & Prec.\ (wt) & Rec.\ (wt) & F1 (wt) \\
+\midrule
+ID3 (Entropy)       & 0.8349 & 0.8348 & 0.8349 & 0.8348 \\
+CART (Gini)         & 0.8262 & 0.8263 & 0.8262 & 0.8262 \\
+Random Forest       & 0.8799 & 0.8803 & 0.8799 & 0.8780 \\
+Gradient Boosting   & 0.7704 & 0.7689 & 0.7704 & 0.7662 \\
+XGBoost             & 0.8466 & 0.8461 & 0.8466 & 0.8452 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[nosep]
+\item Accuracy: fraction of correct predictions. More meaningful here than Q5 since classes are not as extreme, but still misleading since types 0 and 1 are about 85\% of the data.
+\item Precision (weighted): how often the model is right for a given class prediction. Misclassifying cover type means wrong management decisions for that land.
+\item Recall (weighted): how many of each class the model actually catches. Same concern, missing a cover type means it gets managed wrong.
+\item F1 (weighted): harmonic mean of precision and recall. Weighted averaging matters here because rare types like type 3 (only 259 samples) would be invisible otherwise. Same limitation as Q5 where it treats precision and recall as equally important.
+\end{itemize}
+
+Random Forest wins at 88\% accuracy and 0.878 F1. It works well here because there are 54 features and many of them are correlated binary columns (soil types, wilderness areas), so the random feature subsampling at each split helps a lot. ID3 and CART are decent at 83\% and 82\%. XGBoost is in the middle at 84.7\%.
+
+Gradient Boosting at 77\% is surprisingly worse than even single trees. With only 100 trees and default hyperparameters it is just under-trained for a 7-class problem this big. It would probably improve with 500+ trees and a lower learning rate, but with the defaults it cannot learn enough of the multiclass structure.
+
+See notebook for code and visualizations.
+
+\end{document}

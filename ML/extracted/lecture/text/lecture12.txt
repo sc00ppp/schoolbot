@@ -1,0 +1,623 @@
+
+--- Page 1 ---
+Lecture 12: Probabilistic Methods II
+CS 5805: Machine Learning
+Steven Flammia
+March 3, 2026
+
+
+--- Page 2 ---
+Joint Probability
+The probability of two events happening together.
+Examples
+• P(homework performance, test performance)
+• P(symptoms, disease)
+• P(weather is good, traffic is good)
+• P(first letter of a word, second letter of a word)
+Note that joint probability is symmetric: P(A, B) = P(B, A).
+
+
+--- Page 3 ---
+Marginal Probabilities
+In the context of a joint distribution P(A, B) we have that P(A) and P(B) are called
+the marginal probabilities.
+We have
+P(A) = P(A, B) + P(A, Bc) ,
+P(B) = P(A, B) + P(Ac, B) .
+This is “the probability of A regardless of B or Bc” (and similar with A ↔B).
+Recall that Ac is the complement of A, i.e., the set of events where not-A happens.
+
+
+--- Page 4 ---
+Conditional Probability
+Conditional probabilities are denoted P(A | B).
+• Should be read as: “Probability of A given that B is true and nothing else relevant
+to A is known or provided”.
+• Think of B as a “conditioning context,” or a “world”.
+Example
+• P(test grade = A | homework grade = 100%)
+• Hopefully should be high, like 90% −95%
+
+
+--- Page 5 ---
+Formal Definition of Conditional Probability
+We can derive a relationship between joint and conditional probabilities:
+P(A | B) = P(A, B)
+P(B)
+P(B | A) = P(A, B)
+P(A) .
+Rearranging, we find:
+P(A, B) = P(A | B) P(B)
+P(A, B) = P(B | A) P(A).
+
+
+--- Page 6 ---
+Independence
+We say A and B are independent (denoted A ⊥B) when P(A, B) = P(A) × P(B).
+Examples and Non-Examples
+Pick a student at random: {homework performance, test performance}
+• Likely not independent. (Hopefully not!)
+Pick a word at random: {first letter, second letter}
+• Not independent.
+Pick a random book: {first letter of page 100, first letter of page 101}
+• Likely independent for most books.
+
+
+--- Page 7 ---
+Conditional Independence
+Recall: we say A and B are independent when
+P(A, B) = P(A) × P(B).
+Conditional independence:
+• We say A and B are conditionally independent given C when
+P(A, B | C) = P(A | C) × P(B | C).
+• We say A and B are conditionally dependent given C when
+P(A, B | C) ̸= P(A | C) × P(B | C).
+
+
+--- Page 8 ---
+Another Way to Think of Independence and CI
+If A and B are independent
+• P(A, B) = P(A) × P(B)
+• P(A | B) = P(A)
+• P(B | A) = P(B)
+If A and B are conditionally independent given C
+• P(A, B | C) = P(A | C) × P(B | C)
+• P(A | B, C) = P(A | C) — why?
+• P(B | A, C) = P(B | C) — why?
+
+
+--- Page 9 ---
+Conditional Independence is Tricky
+Independence can appear or vanish depending on what we condition on.
+Independent →conditionally dependent (“explaining away”)
+• A = earthquake; B = burglary — plausibly independent
+• Let C = house alarm goes off (a common effect of both A and B)
+• Given C: if the alarm went off and there was an earthquake, a burglary becomes
+less likely (the earthquake “explains away” the alarm)
+• A ⊥B, but A ̸⊥B | C
+Dependent →conditionally independent
+• A = cough; B = fever — correlated in the population
+• Let C = flu (a common cause of both A and B)
+• Given C: once we know the patient has the flu, the cough tells us nothing new
+about the fever: P(A|B, C) = P(A|C).
+• A ̸⊥B, but A ⊥B | C
+
+
+--- Page 10 ---
+Deriving Bayes’ Rule
+Bayes’ Rule states:
+P(A | B) = P(B | A) P(A)
+P(B)
+.
+Derivation:
+P(A, B) = P(B, A)
+P(A | B) P(B) = P(B | A) P(A)
+P(A | B) = P(B | A) P(A)
+
+1
+P(B)
+
+.
+
+
+--- Page 11 ---
+Why Use Bayes’ Rule?
+Switching the order in conditional probabilities typically makes computation easier!
+• Causal vs. diagnostic reasoning.
+P(X | Y ) P(Y )
+P(X)
+=
+P(Y | X)
+Likelihood
+Prior
+Posterior
+Evidence
+
+
+--- Page 12 ---
+The “Naïve” Bayes classifier
+Our First Probabilistic Classifier! Consider again the PlayTennis dataset.
+Day
+Outlook
+Hot
+Mild
+Humidity
+Wind
+Play
+Day 1
+Sunny
+Yes
+No
+High
+Weak
+No
+Day 2
+Sunny
+Yes
+No
+High
+Strong
+No
+Day 3
+Rain
+No
+Yes
+High
+Weak
+Yes
+Day 4
+Rain
+No
+No
+Low
+Weak
+Yes
+Day 5
+Rain
+No
+No
+Low
+Strong
+No
+Day 6
+Sunny
+No
+Yes
+High
+Weak
+Yes
+Day 7
+Sunny
+No
+No
+Low
+Weak
+Yes
+Day 8
+Rain
+No
+Yes
+Low
+Weak
+Yes
+Day 9
+Sunny
+No
+Yes
+Low
+Strong
+Yes
+Day 10
+Rain
+No
+Yes
+High
+Strong
+No
+
+
+--- Page 13 ---
+Input Data for NBC
+Outlook
+Play=Yes
+Play=No
+Sunny
+3/6
+2/4
+Rain
+3/6
+2/4
+Humidity
+Play=Yes
+Play=No
+High
+2/6
+3/4
+Low
+4/6
+1/4
+Wind
+Play=Yes
+Play=No
+Strong
+1/6
+3/4
+Weak
+5/6
+1/4
+P(Play = Yes) = 6
+10
+P(Play = No) = 4
+10.
+Learning involves computing these conditional probabilities, i.e., P(features | class).
+
+
+--- Page 14 ---
+More About NBC
+Goal: Is P(class1 | features) > P(class2 | features)?
+First, apply Bayes’ rule. Ask:
+P(features | class = c1) × P(class = c1) > P(features | class = c2) × P(class = c2) ?
+Then be “naïve” about the first term: assume conditional independence.
+With this assumption, we ask a proxy question:
+P(f1 | c1) × · · · × P(f|F| | c1) × P(c1) > P(f1 | c2) × · · · × P(f|F| | c2) × P(c2) ?
+
+
+--- Page 15 ---
+Example
+Let’s predict the class of {Sunny, Hot=No, Mild=No, High, Weak}
+• Note that it does not appear in the training dataset
+Calculations (using Outlook, Humidity, and Wind only for brevity):
+• P(feat. | Yes) = P(Sunny | Yes) × P(High | Yes) × P(Weak | Yes)
+= 3
+6 × 2
+6 × 5
+6 = 30
+216 = 5
+36
+• P(feat. | No) = P(Sunny | No) × P(High | No) × P(Weak | No)
+= 2
+4 × 3
+4 × 1
+4 = 6
+64 = 3
+32
+Scale with the prior probabilities:
+• LHS = 5
+36 × 6
+10 = 30
+360 = 1
+12 ≈0.083;
+RHS = 3
+32 × 4
+10 = 12
+320 = 3
+80 ≈0.038
+• LHS > RHS ⇒Predict Play = Yes
+
+
+--- Page 16 ---
+Formalizing Bayesian Classification
+For a generic instance of data d and class c:
+bcMAP = arg max
+c∈C P(c | d) = arg max
+c∈C
+P(d | c) P(c)
+P(d)
+= arg max
+c∈C P(d | c) P(c).
+Here MAP stands for “maximum a postiori”. By construction, this estimator maximizes
+the posterior probability given the data.
+
+
+--- Page 17 ---
+Why be Naïve?
+Why do we need to be “naïve” about the first term? We can compute this directly.
+bcMAP = arg max
+c∈C P(d | c) P(c) = arg max
+c∈C P(f1, f2, . . . , f|F| | c) P(c).
+This is not feasible in practice!
+• Consider 3 classes, 10 features, each with 6 possible discrete instantiations.
+• We need 3 · 610 + 3 parameters to be estimated (approx. 181 million!).
+• Generally need exponentially many parameters without the “naïve” assumption.
+
+
+--- Page 18 ---
+Parameter Counting for Naïve Bayes
+Naïve Bayes assumption: features are conditionally independent given the class.
+P(f1, f2, . . . , f|F| | c) = P(f1 | c) P(f2 | c) P(f3 | c) · · · P(f|F| | c)
+bcNB = arg max
+c∈C P(c)
+|F|
+Y
+i=1
+P(fi | c).
+How many parameters are needed now?
+Assume again: 3 classes, 10 features, each with 6 possible discrete instantiations.
+NBC requires only 3 + 3 · 6 · 10 = 183 parameters. This is a 1M-fold improvement!
+
+
+--- Page 19 ---
+Practical NBC
+Multiplying lots of probabilities, which are between 0 and 1 by definition, will result in
+floating-point underflow.
+Since log(xy) = log(x) + log(y), it is better to perform all computations by summing
+logs of probabilities rather than multiplying probabilities.
+The class with the highest final un-normalized log probability score is still the most
+probable.
+bcNB = arg max
+c∈C log P(c) +
+|F|
+X
+i=1
+log P(fi | c).
+This is how NBC is implemented in practice inside serious libraries.
+
+
+--- Page 20 ---
+Practical NBC for Text Classification
+Example: text classification
+• Instances are text samples (emails, paragraphs, sentences, documents, tweets,
+posts, comments, reviews)
+• Classes could be {Spam, ¬Spam}, {A,B,C,D,F}, {Plagiarized, ¬Plagiarized}, etc.
+
+
+--- Page 21 ---
+Preprocessing
+Prior to setting up a text classifier, one must preprocess the training texts
+• Organize a corpus of training documents
+• Junk formatting and unformatting
+• Standardize case
+• Tokenization (“Dear Mr. O’Neill” ⇒{Dear, . . . })
+• Stopword removal
+• Normalization
+• Accents, diacritics
+• Stemming (e.g., Porter’s stemmer) vs. lemmatization
+
+
+--- Page 22 ---
+What Are the Features?
+Some issues to consider:
+• How many features?
+• Are we modeling counts or mere presence/absence?
+• Should we model positions of words in the features, e.g., “Korea” appearing in
+position 1 vs. “Korea” appearing in position 34?
+The answers to these questions lead to different incarnations of NBC.
+
+
+--- Page 23 ---
+Most Common Assumptions
+(Beyond conditional independence, that is.)
+• Positional independence (bag of words)
+• Multinomial occurrences (counts repetitions)
+• Probability of a feature (word) w in a class c is the number of times w appears in
+documents of c as a fraction of the total number of words in c
+count(w, c)
+count(c)
+=
+counts of w in class c
+total word count in class c .
+This is the maximum likelihood estimate (MLE) of the conditional probability.
+
+
+--- Page 24 ---
+Laplace Smoothing
+What happens if a term does not appear in a document?
+• Save some probability for it in advance!
+Laplace smoothing (add-one smoothing):
+• Assume you have a master list (vocabulary V )
+P(w | c) = count(w, c) + 1
+count(c) + |V | .
+• Unseen words will have probability
+1
+count(c) + |V |.
+This smoothed estimate saves some leftover probability for yet unseen events.
+
+
+--- Page 25 ---
+Good-Turing Estimation/Smoothing
+Laplace smoothing isn’t bad, but it often gives too much weight to unseen words.
+GT estimator: collaboration between I.J. Good (a former Virginia Tech statistics
+professor) and Alan Turing (considered the father of computer science).
+Idea: if two words appear an equal number of times, they have the same probability.
+Group words into equivalence classes!
+
+
+--- Page 26 ---
+Good-Turing Estimation/Smoothing
+Consider a dictionary
+{apples, bananas, carrots, dates, eggplant, figs, grapes, hummus} .
+Consider 3 documents in class c:
+{apples, bananas, carrots}, {apples, bananas, dates}, {apples, carrots, figs}
+	 .
+N =
+X
+fi
+occurrences(fi, c)
+Let Nr = Number of words that appear exactly r times in documents of class c. Note:
+N =
+X
+r
+r Nr
+N0 = 3; N1 = 2; N2 = 2; N3 = 1
+(N = 0·3 + 1·2 + 2·2 + 3·1 = 9)
+
+
+--- Page 27 ---
+Good-Turing Estimation/Smoothing
+θr = Probability of a word appearing given that it appears r times in documents of class c
+That is, θr = P(w | w occurs r times, class = c).
+The Good-Turing estimator for θr is given by:
+bθr = 1
+N (r + 1)E[Nr+1]
+E[Nr] .
+r
+Words
+MLE
+Laplace
+Good-Turing
+0
+Eggplant, Grapes, Hummus
+0
+1/17
+1
+9 · 2
+3 = 2
+27
+1
+Dates, Figs
+1/9
+2/17
+2
+9 · 2
+2 = 2
+9
+2
+Bananas, Carrots
+2/9
+3/17
+3
+9 · 1
+2 = 1
+6
+3
+Apples
+1/3
+4/17
+4
+9 · 0
+1 = 0 (!)
+Marginalize
+3(0) + 2
+
+1
+9
+
++ 2
+
+2
+9
+
++ 1
+3 = 1
+3
+
+1
+17
+
++ 2
+
+2
+17
+
++ 2
+
+3
+17
+
++ 4
+17 = 1
+3
+
+2
+27
+
++ 2
+
+2
+9
+
++ 2
+
+1
+6
+
++ 0 = 1
+
+
+--- Page 28 ---
+GT Smoothing in Practice
+Caution: GT relies on a sampling model (multinomial; often Poisson-approximated).
+The bare GT estimator notoriously fails for largest r.
+Some possible tweaks:
+• Use GT smoothing only for frequencies less than some threshold (say, ∼1/N) and
+substitute empirical frequencies (MLE estimates) above the threshold.
+• Fit a function to (r, Nr)
+• Simple GT: Nr = a rb (with b < −1)
+• Fit this curve for high values of Nr; for low values, use the measured Nr
+directly
+• In either case, normalize to obtain a distribution.
+
+
+--- Page 29 ---
+Bernoulli Model
+Models presence/absence of terms, not counts.
+• This affects estimation as well as classification decisions
+• A document might be assigned to a class based on a single word
+• Explicitly models absence, as opposed to multinomial naïve Bayes.
+• Thus makes more mistakes when classifying longer documents
+
+
+--- Page 30 ---
+Feature Selection
+In practice: hundreds of thousands of features!
+Strategies for feature selection:
+• Mutual information between terms and classes
+• Chi-squared test between terms and classes
+• Frequency of terms in a given class
+Rank features for each class by these metrics and union them into a set.
+Issues:
+• Yates correction for degrees of freedom
+• Multiple hypothesis testing
+
+
+--- Page 31 ---
+Dangers of Testing Multiple Hypotheses
+
+
+--- Page 32 ---
+Dangers of Testing Multiple Hypotheses
+
+
+--- Page 33 ---
+Dangers of Testing Multiple Hypotheses
+
+
+--- Page 34 ---
+NBC for Continuous-Valued Features
+Assumption: each feature is Gaussian-distributed, with a mean and variance specific to
+each (feature, class) pair. For each i ∈{1, . . . , |F|}, j ∈{1, . . . , |C|}, define
+µij = E[fi | C = cj] ,
+σ2
+ij = E
+(fi −µij)2 | C = cj
+ .
+Estimate these using
+bµij =
+1
+P|D|
+l=1 δ(class(dl) = cj)
+|D|
+X
+l=1
+fi(dl) δ(class(dl) = cj)
+bσ2
+ij =
+1
+P|D|
+l=1 δ(class(dl) = cj)
+
+−1
+|D|
+X
+l=1
+ fi(dl) −ˆµij
+2δ(class(dl) = cj)
+
+
+--- Page 35 ---
+More Encoding Issues
+There are often even more decisions to be made.
+• Mix of continuous and discrete features.
+• Discretization of continuous features into equi-depth buckets
+• Encode bi-grams or N-grams for more correlation
+• How to handle missing values

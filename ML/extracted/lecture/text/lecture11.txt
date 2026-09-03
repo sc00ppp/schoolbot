@@ -1,0 +1,383 @@
+
+--- Page 1 ---
+Lecture 11: Probabilistic Methods I
+CS 5805: Machine Learning
+Steven Flammia
+February 26, 2026
+
+
+--- Page 2 ---
+Probability Basics
+• Probability 101: events, rules, conditioning
+• Worked examples: coins, tests, Monty Hall
+• Independence vs conditional independence (and why ML cares)
+
+
+--- Page 3 ---
+What is probability (two viewpoints)?
+• Frequentist: probability as a long-run relative frequency
+• Bayesian: probability as a degree of belief (updated with data)
+Same math, different interpretation
+Both use the same rules (sum rule, product rule, Bayes’ rule). The main difference is
+what the numbers mean.
+
+
+--- Page 4 ---
+Warm-up: coin toss (frequentist vs Bayesian)
+Frequentist estimate
+• Toss 100 times; observe 54 heads.
+• Estimate
+[
+P(H) = 54
+100 = 0.54.
+• More trials ⇒more stable estimate.
+Bayesian update (idea)
+• Start with a prior belief about
+p = P(H).
+• Observe data (54 heads, 46 tails).
+• Update to a posterior that shifts
+toward 0.54.
+ML connection
+Training data updates beliefs about parameters (explicitly in Bayesian ML; implicitly in
+many frequentist methods).
+
+
+--- Page 5 ---
+Events and sample spaces
+• A sample space Ωis the set of possible outcomes.
+• An event A is a subset of Ω.
+Example
+One die roll: Ω= {1, 2, 3, 4, 5, 6}.
+• A = {even} = {2, 4, 6}
+• B = {≥5} = {5, 6}
+
+
+--- Page 6 ---
+Three core axioms
+• Nonnegativity: P(A) ≥0.
+• Normalization: P(Ω) = 1.
+• Additivity (disjoint): if A ∩B = ∅then
+P(A ∪B) = P(A) + P(B).
+Useful derived identities
+P(Ac) = 1 −P(A),
+P(A ∪B) = P(A) + P(B) −P(A ∩B).
+
+
+--- Page 7 ---
+Worked example: union / overlap
+Suppose in a class:
+• P(uses Python) = 0.70
+• P(uses R) = 0.25
+• P(uses both) = 0.10
+Question
+What fraction uses at least one of Python or R?
+P(P ∪R) = P(P) + P(R) −P(P ∩R) = 0.70 + 0.25 −0.10 = 0.85.
+• So 15% use neither.
+
+
+--- Page 8 ---
+Joint probability: “two things happen”
+• Joint probability P(A, B) means P(A ∩B).
+• Symmetry: P(A, B) = P(B, A).
+Examples
+• P(email is spam, contains “free”)
+• P(symptom present, disease present)
+
+
+--- Page 9 ---
+Conjunction fallacy
+• For any events A, B:
+P(A ∩B) ≤P(A)
+and
+P(A ∩B) ≤P(B).
+• Reason: A ∩B ⊆A (“more constraints” ⇒fewer outcomes).
+Linda question
+Humans often judge by representativeness instead of set inclusion.
+Linda is 31 years old, single, outspoken, and very bright. She majored in philosophy. As a
+student, she was deeply concerned with issues of discrimination and social justice, and also
+participated in anti-nuclear demonstrations.
+Which is more probable?
+a) Linda is a bank teller.
+b) Linda is a bank teller and is active in the feminist movement.
+
+
+--- Page 10 ---
+Conditional probability: probability within a context
+• P(A | B) is the probability of A in the “world where B happened.”
+• Definition:
+P(A | B) = P(A ∩B)
+P(B)
+(P(B) > 0).
+Product rule (rearrangement)
+P(A ∩B) = P(A | B)P(B) = P(B | A)P(A).
+
+
+--- Page 11 ---
+Worked example: conditioning changes the denominator
+In a dataset of applicants:
+• P(Admitted) = 0.20
+• P(CS major) = 0.50
+• P(Admitted ∩CS) = 0.14
+Compute
+P(Admitted | CS) = P(Admitted ∩CS)
+P(CS)
+= 0.14
+0.50 = 0.28.
+Interpretation: CS applicants are admitted at a higher rate (in this toy data).
+
+
+--- Page 12 ---
+Law of total probability
+If {B1, . . . , Bk} is a partition of Ω(disjoint and covers all outcomes), then
+P(A) =
+k
+X
+i=1
+P(A | Bi) P(Bi).
+Why this matters in ML
+Mixture models, class-conditional models, and marginalizing out hidden variables are all
+“total probability”.
+
+
+--- Page 13 ---
+Bayes’ rule
+From the product rule:
+P(A | B) = P(B | A) P(A)
+P(B)
+.
+With total probability:
+P(B) =
+X
+i
+P(B | Ai) P(Ai).
+Translation
+Posterior ∝likelihood × prior.
+
+
+--- Page 14 ---
+Worked example: medical test
+Let D be “has disease”, T be “test positive”.
+• Prevalence: P(D) = 0.01
+• Sensitivity: P(T | D) = 0.99
+• False positive rate: P(T | Dc) = 0.05
+Compute P(D | T)
+P(D | T) =
+P(T | D)P(D)
+P(T | D)P(D) + P(T | Dc)P(Dc) =
+0.99 · 0.01
+0.99 · 0.01 + 0.05 · 0.99.
+Numerically:
+P(D | T) =
+0.0099
+0.0099 + 0.0495 ≈0.1667.
+Positive test ̸= 99% chance of disease.
+
+
+--- Page 15 ---
+Independence
+• A and B are independent if
+P(A ∩B) = P(A) P(B).
+• Equivalent (when denominators make sense):
+P(A | B) = P(A)
+and
+P(B | A) = P(B).
+
+
+--- Page 16 ---
+Worked example: are these independent?
+Suppose:
+P(A) = 0.4,
+P(B) = 0.5,
+P(A ∩B) = 0.3.
+• If independent, we would have P(A)P(B) = 0.20.
+• But P(A ∩B) = 0.30 ̸= 0.20, so not independent.
+Compute a conditional
+P(A | B) = P(A ∩B)
+P(B)
+= 0.3
+0.5 = 0.6,
+which differs from P(A) = 0.4.
+
+
+--- Page 17 ---
+Conditional independence
+• A and B are conditionally independent given C if
+P(A ∩B | C) = P(A | C) P(B | C).
+• Intuition: once you know C, learning B gives no extra information about A.
+Be careful
+Conditioning can create dependence (colliders) or remove dependence (common causes).
+
+
+--- Page 18 ---
+Two patterns: common cause vs collider
+Common cause (confounder)
+C →A,
+C →B
+• Typically A and B dependent.
+• Often A ⊥B | C.
+Collider
+A →C,
+B →C
+• Often A ⊥B marginally.
+• But A ̸⊥B | C.
+ML warning
+Selection effects (conditioning on a filtered dataset) can introduce spurious correlations.
+
+
+--- Page 19 ---
+Monty Hall: the setup
+• 3 doors: 1 car, 2 goats.
+• You pick a door uniformly at random.
+• Host opens a different door showing a goat (host knows where car is).
+• You may stay or switch to the remaining unopened door.
+Question
+Is switching better than staying?
+
+
+--- Page 20 ---
+Monty Hall: the clean computation
+Let C be the event “your first choice is the car.”
+• Initially, P(C) = 1/3 and P(Cc) = 2/3.
+• If C occurs: switching loses (you leave the car).
+• If Cc occurs: switching wins (host removes the only goat among the two unchosen
+doors).
+Conclusion
+P(win by staying) = 1
+3,
+P(win by switching) = 2
+3.
+
+
+--- Page 21 ---
+Monty Hall: two intuition pumps
+• 100 doors version:
+• pick 1 door; host opens 98 goats; switching picks the 99-door bundle.
+• Gowers: staying requires you to be right immediately; switching requires you to be
+wrong immediately.
+Key assumption
+The host’s behavior is not random: they avoid revealing the car, which makes the
+information content asymmetric.
+
+
+--- Page 22 ---
+Random variables
+• A random variable X maps outcomes ω ∈Ωto numbers.
+• We summarize X via a distribution:
+• discrete: pmf p(x) = P(X = x)
+• continuous: pdf f (x) (probability is area)
+ML connection
+Labels Y and features X are random variables; learning = estimating structure in
+P(X, Y ).
+
+
+--- Page 23 ---
+Expectation and variance
+• Expectation: E[X] = P
+x x P(X = x) (discrete) or E[X] =
+R xf (x) dx
+(continuous).
+• Variance: Var(X) = E[(X −E[X])2] = E[X 2] −E[X]2.
+Linearity of expectation
+For any X, Y (no independence needed):
+E[X + Y ] = E[X] + E[Y ].
+
+
+--- Page 24 ---
+Worked example: Bernoulli and Binomial
+Bernoulli: X ∼Bern(p), where P(X = 1) = p, P(X = 0) = 1 −p.
+E[X] = p,
+Var(X) = p(1 −p).
+Binomial: S = Pn
+i=1 Xi with i.i.d. Xi ∼Bern(p).
+E[S] = np,
+Var(S) = np(1 −p).
+Concrete
+If p = 0.54 and n = 100, then E[S] = 54 and sd(S) =
+√
+100 · 0.54 · 0.46 ≈4.99.
+
+
+--- Page 25 ---
+The Gaussian (normal) distribution
+A random variable X is normal with mean µ and variance σ2 if
+X ∼N(µ, σ2)
+⇐⇒
+fX(x) =
+1
+√
+2π σ
+exp
+
+−(x −µ)2
+2σ2
+
+.
+• Bell-shaped, symmetric about µ.
+• σ controls the spread (larger σ = wider distribution).
+• Standard normal: Z ∼N(0, 1).
+Standardization
+If X ∼N(µ, σ2), then
+Z = X −µ
+σ
+∼N(0, 1),
+P(X ≤x) = P
+
+Z ≤x −µ
+σ
+
+.
+
+
+--- Page 26 ---
+Gaussian computations you actually use in ML
+• Empirical rule (good mental approximations):
+P(|Z| ≤1) ≈0.68,
+P(|Z| ≤2) ≈0.95,
+P(|Z| ≤3) ≈0.997.
+• Sums of independent Gaussians stay Gaussian: if X ∼N(µX, σ2
+X) and
+Y ∼N(µY , σ2
+Y ) are independent, then
+X + Y ∼N(µX + µY , σ2
+X + σ2
+Y ).
+Worked mini-example
+Daily measurement noise: X ∼N(0, 22) and sensor calibration noise: Y ∼N(0, 12)
+(independent). Then total noise X + Y ∼N(0, 5), so sd(X + Y ) =
+√
+5 ≈2.24.
+
+
+--- Page 27 ---
+Why Gaussians show up everywhere
+Let X1, . . . , Xn be i.i.d. with mean µ and variance σ2. Define the sample mean X = 1
+n
+Pn
+i=1 Xi.
+Central Limit Theorem (informal)
+For large n, the distribution of X is approximately normal:
+X ≈N
+
+µ, σ2
+n
+
+.
+Equivalently,
+X −µ
+σ/√n
+≈N(0, 1).
+• This justifies Gaussian noise models and error bars.
+• It also explains why averaging reduces noise by √n.
+
+
+--- Page 28 ---
+A minimal “probability toolkit” for ML
+By the end of today you should be fluent with:
+• union/intersection/complement and basic identities
+• conditional probability + product rule
+• total probability + Bayes’ rule
+• independence vs conditional independence
+• expectation/variance + linearity
+Next time
+We will use these tools for probabilistic bounds (e.g., concentration) and for analyzing
+randomized algorithms / generalization.

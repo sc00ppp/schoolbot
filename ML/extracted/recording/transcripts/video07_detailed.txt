@@ -1,0 +1,1289 @@
+[0.00 - 3.56]  Welcome back everybody.
+[3.56 - 10.00]  Let's see how many people do we have in the online.
+[10.00 - 13.00]  Decent number.
+[13.00 - 16.40]  I'm going to get started.
+[16.40 - 22.36]  Okay, so I just posted the second homework assignment online.
+[22.36 - 24.44]  You should have seen an announcement about it.
+[24.44 - 29.56]  There's three notebook files associated with it that are all linked in the announcement.
+[29.96 - 32.56]  And a PDF.
+[32.56 - 34.68]  So go ahead and check that out.
+[34.68 - 43.44]  You should already have everything you need to do all of that assignment already.
+[43.44 - 46.44]  I think so.
+[46.44 - 47.92]  Certainly you will after this lecture.
+[47.92 - 50.64]  I don't think I really have anything explicitly about trees.
+[50.64 - 55.84]  So you could even go ahead and get started on it now if you want to.
+[55.84 - 59.52]  Okay, so today I'm going to talk about.
+[59.92 - 67.24]  Trees and more specifically tree-based classifiers.
+[67.24 - 69.72]  So let's.
+[69.72 - 75.44]  Let's remember a little bit about what we talked about last time with classification.
+[75.44 - 78.80]  So I guess two classes go.
+[78.80 - 82.40]  We talked about the logistic regression classifier.
+[82.40 - 87.08]  And this was the two class setting where, you know, we had,
+[87.08 - 88.40]  let's remember the picture that we had.
+[88.40 - 93.60]  We had like, you know, some blue points.
+[93.60 - 95.08]  And maybe some red points.
+[95.08 - 102.00]  And we asked, is there a way to find a linear separating hyperplane?
+[102.00 - 104.08]  And you know, this may not be unique.
+[104.08 - 108.44]  So maybe this one, maybe this one.
+[108.44 - 111.64]  Either of those would work.
+[111.64 - 115.20]  And we said, okay.
+[115.20 - 119.60]  You know, we talked a little bit about metrics to classify or evaluate performance.
+[119.60 - 120.76]  So we talked about a bunch of them.
+[120.76 - 123.28]  I'll review some of them.
+[123.28 - 127.56]  I think we didn't really talk about, well, we talked a little bit about the fact that,
+[127.56 - 134.08]  you know, your data set may not respond very well to a logistic classifier.
+[134.08 - 140.92]  Right? So, you know, that's why we need these measures or metrics to evaluate classifier performance.
+[140.92 - 153.04]  So maybe, you know, what would happen if, if your data looked like this?
+[153.04 - 157.92]  Okay. So let's imagine what, let's imagine that's my data set.
+[157.92 - 162.64]  Right? What would happen, or even just one of these two, right?
+[162.64 - 168.60]  Like, what would happen if I tried to run a linear classifier here?
+[168.60 - 176.68]  Any guess?
+[176.68 - 184.04]  Nobody wants to guess?
+[184.04 - 186.80]  Somebody guess?
+[186.80 - 190.96]  Or I'll stare awkwardly at you until you guess.
+[190.96 - 194.36]  Is something good or bad going to happen?
+[194.36 - 196.60]  It'll be random. It's going to be nonsense.
+[196.60 - 200.12]  That's right. I mean, it's not going to be specifically random in the sense that you're
+[200.12 - 205.76]  using some deterministic process to train this, like you write down, you know, some
+[205.76 - 207.08]  weights. It's a convex function.
+[207.08 - 210.96]  You use gradient descent, but like it will be effectively random in the sense that it
+[210.96 - 212.92]  will have no bearing or predictive power.
+[212.92 - 213.92]  Right?
+[213.92 - 216.56]  So, yeah. So what are you going to get?
+[216.56 - 217.44]  You're going to get some line.
+[217.44 - 218.44]  You know, maybe it does that.
+[218.44 - 219.96]  I don't know. Maybe it does that.
+[219.96 - 223.76]  Right? But you're going to have a really large error.
+[223.76 - 224.76]  Okay?
+[224.76 - 228.88]  It's easy to see that in this world where we had two feature spaces.
+[228.88 - 231.84]  Like we only had a feature space with two dimensions.
+[231.84 - 232.84]  Okay?
+[232.84 - 237.48]  So there was, you know, an x-axis and a y-axis and the classifier was just blue or red.
+[237.48 - 238.48]  Okay?
+[238.48 - 243.12]  But in higher dimensional spaces, it's not so easy to like diagnose this just by looking.
+[243.12 - 244.12]  Okay?
+[244.12 - 248.32]  So you can't just, this one, it was clear that bad things would happen.
+[248.32 - 254.44]  But you know, we have to have these metrics to evaluate classifier performance in general
+[254.44 - 258.36]  because you cannot in general just eyeball it when you have lots of different features.
+[258.36 - 259.36]  Okay?
+[259.36 - 260.56]  So we talked about a bunch of these.
+[260.56 - 262.04]  We talked about precision.
+[262.04 - 264.04]  We talked about recall.
+[264.04 - 265.60]  We talked about accuracy.
+[265.60 - 273.00]  So all three of these depended on the classification matrix.
+[273.00 - 277.76]  Right? And so you have like true positives, true negatives.
+[277.76 - 283.84]  And then depending on how you set your axis, false positives and false negatives.
+[283.84 - 284.84]  Over here.
+[284.84 - 289.56]  And so like, for example, the accuracy, you'll remember was the sum of the diagonal elements
+[289.56 - 291.76]  on this, sorry, the confusion matrix.
+[291.76 - 296.24]  I meant to say confusion matrix, pardon me.
+[296.24 - 302.16]  And so the precision and the recall are like the sums of, you know, a row or a column,
+[302.16 - 305.64]  depending on if it's precision or recall for one specific class.
+[305.64 - 309.92]  The F1 score, you'll recall, was like the harmonic mean.
+[309.92 - 310.92]  Okay.
+[311.16 - 316.84]  Okay. So we need to use these methods if we want to understand the quality of a classifier.
+[316.84 - 322.12]  And so let's just remind what ROC and AUCR, again.
+[325.24 - 331.16]  So ROC was this weird acronym for receiver operating characteristic.
+[331.16 - 333.00]  It's not important what the acronym is.
+[333.00 - 338.88]  And we saw that there was this blue line here, which is sort of the line to beat.
+[338.88 - 344.08]  Because the blue line corresponds to classifiers that are just completely random.
+[344.08 - 349.20]  They have no actual information content about the actual classification.
+[349.20 - 353.96]  And so what we're looking at is the tradeoff between a false positive rate for a specific
+[353.96 - 360.72]  classifier and a true positive rate as I tune through some parameterization.
+[360.72 - 367.40]  And so down here, right, because we're doing this with respect to say the positive class,
+[367.40 - 370.40]  this is always an ROC with respect to a given class.
+[370.40 - 375.92]  Okay. If I just declare everything to be the negative class, I could easily sit down here.
+[375.92 - 379.92]  If I declare everything to be the positive class, I could easily sit down here.
+[379.92 - 384.32]  And all of these strategies in between are like just random noise.
+[384.32 - 389.00]  Okay. And an ideal one should jump right up to here, but that's never going to be observed
+[389.00 - 390.00]  in practice.
+[390.00 - 394.72]  Unless you're doing something, I think I gave the example of like one of these probabilistic
+[394.72 - 398.48]  algorithms for primality testing or something, right?
+[398.48 - 404.06]  And there, you know, you would expect a kind of response like this if you tuned the
+[404.06 - 405.72]  parameters appropriately.
+[405.72 - 412.00]  But on, I don't know what else to call it, like real world data, data that's not mathematical
+[412.00 - 418.44]  in origin, you do not expect this in general.
+[418.44 - 425.84]  And then we also said, if you see your curve dip below this line, like if you have a curve
+[425.84 - 430.52]  like this, it means something is, well, what does it mean?
+[430.52 - 433.28]  Does it mean something is wrong with the data?
+[433.28 - 440.60]  No. What does it mean?
+[440.60 - 442.20]  There's something wrong with your code.
+[442.20 - 443.20]  Exactly.
+[443.20 - 446.56]  Yeah. You made a mistake in your code and you sign switched the labels on the classes
+[446.56 - 453.20]  or something because, you know, imagine, imagine sitting right here on this curve, right?
+[453.20 - 456.60]  Then all you have to do is negate the answer and you go over here, right?
+[456.60 - 461.52]  So like, there's a lot of information content in curves that would do something like this.
+[461.52 - 465.48]  You're just making some systematic error and getting it wrong.
+[465.48 - 466.48]  Okay.
+[466.48 - 472.28]  And so that motivates the other thing that we discussed last time as a potential metric was
+[472.28 - 480.20]  this AUC, which just stands for area under the curve.
+[480.20 - 484.32]  And so we observed that there are curves.
+[484.32 - 486.56]  So it is not to pick mathematical jargon.
+[486.56 - 489.08]  It is not a total order, right?
+[489.08 - 494.60]  You can have two different classifiers, which are incomparable.
+[494.60 - 497.84]  They work better in some regimes and worse than others.
+[497.84 - 500.28]  One doesn't strictly dominate another.
+[500.28 - 502.68]  It is possible to have curves that dominate.
+[502.68 - 508.08]  Like for example, if I were to draw a curve that's always underneath another curve.
+[508.08 - 512.64]  So if I were to compare the blue and the green, I would just always take the blue.
+[512.64 - 515.08]  So the blue dominates the green.
+[515.08 - 517.08]  But blue and red are incomparable.
+[517.08 - 520.48]  There are scenarios where you want one or the other.
+[520.48 - 524.36]  And you don't know which is better because you don't necessarily know what the underlying
+[524.36 - 529.44]  data are or what these bear rates are in some given application.
+[529.44 - 532.96]  So it depends on what sort of costs you have in mind.
+[532.96 - 537.60]  So it's always good to think of examples of when you might have situations where a false
+[537.60 - 544.12]  positive or a false negative is more costly than the other where these things are asymmetric.
+[544.12 - 550.92]  So the classic examples come from things like the fire alarm example was one example.
+[550.92 - 554.24]  I mean, this comes from radar.
+[554.24 - 563.96]  So there's this famous guy in the Soviet Union who saw on his radar what looked like incoming
+[563.96 - 566.48]  US nuclear missiles.
+[566.48 - 572.48]  And he was like, yeah, I'm going to go ahead and not launch and guess that that's a false
+[572.48 - 573.68]  positive.
+[573.68 - 578.76]  And like thank goodness he didn't launch nuclear missiles because, yeah, well, we'd be in
+[578.76 - 582.96]  a very different world right now if he had.
+[582.96 - 590.08]  So yeah, so there you want to be really, really sure before you take some action, you know,
+[590.08 - 595.36]  something where the stakes aren't quite as high would be some sort of disease thing.
+[595.36 - 601.84]  And so in medicine, people will develop different tests that have different sensitivities because
+[601.84 - 612.68]  maybe you want like a cheap test that has a very low false that admits a high false positive
+[612.68 - 615.04]  rate, right?
+[615.04 - 617.44]  But has a low false negative rate.
+[617.44 - 619.36]  So you're not likely to say, oh, no, you don't have it.
+[619.36 - 620.36]  You're good.
+[620.36 - 621.36]  You're good.
+[621.36 - 623.96]  But if it comes back and says you do have it, right?
+[623.96 - 626.16]  Like the early COVID tests were like this.
+[626.16 - 630.48]  Then you go back and you get another more sensitive test or you take three of the same test
+[630.48 - 633.60]  and like majority vote, right?
+[633.60 - 637.00]  Another one would be like pregnancy tests, right?
+[637.00 - 641.48]  So it, you know, you want to actually think about this stuff when you're doing this thing
+[641.48 - 642.96]  with real world data.
+[642.96 - 643.96]  Okay?
+[643.96 - 646.52]  So that's an important lesson for studying this.
+[646.52 - 648.80]  And you know, there are lots and lots of metrics.
+[648.80 - 652.76]  Probably there's is, you know, there's like almost as many metrics as there are papers
+[652.76 - 655.48]  written about this stuff, right?
+[655.48 - 658.76]  But some, many of these things are kind of standard.
+[658.76 - 662.80]  What I really want to stress for you is not these specific metrics, but the thought process
+[662.80 - 668.28]  that motivates these metrics and the importance of thinking when you apply these metrics.
+[668.28 - 674.76]  The other point that I made last time was there is no one true metric on any of these,
+[674.76 - 675.76]  right?
+[675.76 - 681.96]  Or again, maybe if you have some narrow mathematical application or maybe some financial based
+[681.96 - 684.76]  specifically narrow thing, there might be one true metric.
+[684.76 - 685.76]  Maybe it's profit.
+[685.76 - 689.60]  Maybe it's like correctness or something if there's a mathematical context.
+[689.60 - 693.76]  But typically there are many competing things and you need to make a value judgment.
+[693.76 - 694.76]  Okay?
+[694.76 - 697.08]  About what it is that you're trying to do.
+[697.08 - 702.32]  And you also need to contrast various metrics to make sure that they're telling a consistent
+[702.32 - 703.32]  story.
+[703.32 - 704.32]  Okay?
+[704.32 - 706.04]  It's really important.
+[706.04 - 707.24]  You have these things.
+[707.24 - 710.52]  They have different strengths and weaknesses.
+[710.52 - 715.24]  If you rely too heavily on one, you could be getting unlucky and you might be fooling
+[715.24 - 717.20]  yourself in data analysis.
+[717.20 - 718.36]  This is very common.
+[718.36 - 722.92]  So looking at several of these, make sure that they tell a consistent story, explain
+[722.92 - 724.72]  what that story is.
+[724.72 - 732.40]  Don't explain it to a credulous person, somebody who will easily believe that story, explain
+[732.40 - 733.96]  it to a skeptic, right?
+[733.96 - 735.44]  Try to disprove it.
+[735.44 - 736.44]  Okay?
+[736.44 - 738.48]  That's why we have all these different metrics.
+[738.48 - 742.80]  If they all line up, they all sort of are positively correlated with each other.
+[742.80 - 746.68]  That is a good indication that what you're seeing is not spurious.
+[746.68 - 747.68]  Okay?
+[747.68 - 751.68]  Okay.
+[751.68 - 755.76]  So that's like a summary of what we talked about with the metrics.
+[755.76 - 760.04]  I hope that, like I said, I don't think any one of those was like conceptually difficult,
+[760.04 - 766.00]  but there's still there's kind of a lot to learn.
+[766.00 - 774.92]  So then for the other thing we talked about was extending this to multiple hypotheses.
+[774.92 - 779.16]  So we said, there's sort of two ways to do this.
+[779.16 - 787.56]  One of them is I say, okay, I pick sort of z0, I can always sort of canonically choose
+[787.56 - 789.16]  to be one.
+[789.16 - 799.24]  And then I say z1, I train some weights, w1 on x, and then I train some weights z2, sorry,
+[799.24 - 807.16]  whoops, I train some weights, w2, and computer score z2, and so on.
+[807.32 - 814.40]  Now let's say there's c++ is total.
+[814.40 - 822.48]  And for each of these, I'm going to associate a Boltzmann factor, so e to the zi for the
+[822.48 - 824.08]  i-th class.
+[824.08 - 832.52]  In order to normalize them, if I want to interpret these as probabilities, I sum over j from
+[832.52 - 845.04]  0 to c, or c++1 classes, and I just sum up all these little Boltzmann factors, cj,
+[845.04 - 846.52]  okay.
+[846.52 - 853.92]  And this is like the probability that yi is class, what did I call it?
+[853.92 - 856.92]  i, given x.
+[856.92 - 865.92]  Sorry, that got a little crowded, given this set of weights, okay.
+[865.92 - 870.00]  And then we showed how to write a likelihood function associated with that, so we can train
+[870.00 - 871.56]  these weights.
+[871.56 - 874.80]  But we observed that these things are kind of coupled, right?
+[874.80 - 878.88]  Like if I start changing some of these weights, it's changing this normalization factor,
+[878.88 - 882.00]  and that normalization factor is the same under each of these classes.
+[882.00 - 885.56]  So when you play with one set of weights, it's like changing the probabilities of the
+[885.64 - 887.72]  other classes as well.
+[887.72 - 889.44]  It's not an independent thing.
+[889.44 - 892.80]  Like I fiddle with this knob, all the other knobs have to adjust, okay.
+[892.80 - 897.56]  So you have to be a little bit sensitive and a little bit careful when you're using this
+[897.56 - 902.80]  because of the dependencies between the classes, it may violate your intuition about what's
+[902.80 - 908.44]  going to happen when you tune some of these knobs, okay.
+[908.44 - 914.44]  We saw how there's some additional, so these things are very expressive because when I
+[914.44 - 920.48]  start drawing lots of hyperplanes, so remember the boundary between the hyperplanes here
+[920.48 - 924.60]  was like zk equals zl, right?
+[924.60 - 928.72]  I mean, I can either, when I'm determining the output probabilities, like my classifier
+[928.72 - 934.92]  says pick the maximum probability, but because this denominator is a constant every time,
+[934.92 - 938.72]  that's the same as picking the maximum z score, right?
+[938.72 - 941.44]  I can always just pick the maximum score and that's equivalent.
+[941.44 - 945.08]  I don't need to compute those probabilities, although it's convenient if I'm doing the
+[945.08 - 946.60]  training.
+[946.60 - 957.60]  So this, which is the same as saying wk transpose minus wl, transpose dotted with x is zero,
+[957.60 - 958.60]  right?
+[958.60 - 962.28]  There's a bunch of different hyperplanes, so if I draw a bunch of these, like here's
+[962.28 - 971.40]  one, here's one, here's one, I might find polygon-shaped regions where I'm class
+[971.40 - 973.20]  of buying these things, right?
+[973.20 - 979.08]  So I'm checking on which side of all of these hyperplane differences do I declare, you know,
+[979.08 - 982.08]  this is class one, this is class two, and so on.
+[982.08 - 987.24]  And so the boundaries of these regions might look, they might be shaped like polygons.
+[987.24 - 991.16]  And so this is good news in the sense that, you know, if we did have something, I gave
+[991.16 - 995.12]  this example of like, well, I shouldn't use the same color.
+[995.12 - 997.24]  I gave this example, right?
+[997.24 - 999.60]  I have data in the middle, data on the outside, right?
+[999.60 - 1004.16]  Well, I guess there's only two classes here, but you know, in principle, I could try to,
+[1004.16 - 1008.40]  if I had extra features that would distinguish these outer things, I could draw a polygon, right?
+[1008.40 - 1014.28]  It's like more expressive, but it's also harder to visualize what's going on.
+[1014.28 - 1018.16]  And so we, I'm sort of reiterating what we talked about last time.
+[1018.16 - 1023.00]  And then the other approach that we discussed was this one versus rest.
+[1023.00 - 1026.32]  And this was nice because it reduced it to one that we already understood, the binary
+[1026.32 - 1029.44]  linear classifier that we talked about two classes ago.
+[1029.44 - 1030.76]  And you just do this for each one.
+[1030.76 - 1037.20]  So you say, I've got class one and then all the others, class two and all the others, okay?
+[1037.20 - 1042.36]  And then the final class assignment is the one that has the highest predicted probability
+[1042.36 - 1046.24]  of being in that class over all these different classifiers.
+[1046.24 - 1050.28]  And so now it's a little bit weird to call these probabilities because they're probabilities
+[1050.28 - 1053.04]  per classifier, right?
+[1053.12 - 1058.08]  Whereas before, like, these things are probabilities for sure because they sum to one
+[1058.08 - 1060.00]  and they're non-negative numbers.
+[1060.00 - 1065.56]  Whereas these are a collection, oops, sorry, these are a collection of pairwise probabilities
+[1065.56 - 1067.28]  in one versus rest.
+[1067.28 - 1071.72]  Those numbers might sum up to, you know, five or 13 or who knows what, right?
+[1071.72 - 1075.68]  So for both of these things, the interpretations can be a little bit slippery,
+[1075.68 - 1077.44]  so you just have to pay attention.
+[1077.44 - 1080.52]  So we talked about the sort of pros and cons of doing that.
+[1080.52 - 1081.84]  Okay.
+[1082.68 - 1083.92]  Right. And this was just my summary.
+[1083.92 - 1088.14]  So yeah, I forgot to mention the other thing that we discussed was this idea of stratifying
+[1088.14 - 1093.28]  splits when you have a class invariance and incorporating stratification in your cross
+[1093.28 - 1094.52]  validation.
+[1094.52 - 1096.12]  Okay.
+[1096.12 - 1104.32]  So I think the only one that's in the, so yeah, there's no one versus rest in the notebook,
+[1104.32 - 1108.80]  but there is a softmax or multinomial classifier example.
+[1108.88 - 1114.08]  I think this one's easy to implement because you just, you just loop over binary classifiers.
+[1114.08 - 1119.32]  So this one's not hard to implement, but there is an implementation of multinomial.
+[1119.32 - 1120.32]  Okay.
+[1120.32 - 1126.48]  That's everything that we need to know about logistic regression or multinomial or logistic
+[1126.48 - 1128.48]  regression.
+[1128.48 - 1132.00]  Are there any questions about that before we move on to trees?
+[1132.00 - 1134.08]  Okay.
+[1134.08 - 1138.08]  So it's good that we understand that well because we're going to use a new type of classifier
+[1138.16 - 1142.32]  now based on trees.
+[1142.32 - 1144.72]  So everybody knows what a tree is.
+[1144.72 - 1152.52]  I hope a tree is something which has a root at the top and grows downward.
+[1152.52 - 1156.84]  If you're a computer scientist in botany, you know, the root is in the ground and they grow
+[1156.84 - 1160.16]  up, but in computer science, it's the other way around.
+[1160.16 - 1161.16]  Okay.
+[1161.16 - 1167.32]  So basically, so these are, this is a figure from this, this paper, which is like a survey
+[1167.40 - 1171.24]  article on these things, which is a bit dated by now, but there's some good stuff in
+[1171.24 - 1172.24]  there.
+[1172.24 - 1173.92]  You can check it out.
+[1173.92 - 1176.44]  You can find this online.
+[1176.44 - 1179.72]  So what we're going to do is we're going to look at the different features that we have
+[1179.72 - 1181.72]  in our data set.
+[1181.72 - 1183.20]  So in this one, there's two features.
+[1183.20 - 1185.52]  There's x1 and there's x2.
+[1185.52 - 1186.52]  Okay.
+[1186.52 - 1192.56]  And some, by some technique, which I haven't told you yet, how we're going to do it.
+[1192.56 - 1197.40]  I'm going to choose a feature and I'm going to choose some kind of maybe some sort of
+[1197.40 - 1198.40]  threshold.
+[1198.40 - 1201.40]  If it's a continuous feature, I need to choose a threshold.
+[1201.40 - 1209.76]  If it's a discrete or categorical feature, then maybe I just choose, you know, one edge
+[1209.76 - 1213.76]  for each value that the feature can take, right?
+[1213.76 - 1216.00]  So I somehow discretize this feature.
+[1216.00 - 1223.00]  In this case, I'm splitting it in half around the line, around the boundary 0.7.
+[1223.00 - 1231.00]  And I'm going to say, okay, everything that is less than 0.7 is going to go over here
+[1231.00 - 1232.00]  into this branch.
+[1232.00 - 1233.00]  Okay.
+[1233.00 - 1236.68]  I think I did that right.
+[1236.68 - 1244.20]  And everything that's greater than 0.7 is going to go in this branch.
+[1244.20 - 1245.20]  Okay.
+[1245.92 - 1246.92]  Yeah.
+[1246.92 - 1249.44]  So, right.
+[1249.44 - 1255.20]  So what I do is I just pick like a value of one, of one feature.
+[1255.20 - 1257.48]  And I choose to, to branch.
+[1257.48 - 1259.40]  And then I'm going to find another feature.
+[1259.40 - 1260.40]  Okay.
+[1260.40 - 1262.80]  In this case, there's only one other feature.
+[1262.80 - 1267.80]  And I'm going to pick a threshold, which may depend on which branch I'm in.
+[1267.80 - 1268.80]  Okay.
+[1268.80 - 1272.44]  So notice there's only one feature left, but I'm allowed to pick different branches.
+[1272.44 - 1273.44]  Okay.
+[1273.80 - 1276.28]  I'll go into more examples of this later.
+[1276.28 - 1282.44]  And then I'm going to say, okay, now conditional on this feature, I'm going to choose another
+[1282.44 - 1283.44]  threshold.
+[1283.44 - 1287.04]  And then the leaves of this tree are going to be my classifier.
+[1287.04 - 1288.04]  Okay.
+[1288.04 - 1293.88]  I just label all the leaves of this tree by all the things that are left over.
+[1293.88 - 1296.76]  I maybe pick like the majority elements here.
+[1296.76 - 1299.76]  So what does this look like geometrically?
+[1299.76 - 1301.04]  Let me go through this.
+[1301.04 - 1306.64]  It's going to split the feature space into a bunch of rectangles.
+[1306.64 - 1307.64]  Okay.
+[1307.64 - 1309.32]  So here it's a continuous feature space.
+[1309.32 - 1314.32]  In general, there may be discrete aspects to the feature space as well.
+[1314.32 - 1320.88]  But to build some geometric intuition, there's going to be rectangles in a continuous feature
+[1320.88 - 1322.12]  space.
+[1322.12 - 1324.00]  So here, this is just the line.
+[1324.00 - 1330.96]  So the boundary between these two decision branches is the line x2 equals 0.7.
+[1330.96 - 1333.40]  That's this line right here.
+[1333.40 - 1334.40]  Okay.
+[1334.40 - 1340.04]  But I haven't told you how I picked these numbers or how low at all or low.
+[1340.04 - 1343.48]  I guess it's a single author paper, how low picked these branches.
+[1343.48 - 1345.00]  Okay.
+[1345.00 - 1347.72]  So we're going to guess these and you know how we're going to pick them.
+[1347.72 - 1351.64]  We're going to do some kind of search or gradient descent or something, right?
+[1351.64 - 1353.44]  There's not that many options.
+[1353.44 - 1354.44]  Okay.
+[1354.44 - 1356.56]  So there's some optimization that goes into choosing this.
+[1356.56 - 1359.32]  But for now, these are good guesses.
+[1359.32 - 1360.32]  Okay.
+[1360.36 - 1362.32]  So I'm going to pick this line right here.
+[1362.32 - 1367.80]  I'm going to say, well, that roughly manages to separate the ones from at least the
+[1367.80 - 1369.80]  threes, right?
+[1369.80 - 1371.32]  That's a pretty good job doing that.
+[1371.32 - 1374.64]  There's a few errors in my classification.
+[1374.64 - 1376.76]  Like there's a one here, here, and here.
+[1376.76 - 1378.88]  And I guess one there.
+[1378.88 - 1381.48]  But that threshold does a pretty good job.
+[1381.48 - 1385.60]  Maybe I really don't want to make mistakes on the threes, for example.
+[1385.60 - 1387.12]  Right?
+[1387.12 - 1388.60]  And then, okay, great.
+[1388.60 - 1393.84]  So now I can ask the question, is feature X2 greater than or less than 0.7?
+[1393.84 - 1399.48]  Well, if it's less than, then I'm going to go over here and apply a new criterion that's
+[1399.48 - 1402.80]  derived conditional on the first feature.
+[1402.80 - 1403.80]  Okay.
+[1403.80 - 1409.56]  And so in this case, I would look up here in this half of the plane.
+[1409.56 - 1412.76]  Sorry, this half of the plane, right?
+[1412.76 - 1416.40]  And I would say, okay, I'm going to draw another line.
+[1416.40 - 1418.56]  And if I'm on the left side of that, here's X1.
+[1418.56 - 1424.16]  And if I have X1 less than minus 1.4, I'm going to classify things to be two.
+[1424.16 - 1427.48]  Otherwise, I'm going to classify things to be three.
+[1427.48 - 1431.68]  On the other hand, if I'm above the line in X2, then I'm going to make, I'm going to
+[1431.68 - 1433.36]  choose a different threshold.
+[1433.36 - 1437.36]  I'm going to choose X1 less than minus 0.6.
+[1437.36 - 1438.36]  Okay?
+[1438.36 - 1439.36]  That's this line.
+[1439.36 - 1441.76]  It's really a half line, right?
+[1441.76 - 1446.60]  Because it's conditional on being in the greater than 0.7 branch.
+[1446.60 - 1447.60]  Right?
+[1447.60 - 1450.20]  And now I draw this line right here.
+[1450.20 - 1451.20]  Okay?
+[1451.20 - 1455.88]  And then I'm going to split into two and one conditional on that information.
+[1455.88 - 1457.88]  Okay?
+[1457.88 - 1462.40]  So this is the basic idea of a tree.
+[1462.40 - 1465.12]  It is not restricted to classification.
+[1465.12 - 1466.12]  Okay?
+[1466.12 - 1472.08]  So these are, I have a few figures in today's slides that I took as screenshots from the
+[1472.08 - 1477.56]  introduction to statistical learning textbook, which was one of the suggested textbooks.
+[1477.60 - 1484.32]  So you can find chapter eight in chapter eight, which I suggest that you read, has these
+[1484.32 - 1485.32]  figures.
+[1485.32 - 1494.48]  So here, this is like a data set that they use for describing like baseball or something
+[1494.48 - 1497.76]  where they're hitting and they're trying to predict their salary.
+[1497.76 - 1502.32]  And so there are various things that you might use to try to predict their salary or
+[1502.32 - 1505.00]  you know, so this is a regression, right?
+[1505.00 - 1509.36]  This is a prediction of a essentially continuous number, a salary.
+[1509.36 - 1513.04]  So you might ask, well, how many years have they played baseball in the major leagues?
+[1513.04 - 1516.84]  Is it less than four and a half years or is it greater than four and a half years?
+[1516.84 - 1521.24]  And then condition on that, if they've, if they've been in the major leagues for a long
+[1521.24 - 1524.16]  time, how many hits have they, have they got?
+[1524.16 - 1527.44]  Do they have fewer than this many hits or greater than this many hits?
+[1527.44 - 1529.64]  And so this starts to affect your salary.
+[1529.64 - 1531.60]  I'm not sure what units these are in.
+[1531.60 - 1534.92]  I didn't read it that closely.
+[1534.92 - 1540.00]  So yeah, so this is essentially predicting, you know, this might be some mean salary or
+[1540.00 - 1544.24]  median salary for classes of players, right?
+[1544.24 - 1547.28]  But effectively, you're doing some kind of regression when you do this because these
+[1547.28 - 1552.48]  are continuous outputs, not discrete labels, which is the fundamental distinction recall
+[1552.48 - 1557.48]  between regression and classification.
+[1557.48 - 1559.08]  Do trees always end up being full?
+[1559.08 - 1560.08]  No.
+[1560.08 - 1562.36]  So here's an example of a not completely full binary tree.
+[1562.36 - 1565.08]  So this was a complete binary tree.
+[1565.08 - 1570.40]  This is a incomplete binary tree, but I could have like more branching.
+[1570.40 - 1574.28]  I could have something that, you know, it goes like this, it doesn't have to be binary.
+[1574.28 - 1576.68]  I could have like three things, right?
+[1576.68 - 1578.16]  There's a lot of flexibility.
+[1578.16 - 1580.36]  Another question.
+[1580.36 - 1584.60]  Well, there's, there's a couple of ways that you could define a full tree.
+[1584.60 - 1590.32]  The typical way is I have the depth of the tree or the, or the height of the tree, right?
+[1590.32 - 1595.04]  Which is like, I started a root and I go down and then I go down and I have some branching
+[1595.04 - 1596.84]  ratio at each node.
+[1596.84 - 1598.08]  In this case, it's two.
+[1598.08 - 1599.08]  Right.
+[1599.08 - 1601.40]  So I add two nodes going down.
+[1601.40 - 1607.00]  Then at the very lowest layer, I'm going to have two of the K nodes if I've gone down
+[1607.00 - 1608.68]  K steps, right?
+[1608.68 - 1614.40]  And if every single one of those leaves is present, that's called a complete binary tree.
+[1614.40 - 1619.92]  If I start erasing some of these nodes, like let's say I erase that node, it would be
+[1619.92 - 1622.44]  incomplete.
+[1622.44 - 1630.56]  But there's another notion of, I forget what it's called.
+[1630.56 - 1633.88]  And I taught this in my algorithms class last semester, so it's embarrassing.
+[1633.88 - 1636.64]  There's a name for things where you sort of fill them up.
+[1636.64 - 1640.36]  Like you start here, then you go here, then you go here, and you do kind of like a breadth,
+[1640.36 - 1642.36]  first filling of a binary tree.
+[1642.36 - 1649.20]  But the total number of nodes isn't like a sum over powers of two, which is again a power
+[1649.20 - 1650.20]  of two minus one.
+[1650.20 - 1656.56]  Actually, if it's not a power of two minus one, then you're going to sort of stop early.
+[1656.56 - 1657.80]  But it didn't have to be that, right?
+[1657.80 - 1664.76]  Like I could add more leaves here, or maybe I have like three options here.
+[1664.76 - 1669.88]  This would be an incomplete tree, something that looked like that.
+[1669.88 - 1673.44]  So like the method's very flexible.
+[1673.44 - 1676.24]  And there are different strategies that you can use.
+[1676.24 - 1684.68]  I mean, I'll say this again, actually there's no, the one thing I can't overfit is like
+[1684.68 - 1690.36]  the number of times that I say, by experience, trade off in this class.
+[1690.36 - 1697.76]  So you know, I could make a tree that has as many leaves as there are data points here.
+[1697.76 - 1700.80]  Is that going to be a good model?
+[1700.80 - 1701.80]  No.
+[1701.80 - 1704.40]  No, that is not going to be a good model, right?
+[1704.40 - 1713.48]  So like these classifiers or these trees are very flexible, but like any model, they
+[1713.48 - 1717.60]  can be too flexible if you abuse the model.
+[1717.60 - 1721.20]  So don't abuse your model.
+[1721.20 - 1731.48]  And so historically, there were sort of two independent, there were two, this was like
+[1731.48 - 1737.04]  a polygenesis of these ideas.
+[1737.04 - 1741.32]  One more in the stats community and one more in the machine learning community.
+[1741.32 - 1745.44]  And so you will see sort of two, there are some slight differences.
+[1745.44 - 1748.80]  That's to be honest, I don't really appreciate.
+[1748.80 - 1755.28]  And although if you're in site kit learn, you can choose, there's like one little option
+[1755.28 - 1759.32]  that you can toggle to go from one of these to the other, but you will see people talk
+[1759.32 - 1766.56]  about cart or classification and regression trees and people talking about, I guess there's
+[1766.56 - 1771.24]  like there was a progression of these methods.
+[1771.24 - 1775.00]  There was a C3, C4, C4.5.
+[1775.00 - 1778.08]  I think there's a C5 now.
+[1778.08 - 1784.16]  I'm not like up to speed on what like the the best thing is, but like this class of methods
+[1784.16 - 1789.12]  here, you'll usually hear people talk about C4, C5, C4.5 was very popular.
+[1789.12 - 1793.20]  And so these are basically the same things.
+[1793.20 - 1798.48]  It should be relatively clear from context, but there are some slight differences.
+[1798.48 - 1802.16]  I think from the perspective of this course, like if you go on and take the next semester
+[1802.16 - 1805.92]  of this or you're doing research in this for a PhD or something, you're going to want
+[1805.92 - 1812.32]  to understand these differences, but at the level of this course, the survey course, you
+[1812.32 - 1816.44]  going to site kit learn and you change the, you toggle the thing and you can empirically
+[1816.44 - 1819.84]  just see if one of these two methods works better than the other.
+[1819.84 - 1823.28]  You can always read and learn more about them, but I personally haven't found a huge
+[1823.28 - 1825.00]  amount of difference.
+[1825.00 - 1827.04]  Okay.
+[1827.04 - 1832.64]  So what can trees do and also importantly, what can't they do?
+[1832.64 - 1834.32]  So I have a question.
+[1834.32 - 1846.40]  The which of the top two diagrams is a tree based classifier?
+[1846.40 - 1847.92]  Pop quiz.
+[1847.92 - 1848.92]  Yeah.
+[1848.92 - 1854.16]  Oh, sorry, sorry.
+[1854.16 - 1864.00]  Let me, yeah, the out of these top two, let's call this one A and this one B.
+[1864.00 - 1872.84]  Neither of them, both of them only A or only B. B is, B is a tree, tree based classifier.
+[1872.84 - 1873.84]  Why?
+[1873.84 - 1874.84]  Yes.
+[1874.84 - 1883.36]  Yeah, you're exactly right.
+[1883.36 - 1884.36]  You're exactly right.
+[1884.36 - 1889.84]  So she said it splits along lines is basically what she said.
+[1889.84 - 1890.84]  That's right.
+[1890.84 - 1894.24]  Maybe it's easier to just contrast it with why this one isn't.
+[1894.24 - 1895.24]  Okay.
+[1895.24 - 1897.24]  It isn't because of this region right here.
+[1897.24 - 1898.24]  Right.
+[1898.24 - 1899.24]  Let me draw it in.
+[1899.24 - 1900.04]  Let me color it in.
+[1900.04 - 1907.32]  So this region right here, right, is shaped like sort of like a backwards state of Pennsylvania.
+[1907.32 - 1911.48]  If you like, look at Pennsylvania in the mirror, that's sort of what it's shaped like.
+[1911.48 - 1919.48]  Like there's no way to get this from the definitions that I gave or suggested.
+[1919.48 - 1920.48]  Right.
+[1920.48 - 1923.84]  So this is with this one, every time I split the feature space.
+[1923.84 - 1924.84]  Right.
+[1924.84 - 1931.48]  So here I've split whatever this X1 feature space is into some thresholds.
+[1931.48 - 1932.48]  Right.
+[1932.48 - 1935.80]  So X1, I maybe had some decisions that I could make.
+[1935.80 - 1939.24]  You're either less than T1 or greater than T3.
+[1939.24 - 1940.24]  Right.
+[1940.24 - 1947.96]  So that's the first feature is, or that's the first node, the root in my classification
+[1947.96 - 1948.96]  tree.
+[1948.96 - 1951.68]  Is X1 less than T1?
+[1951.68 - 1954.00]  Is it between T1 and T3?
+[1954.00 - 1955.52]  Or is it greater than T3?
+[1955.52 - 1957.84]  That's like a ternary choice.
+[1957.84 - 1963.28]  So that tree is going to look something like this where I label those things as less than
+[1963.28 - 1969.20]  or equal to T1, greater than or equal to T3, and then the rest.
+[1969.20 - 1970.44]  Okay.
+[1970.44 - 1974.64]  And then I just take the entire feature space.
+[1974.64 - 1976.72]  If I take this branch, like that's it, that whole thing.
+[1976.72 - 1979.76]  I say, oh yeah, that's just R3.
+[1979.76 - 1981.96]  But over here, I'm going to branch.
+[1981.96 - 1982.96]  Right.
+[1982.96 - 1983.96]  And what I'm going to branch?
+[1983.96 - 1986.20]  Well, I'm going to branch on T2.
+[1986.20 - 1989.88]  Am I less than or equal to T2 or greater than or equal to T2?
+[1989.88 - 1991.52]  Over here, I'm going to branch on T4.
+[1991.52 - 1995.00]  Am I less than T4 or greater than T4?
+[1995.00 - 1996.00]  Okay.
+[1996.00 - 1997.68]  And those are on X2.
+[1997.68 - 2000.16]  Sorry, this is getting a little crowded.
+[2000.16 - 2001.16]  X2.
+[2001.16 - 2006.04]  The X2 feature.
+[2006.04 - 2008.32]  Okay.
+[2008.32 - 2014.32]  Now I should say in higher dimensional spaces, it's going to get a little wonky.
+[2014.32 - 2015.56]  Okay.
+[2015.56 - 2020.44]  So I asked you a simple question because actually this guy is also a tree.
+[2020.44 - 2022.56]  I mean, this guy, Luke was right.
+[2022.56 - 2024.64]  This is also a tree.
+[2024.64 - 2029.08]  And this is the tree for this thing here.
+[2029.08 - 2030.08]  I think is it?
+[2030.44 - 2031.44]  Yeah, I think so.
+[2031.44 - 2032.44]  R1, is it?
+[2032.44 - 2034.44]  Yeah, I think it is.
+[2034.44 - 2041.16]  If I had a third dimension in my feature space, okay, then I don't have to have.
+[2041.16 - 2042.16]  This is key.
+[2042.16 - 2043.56]  This is crucial.
+[2043.56 - 2047.96]  I don't have to have the same node at the second depth.
+[2047.96 - 2048.96]  Okay.
+[2048.96 - 2059.36]  So like, let me, let me, let me, like add a page with the same blank content just below.
+[2059.36 - 2060.36]  Okay.
+[2060.36 - 2063.92]  So what am I trying to say?
+[2063.92 - 2067.36]  So here I have three features, basically.
+[2067.36 - 2070.44]  I could start out with some feature X1.
+[2070.44 - 2073.24]  I decide I'm going to start by conditioning on X1.
+[2073.24 - 2075.56]  And we'll talk about, you know, why would I choose X1?
+[2075.56 - 2076.76]  We'll talk about that in a minute.
+[2076.76 - 2078.56]  So I choose X1.
+[2078.56 - 2081.96]  And then I'm like, okay, I have some threshold on X1.
+[2081.96 - 2083.84]  And maybe it's, maybe it's just binary, right?
+[2083.84 - 2087.92]  I decide either, you know, maybe it's, maybe it's even discrete.
+[2087.92 - 2090.60]  So I say X1 is either zero or one.
+[2090.60 - 2092.12]  And if it's zero, I'm going to do something.
+[2092.12 - 2093.80]  And if it's one, I'll do something else.
+[2093.80 - 2096.16]  Great.
+[2096.16 - 2097.56]  But I have lots of other features.
+[2097.56 - 2103.92]  I might choose X3 for the next thing that I want to condition on.
+[2103.92 - 2108.36]  Or I might choose, you know, X7 over here.
+[2108.36 - 2110.04]  Okay.
+[2110.04 - 2115.56]  So once I've conditioned on X1, the subtrees never have to see X1 again.
+[2116.40 - 2117.96]  The subtrees never see X1 again.
+[2117.96 - 2119.24]  It's gone.
+[2119.24 - 2120.20]  Okay.
+[2120.20 - 2121.88]  But with X3, right?
+[2121.88 - 2124.36]  Like I might say, oh, yeah, I'm going to do this.
+[2124.36 - 2126.52]  And then, you know, there's like an X4.
+[2126.52 - 2129.64]  But I could choose X7 down here later.
+[2129.64 - 2130.48]  Right?
+[2130.48 - 2132.04]  I could, right?
+[2133.16 - 2134.00]  Same over here.
+[2134.00 - 2135.84]  I might revisit X3 or I might not.
+[2135.84 - 2138.48]  It could be overfitting for me to use all my features.
+[2138.48 - 2140.96]  If I go all the way down, I don't know.
+[2140.96 - 2141.80]  Right?
+[2142.80 - 2146.44]  So I don't, as I go sort of laterally after one decision,
+[2146.44 - 2152.96]  condition on one feature, I do not need to keep the same second feature
+[2152.96 - 2155.56]  that I use for conditioning.
+[2155.56 - 2156.40]  Okay.
+[2156.40 - 2159.92]  So I could do separate optimizations for each of these branches.
+[2159.92 - 2163.40]  So I'm going to have the subset of the data, right?
+[2163.40 - 2168.64]  I mean, maybe I should, actually, I'll come back to this point when I show,
+[2168.64 - 2174.32]  I'll show a toy dataset in a minute and I will come back to this point.
+[2174.32 - 2175.32]  Okay.
+[2175.32 - 2176.56]  So these are things.
+[2176.56 - 2181.68]  So this is an example over here of what a tree cannot do.
+[2181.68 - 2183.28]  Okay.
+[2183.28 - 2188.84]  And here is a contrast between what trees can and can't do relative to what linear
+[2188.84 - 2192.16]  classifiers can and cannot do.
+[2192.16 - 2193.16]  Okay.
+[2193.16 - 2197.28]  So what's happening here?
+[2197.28 - 2205.60]  So here, there's a classification, green and yellow, with a very clear linear relationship
+[2205.60 - 2209.60]  and I will just learn that relationship, right?
+[2209.60 - 2214.04]  Like if I'm sampling green points and yellow points, I will eventually just learn exactly
+[2214.04 - 2218.84]  this line and I will not make any errors if this is the true underlying relationship
+[2218.84 - 2219.84]  on these data.
+[2219.84 - 2221.48]  Sorry, there's a question.
+[2221.48 - 2227.24]  Essentially in the multi-dimensional feature space, a child nodes feature of focus does
+[2227.36 - 2233.20]  not need to be consistent with the features of focus among other child nodes in the same
+[2233.20 - 2234.44]  layer.
+[2234.44 - 2236.48]  Yeah, I think that's true.
+[2236.48 - 2242.64]  I think once you condition out some parent node or antecedent node, that node doesn't
+[2242.64 - 2248.60]  appear again further down, but you don't necessarily have to choose the same child.
+[2248.60 - 2252.28]  Like you don't have to have consistent children of the same parent.
+[2252.28 - 2256.28]  In fact, there are many cases where you don't want to do that.
+[2256.28 - 2257.28]  That's the point.
+[2257.28 - 2258.28]  Yeah, question.
+[2258.28 - 2267.00]  Is it kind of like search theory where to put the same classifier twice?
+[2267.00 - 2268.00]  You're good.
+[2268.00 - 2269.68]  And actually we saw that.
+[2269.68 - 2272.16]  We saw that in the very first example.
+[2272.16 - 2277.72]  We saw that there were two different paths for me to get to the two number, right?
+[2277.72 - 2285.76]  So the first one is if x is x2 is small and x1 is small, then I'm likely to be two.
+[2285.76 - 2292.28]  But if x2 is big, then it's x1 that's small that makes it more likely to be two.
+[2292.28 - 2296.68]  So here I can have more than one class and lots of leaves.
+[2296.68 - 2298.48]  That's fine.
+[2298.48 - 2302.88]  These are great questions.
+[2302.88 - 2307.60]  Let's look at this to understand the capabilities or pathologies.
+[2307.60 - 2310.12]  This one is another example.
+[2310.12 - 2315.64]  This one has like no error as a linear classification model.
+[2315.64 - 2326.00]  So a linear classifier, like a linear binary logistic classifier would get zero error on
+[2326.00 - 2328.76]  this eventually.
+[2328.76 - 2334.28]  This one, the tree would make zero error, but the way that it does it explicitly requires
+[2334.28 - 2335.60]  at least three leaves.
+[2335.60 - 2336.60]  Right?
+[2336.60 - 2340.16]  So the leaf that's going to be here, and then I'm going to have two leaves.
+[2340.16 - 2343.80]  So the cuts here would be like, is x1 less than one?
+[2343.80 - 2344.80]  Yes.
+[2344.80 - 2346.64]  Okay, cool.
+[2346.64 - 2353.32]  If it's greater than one, then is x2 greater than one or less than one?
+[2353.32 - 2358.04]  So I cut here and then there's an immediate answer if the answer is less than.
+[2358.04 - 2360.16]  I would just declare green.
+[2360.16 - 2364.80]  If it's greater, while I still have some more thinking to do, is it is x2, the second
+[2364.80 - 2367.28]  feature less than one or greater than one?
+[2367.28 - 2374.44]  And then if it's greater than one, I return green again, or I return yellow.
+[2374.44 - 2375.72]  Now where does it fail?
+[2375.72 - 2379.00]  That's these off diagonal ones.
+[2379.00 - 2385.32]  So here, on this square example, no linear classifier is going to make zero error.
+[2385.32 - 2386.32]  Okay?
+[2386.32 - 2390.16]  I mean, we saw lots of examples of that, but this is one where a tree does it perfectly,
+[2390.16 - 2394.24]  whereas some of the others, it would be kind of hard to make a good tree.
+[2394.28 - 2398.64]  So here's one where a tree works perfectly, but a linear classifier fails.
+[2398.64 - 2404.48]  And here's one where a tree with bounded depth is going to make some error inevitably.
+[2404.48 - 2405.48]  Right?
+[2405.48 - 2408.44]  So somebody's going to raise their hand and say, well, but couldn't you just add more
+[2408.44 - 2416.12]  leaves and then just kind of like, you know, do something like this and that.
+[2416.12 - 2420.84]  And then like, I mean, it starts to look like the pictures from elementary calculus where
+[2420.84 - 2425.84]  they're like, you know, the area under this curve and you use like the triangle rule.
+[2425.84 - 2426.84]  Right?
+[2426.84 - 2431.24]  And then you just like approximate it like this and then you subdivide it and do that.
+[2431.24 - 2432.24]  Right?
+[2432.24 - 2433.24]  Yeah, yeah.
+[2433.24 - 2434.24]  You could do that.
+[2434.24 - 2438.24]  You could use, you know, the remon sum looking thing.
+[2438.24 - 2442.04]  I'm like, build your classifier that way.
+[2442.04 - 2446.64]  But you probably don't want to do that, right?
+[2446.64 - 2447.64]  Okay?
+[2448.64 - 2455.64]  You know, this is an example where if you were using a score to try to find a parsimonious model,
+[2455.64 - 2457.64]  a model with few parameters.
+[2458.64 - 2460.84]  And you tried both of these ideas.
+[2460.84 - 2465.84]  You would come away with this one saying, oh, yeah, this is just clearly inferior as a model.
+[2465.84 - 2468.44]  I might be able to get a similar error rate.
+[2468.44 - 2471.84]  Like, you know, let me even, let me even put a little wiggle on this line.
+[2471.84 - 2473.64]  So it's not perfectly linear.
+[2473.64 - 2474.64]  Right?
+[2474.64 - 2478.84]  You would get a similar error rate, but it's by using a tree with like a thousand leaves
+[2478.84 - 2479.84]  or something.
+[2479.84 - 2481.24]  That's, that's nonsense.
+[2481.24 - 2483.44]  I can get the same thing with a one parameter model.
+[2483.44 - 2484.84]  Come on, which one are you going to use?
+[2484.84 - 2485.84]  Right?
+[2485.84 - 2486.84]  Occam's razor.
+[2486.84 - 2487.84]  You use the simple model.
+[2487.84 - 2488.84]  Okay?
+[2488.84 - 2494.64]  It's much more likely that you'll be able to perturb this simple model in a way that continues
+[2494.64 - 2499.04]  to generalize than it is this model with a thousand things.
+[2499.04 - 2501.64]  Now, the caveat is like double descent or something.
+[2501.64 - 2505.84]  If you're running this meta with petabytes of data, okay?
+[2505.84 - 2508.84]  You know, maybe you should take the more complicated model, but that's not the typical
+[2508.84 - 2514.04]  use case that you find yourself in, especially not, you know, when you're first getting your
+[2514.04 - 2515.24]  feet wet on a data set.
+[2515.24 - 2518.24]  Yeah, there's a question over here, and then there's one in the chat.
+[2518.24 - 2519.24]  Sure.
+[2519.24 - 2520.24]  Okay.
+[2520.24 - 2521.24]  Okay.
+[2521.24 - 2522.24]  One, two, three.
+[2522.24 - 2523.24]  How many of you want to do that?
+[2523.24 - 2524.24]  They always go down to the bottom.
+[2524.24 - 2525.24]  Three.
+[2525.24 - 2526.24]  One of the things also.
+[2526.24 - 2544.24]  Would they, uh, well, um, it's more complicated because you have half spaces in higher
+[2544.24 - 2545.24]  dimensions, right?
+[2545.24 - 2549.88]  So like in a three-dimensional space, you draw a hyperplane like this, and then you would
+[2549.88 - 2554.80]  draw a hyperplane in some other direction, uh, like to, to view it properly, you would
+[2554.80 - 2557.92]  need like a four-dimensional space, right?
+[2557.92 - 2569.08]  You would need like, yeah, it's, I guess, no, I mean, it's sad that we really can only
+[2569.08 - 2570.88]  understand.
+[2570.88 - 2575.92]  Really we can understand two dimensions and we have some intuition about three, but that's
+[2575.92 - 2576.92]  it.
+[2576.92 - 2577.92]  Kind of sucks.
+[2578.48 - 2579.48]  Okay.
+[2579.48 - 2582.68]  And then there was a question online in what instances would you know when to use linear
+[2582.68 - 2584.28]  models versus trees?
+[2584.28 - 2588.20]  Well, if there are only two features, you can just plot it.
+[2588.20 - 2593.48]  But most data sets have more than two features or you know that by creating some extra features,
+[2593.48 - 2598.40]  you might be able to tease out extra, uh, understanding from your data set.
+[2598.40 - 2602.72]  In that case, you have to rely on these metrics, right?
+[2602.72 - 2607.96]  So you, you just have to say, you know, what do my metrics tell me?
+[2607.96 - 2610.48]  And I am concerned about overfitting.
+[2610.48 - 2612.04]  So I can always game a metric.
+[2612.04 - 2613.68]  So you have to be wary of that.
+[2613.68 - 2614.68]  Uh, sorry.
+[2614.68 - 2618.12]  The second part of the question is, are there cases when I can observe data and immediately
+[2618.12 - 2619.56]  know which model to use?
+[2619.56 - 2626.20]  Um, yeah, but usually these are fairly low dimensional examples or ones where, um, like
+[2626.20 - 2631.56]  I've seen it in the context of physics before where there's some kind of clear physical
+[2631.60 - 2638.40]  reason why something should have one behavior or another.
+[2638.40 - 2644.52]  Um, if you have some sort of side information, maybe, or if it's a very low dimensional
+[2644.52 - 2649.20]  feature space, you can also do, we're going to talk at some point about PCA.
+[2649.20 - 2655.08]  You can try to find in a higher dimensional space a small low dimensional feature set
+[2655.08 - 2659.76]  that nonetheless captures aspects of a higher dimensional data set.
+[2660.32 - 2660.76]  Right.
+[2660.76 - 2662.88]  So there's something called dimensional reduction, right?
+[2662.88 - 2664.28]  There's this amazing theorem.
+[2664.28 - 2669.04]  This is like one of my favorite theorems, uh, the Johnson Lindensstrauss theorem.
+[2669.04 - 2670.44]  It's a banger.
+[2670.44 - 2674.24]  You basically can take like this really high dimensional data set and compress it down log
+[2674.24 - 2679.16]  rhythmically from the original dimensional size with a very, very low distortion of the
+[2679.16 - 2681.76]  pairwise, you could be in distance between all the points.
+[2681.76 - 2686.20]  So if you're trying to compare something that uses like point wise information about, about
+[2686.20 - 2693.20]  data, um, and you're, you've got like a, uh, 10 to the 30 dimensional feature space
+[2693.20 - 2697.44]  or something, you can bring that down to a 30 dimensional data space and only preserve,
+[2697.44 - 2701.04]  uh, and you almost preserve the pairwise distances between the points.
+[2701.04 - 2702.88]  Psh, isn't that insane?
+[2702.88 - 2706.52]  It's very high ultra high dimensional spaces are very counter intuitive.
+[2706.52 - 2710.44]  So there's actually a lot of things you can do to try to make it more intuitive by pulling
+[2710.44 - 2713.44]  it down and dimension, uh, but we haven't gotten there yet.
+[2713.44 - 2718.04]  So the shortest answer is you just don't know you have to try, you have to rely on these
+[2718.04 - 2723.24]  metrics or scores for classification, rely on this building a narrative so that your
+[2723.24 - 2728.40]  metrics are self consistent and you have to just check am I deluding myself or not?
+[2728.40 - 2729.40]  Okay?
+[2729.40 - 2737.20]  These are great, great questions.
+[2737.20 - 2739.76]  What are the, what's the, what's the space that you're thinking about?
+[2739.76 - 2747.24]  Like the x-axis is a feature and the y-axis is, so there's only one feature.
+[2747.24 - 2753.56]  So if I have one feature is x and one feature is y and it's shaped like a bell curve, what
+[2753.56 - 2758.48]  are you trying to classify?
+[2758.48 - 2763.92]  I think, I think, yeah, okay, I think, yeah, so I mean, yeah, you might want to say am
+[2763.92 - 2766.00]  I an outlier or not?
+[2766.00 - 2769.32]  Uh, then you would probably have to split like this, right?
+[2769.32 - 2780.00]  You'd have to say, well, um, am I, is, is x between these extremes or not, right?
+[2780.00 - 2782.84]  And then if it is, then it's sort of a typical thing.
+[2782.84 - 2787.44]  And if it's not, then maybe you flag for some human to, to check, right?
+[2787.44 - 2792.56]  Like there might be lots of data sets like this where you say, you know, is this behavior
+[2792.56 - 2797.48]  following some normal distribution or is it some weird at the tail end of a curve outlier
+[2797.48 - 2802.08]  thing that requires a special human intervention?
+[2802.08 - 2806.32]  Then you would flag that in some workflow.
+[2806.32 - 2807.32]  Okay.
+[2807.32 - 2811.40]  Okay, moving on.
+[2811.40 - 2812.36]  So this is a data set.
+[2812.36 - 2815.84]  This is from the Ross, Ross Quillen's book.
+[2815.84 - 2817.68]  This is a data set in his book.
+[2817.68 - 2819.00]  What's the name of the book again?
+[2819.00 - 2820.68]  Like programs for machine learning.
+[2820.68 - 2821.68]  Sorry.
+[2821.68 - 2823.96]  Uh, yeah.
+[2823.96 - 2825.12]  So play tennis.
+[2825.12 - 2827.68]  So should I play tennis or not, right?
+[2827.68 - 2830.00]  And so these are all categorical, right?
+[2830.00 - 2834.64]  So maybe I mean, temperature, we don't think of his categorical, but for the purposes of
+[2834.64 - 2838.92]  this demonstration, I've thresholded the temperatures.
+[2838.92 - 2840.12]  Ross Quillen is Australian.
+[2840.12 - 2842.28]  So there's only two temperatures in Australia.
+[2842.28 - 2846.84]  There's mild and hot to, to a good approximation.
+[2846.84 - 2849.28]  So, uh, so we're going to threshold on mild and hot.
+[2849.28 - 2850.28]  There is no cold.
+[2850.28 - 2851.28]  That's not quite true.
+[2851.28 - 2853.64]  I think it gets pretty cold in Tasmania.
+[2853.64 - 2860.40]  But um, or even parts of Victoria.
+[2860.40 - 2861.40]  So yeah.
+[2861.40 - 2864.08]  So you know, he wants to know, should I go out and play tennis or not?
+[2864.08 - 2865.08]  Right?
+[2865.08 - 2866.48]  So that's this column.
+[2866.48 - 2867.96]  And these are my features.
+[2867.96 - 2869.28]  Okay.
+[2869.28 - 2872.24]  So, uh, so what we're going to do, how am I doing on time?
+[2872.24 - 2876.52]  A little low on time, but I think that's probably okay.
+[2876.52 - 2880.64]  So I'm going to look at these features and I'm going to try to split these data to try
+[2880.64 - 2884.80]  to help me understand whether or not I should play tennis.
+[2884.80 - 2885.80]  Okay.
+[2885.80 - 2891.60]  Does anybody have any suggestions about what I should condition on to help me predict?
+[2891.60 - 2892.88]  Like, what are some patterns?
+[2892.88 - 2896.04]  Let's just stare at this for a minute to build some intuition.
+[2896.04 - 2899.68]  And then I'd like somebody to, uh, you know, stick your neck out, be brave.
+[2899.68 - 2904.00]  Tell me, what, what would you suggest I should use to condition on for whether or not
+[2904.00 - 2905.00]  I should play tennis?
+[2905.00 - 2907.00]  Yeah.
+[2907.00 - 2908.00]  Hot temperature.
+[2908.00 - 2923.60]  What, what do you suggest as a, as a concrete, um, yeah, if it's hot, then you do not play
+[2923.60 - 2924.60]  tennis.
+[2924.60 - 2927.04]  Like hot in Australia is no joke, right?
+[2927.04 - 2932.24]  It's, you know, I think in the center of the continent, it's like 118 or something, right?
+[2932.24 - 2933.40]  So yeah, it is hot.
+[2933.40 - 2935.44]  You don't play tennis.
+[2935.44 - 2941.36]  Um, but if it's not hot, okay, so I mean, I guess here, there is a sort of third category
+[2941.36 - 2942.36]  here.
+[2942.36 - 2943.88]  I guess now that I look more carefully at this, right?
+[2943.88 - 2950.28]  There's mild and I guess if it's not mild, then, uh, then maybe it's cold, right?
+[2950.28 - 2953.08]  Um, so, okay, implicitly, there's three.
+[2953.08 - 2954.08]  Yeah.
+[2954.08 - 2955.08]  Okay.
+[2955.08 - 2956.08]  Somebody else is going to say wins.
+[2956.08 - 2957.60]  I'm going to get back to you in a second, right?
+[2957.60 - 2961.00]  So if it's, if it's hot, then the answer is no.
+[2961.00 - 2962.00]  Don't play tennis.
+[2962.00 - 2965.40]  Um, but it, but then you condition on that and maybe you have to pick another feature.
+[2965.76 - 2967.36]  So somebody said wins.
+[2967.36 - 2968.36]  Okay.
+[2968.36 - 2970.20]  Uh, can you unmute yourself, Ethan?
+[2972.20 - 2973.64]  To tell me what, what you would do?
+[2975.24 - 2982.04]  Um, yeah, I mean, I'd probably divide it into like divide the feature space or whatever
+[2982.04 - 2986.32]  the square rectangle space is called into weak and strong.
+[2986.32 - 2993.40]  We can strong, we like a large correlation between win strength and the, uh, result
+[2993.40 - 2995.40]  right, or target and yes and no.
+[2995.40 - 2996.40]  Yeah.
+[2996.40 - 3000.96]  So right here, we can see more, uh, things like weak, weak, weak, weak.
+[3000.96 - 3003.52]  So if the wind is weak, he's playing, right?
+[3003.52 - 3006.00]  So that seems like a really good second choice.
+[3006.00 - 3007.36]  So I've got one.
+[3007.36 - 3008.84]  Here's what I'm going to do.
+[3008.84 - 3011.44]  I'm going to choose the day.
+[3011.44 - 3012.44]  Okay.
+[3012.44 - 3018.48]  And if the day is one, two, five or ten, I'm not going to play tennis.
+[3018.48 - 3023.28]  And if the day is three, four, six, seven, eight or nine, then I am going to play tennis.
+[3023.28 - 3025.28]  What's wrong with this?
+[3025.28 - 3030.04]  Yeah, it will not generalize.
+[3030.04 - 3031.04]  That's right.
+[3031.04 - 3034.08]  So there may be features that are just noise for these things.
+[3034.08 - 3035.08]  Okay.
+[3035.08 - 3037.92]  There may be features that are just noise for these things.
+[3037.92 - 3042.64]  And you have to be diligent when you think about these trees, okay?
+[3042.64 - 3046.72]  Or you need to have a process which selects these features, which guards against that.
+[3046.72 - 3049.04]  Okay.
+[3049.04 - 3051.84]  So here's an example tree that I could use.
+[3051.84 - 3052.84]  So indeed.
+[3052.88 - 3054.32]  The temperature is hot.
+[3054.32 - 3057.92]  You make no error, at least on the training set here that we've seen.
+[3057.92 - 3059.76]  You just don't play tennis.
+[3059.76 - 3060.76]  Okay.
+[3060.76 - 3063.20]  If it's not hot, there may be winds.
+[3063.20 - 3065.72]  There may be, it could be sunny or rainy.
+[3065.72 - 3068.40]  It could be mild or not mild.
+[3068.40 - 3071.32]  I guess that doesn't bother him so much.
+[3071.32 - 3073.92]  So yeah, winds, if the winds are weak, then you definitely play tennis.
+[3073.92 - 3076.40]  If it's strong, you might have some more work to do.
+[3076.40 - 3077.40]  And you know, it's okay.
+[3077.40 - 3082.04]  I didn't actually run this to see what the error is on this training set.
+[3082.04 - 3087.68]  Or if we've perfectly classified all the points from this, right?
+[3087.68 - 3092.04]  But so yeah, so you can, this is an example where you can get a sense in a much higher-dimensional
+[3092.04 - 3093.48]  feature space.
+[3093.48 - 3097.36]  Maybe you're starting to build an intuition for what it takes to grab one of these features
+[3097.36 - 3100.24]  and say, ah, that's a relevant feature.
+[3100.24 - 3101.24]  Okay.
+[3101.24 - 3107.48]  So I'm going to be more precise about that in the coming slides.
+[3107.48 - 3111.84]  So what you do, one way to do this, I'll be more precise as we go.
+[3112.32 - 3117.76]  Is basically you go through the features and you consider different branching possibilities.
+[3117.76 - 3118.76]  Okay.
+[3118.76 - 3122.64]  And so then you consider, I mean, we start at the root and then you grow up from the root,
+[3122.64 - 3125.40]  you get like a stump that comes from the root.
+[3125.40 - 3128.08]  So I have some feature, X1.
+[3128.08 - 3133.32]  And then I could consider, I could branch on X2 or I could branch on X3 and so on.
+[3133.32 - 3135.16]  I choose some feature.
+[3135.20 - 3142.28]  I evaluate each of these tree stumps for their ability to distinguish these outcomes reliably.
+[3142.28 - 3143.52]  Okay.
+[3143.52 - 3148.72]  And then I'm going to do something because it's simple, not because it's optimal, but
+[3148.72 - 3150.12]  because it's simple.
+[3150.12 - 3154.68]  I'm going to greedily choose the branching attribute.
+[3154.68 - 3159.16]  Who here can remember the definition of a greedy algorithm from algorithms?
+[3159.16 - 3163.16]  Sorry, say again.
+[3163.76 - 3165.60]  Sorry, say again.
+[3166.60 - 3169.64]  No, not necessarily Luke.
+[3169.64 - 3174.32]  You say like make the most progress with the goal in one step.
+[3174.32 - 3175.32]  Yeah, that's right.
+[3175.32 - 3179.08]  So you just, whatever's in front of you, you look at a bunch of local choices and
+[3179.08 - 3183.04]  you pick the one that makes the most progress on some, by some metric.
+[3183.04 - 3187.64]  So you just gobble up whatever's the strongest candidate for a local choice.
+[3187.64 - 3189.64]  So I'm not looking three features ahead.
+[3189.64 - 3193.08]  I'm looking one feature ahead and I'm just going to choose one feature at a time
+[3193.08 - 3200.20]  and just whichever one best discriminates between these different options, right?
+[3200.20 - 3203.32]  Isolates these things optimally in some sense.
+[3203.32 - 3206.56]  I'm going to choose that and then I'm going to do it recursively.
+[3206.56 - 3209.24]  Okay, so this is one strategy.
+[3209.24 - 3210.72]  Okay.
+[3210.72 - 3213.68]  So let's be more precise about what makes a good branch.
+[3213.68 - 3218.92]  So a good branch is one where one value, for one value, we get all instances as,
+[3218.92 - 3220.44]  let's say positive.
+[3220.44 - 3223.88]  And for the other value, we get all instances as negative.
+[3223.88 - 3226.48]  That would be ideal, right?
+[3226.48 - 3229.96]  So we'd like to try to get as close to that as we can.
+[3229.96 - 3235.04]  An attribute would be poor if it doesn't provide any discrimination, right?
+[3235.04 - 3238.28]  If the attribute is immaterial to the decision, right?
+[3238.28 - 3247.00]  If it's not splitting things or splitting classes up sort of where we get good discrimination
+[3247.00 - 3249.96]  between positive and negative outcomes, say, right?
+[3249.96 - 3255.64]  Or for every value, we retain a similar split of positive and negative instances.
+[3255.64 - 3257.12]  Okay.
+[3257.12 - 3260.32]  So how might we measure this?
+[3260.32 - 3261.32]  Okay.
+[3261.32 - 3265.32]  So let's introduce, let's try to be quantitative about this.
+[3265.32 - 3270.56]  So what we're going to do is introduce a function called entropy.
+[3270.56 - 3278.72]  I might lapse into calling this S, but I want to try to call it E for entropy.
+[3280.52 - 3284.80]  But usually whenever I've had to write entropy, I've always had to use S.
+[3284.80 - 3288.04]  And so it's a habit that I've learned over many years.
+[3288.04 - 3291.16]  If I switch and call it S, I apologize, I'll try to call it E.
+[3292.44 - 3293.28]  Okay.
+[3293.28 - 3296.32]  So this is the definition of the entropy at node T.
+[3297.44 - 3303.76]  So I'm conditioning, not just on T, but on T and all the other things that came before it.
+[3303.76 - 3304.76]  Okay.
+[3304.76 - 3308.16]  So I've conditioned already down to get down to node T.
+[3308.16 - 3312.32]  Now the data set conditioned on that is a subset of the data, right?
+[3312.32 - 3314.44]  Going back to the trees, right?
+[3314.44 - 3321.64]  After I conditioned on not hot, I crossed out all the rows with hot on them.
+[3321.64 - 3324.76]  Now I have a new distribution conditioned on not hot.
+[3324.76 - 3328.04]  And then if I, what was it, wind?
+[3328.04 - 3332.36]  If I conditioned on weak, or I would say I conditioned on strong, right?
+[3332.36 - 3337.60]  Then I crossed out all the rows with weak and I'm left with another subset of the data.
+[3337.60 - 3342.04]  And all the relative frequencies of all these classified points changes again.
+[3342.04 - 3343.04]  Okay.
+[3343.04 - 3345.04]  So I'm conditioning on all these subsets as I sort of move through the data.
+[3346.24 - 3351.12]  So I have the conditional probability, I guess I've been calling it PR for probability.
+[3351.12 - 3352.88]  Or well, I've been switching, sorry.
+[3353.96 - 3359.04]  And then I multiply it by the log base two of that same probability.
+[3362.44 - 3362.96]  Okay.
+[3362.96 - 3365.52]  And then I sum over all all data J.
+[3366.64 - 3367.16]  Okay.
+[3367.76 - 3370.40]  Or the probabilities of all the different classes J, right?
+[3370.40 - 3373.44]  Which I can estimate from the empirical frequencies that I have in my data.
+[3374.84 - 3375.08]  All right.
+[3375.08 - 3381.76]  So the probability of datum J is just the fraction of times that J appears in my training set.
+[3382.80 - 3390.16]  The probability of J conditioned on T is when I keep only the data sets where the features have T in them.
+[3391.48 - 3393.56]  What's the fraction that has J?
+[3394.32 - 3394.92]  Okay.
+[3394.92 - 3395.68]  That's what those things are.
+[3395.68 - 3396.88]  I'm going to do an example in a minute.
+[3398.60 - 3404.08]  So this measures the homogeneity, homogeneity, sorry, of a node.
+[3405.52 - 3412.32]  It's maximized when all of the records across are equally distributed among all the classes.
+[3412.88 - 3413.28]  Okay.
+[3413.28 - 3416.80]  So this is a measure of like noise.
+[3416.80 - 3419.28]  High entropy is high noise or disorder.
+[3419.28 - 3420.64]  You can think of entropy as disorder.
+[3421.36 - 3424.40]  The minimum is zero when there is no disorder.
+[3424.40 - 3424.68]  Okay.
+[3424.68 - 3428.76]  Sometimes called pure or the most information that you have.
+[3428.76 - 3433.56]  You have maximal information if there's no disorder disorder or something that you don't know something about.
+[3434.12 - 3434.60]  Okay.
+[3434.60 - 3439.56]  So that's entropy, extremely important function, extremely important concept.
+[3439.56 - 3441.72]  It comes up in many different places.
+[3441.72 - 3445.44]  Information theory, communication, statistical physics,
+[3449.04 - 3451.52]  tree based classifiers, and so on.
+[3452.52 - 3452.76]  Okay.
+[3452.76 - 3454.16]  So how do we calculate the entropy?
+[3454.68 - 3455.88]  So we have this formula.
+[3455.88 - 3457.24]  Let's do a couple examples.
+[3457.24 - 3462.84]  So let's say I have class C1 and class C2 in the counts are zero and six.
+[3464.12 - 3465.96]  I'm not going to condition on anything.
+[3465.96 - 3470.36]  If I, this is, these are the classes that remain after I've deleted all the rows
+[3470.36 - 3472.20]  that are inconsistent with the label T.
+[3472.92 - 3473.24]  Right?
+[3473.24 - 3474.92]  So I go through, I'm conditioning on T.
+[3475.56 - 3477.00]  T could be a few different attributes.
+[3477.00 - 3482.36]  It could be not hot and strong wind and some other thing.
+[3482.36 - 3482.60]  Right?
+[3483.24 - 3484.36]  So I've conditioned on all that.
+[3484.36 - 3486.04]  I now have a subset of the rows of my data.
+[3486.76 - 3490.76]  And there's two classes left in six total counts and then you're distributed in this way.
+[3491.40 - 3497.56]  So the relative probability of class one given T is zero.
+[3497.56 - 3500.12]  There's zero class ones out of six.
+[3500.12 - 3500.68]  That's zero.
+[3501.32 - 3507.56]  The probability of class two is six out of six is one.
+[3507.88 - 3511.88]  So the entropy is going to be negative.
+[3511.88 - 3513.08]  Why is this negative sign here?
+[3513.08 - 3519.56]  Because probability of a number that's less than one is a negative number.
+[3519.56 - 3520.04]  Right?
+[3522.36 - 3526.28]  So this is going to make the entropy a positive quantity by having that minus sign in front.
+[3527.00 - 3529.96]  So I take, I sum over the different classes.
+[3529.96 - 3530.20]  Right?
+[3530.20 - 3537.08]  So zero log base two of zero minus one log base two of one.
+[3538.68 - 3540.20]  What is log of one?
+[3541.08 - 3543.56]  Remind me zero.
+[3543.56 - 3544.60]  Okay, so that's zero.
+[3544.60 - 3545.72]  What is log of zero?
+[3547.48 - 3547.80]  Huh?
+[3550.12 - 3551.80]  It could be negative infinity.
+[3551.80 - 3555.96]  If you take the limit as x goes to zero from the right, it's negative infinity,
+[3555.96 - 3561.24]  but it has a branch cut on the negative real axis as we all recall from our calculus classes.
+[3561.24 - 3563.40]  So you could also say that it's undefined.
+[3563.40 - 3566.04]  In any case, what we're going to do is we're going to say,
+[3566.68 - 3568.76]  I'm going to multiply it by zero so it doesn't matter.
+[3569.24 - 3569.48]  Okay?
+[3569.48 - 3571.08]  If you want to be really strict about this,
+[3571.08 - 3576.04]  you would take a limit of some small epsilon and you would say, okay, yeah,
+[3576.04 - 3581.16]  this is getting, this is growing to be negative, you know, this is minus log epsilon is
+[3581.16 - 3586.52]  is growing to infinity, but epsilon is shrinking to zero faster than this is growing.
+[3586.52 - 3590.04]  And if I do a limit like I learned in calculus class,
+[3590.68 - 3590.92]  right?
+[3590.92 - 3595.08]  Then the limit of this as epsilon goes to zero is zero.
+[3595.08 - 3598.36]  So whenever I have zero log zero, that's zero.
+[3599.24 - 3599.72]  Okay?
+[3599.72 - 3603.64]  By definition, whenever you see zero log zero in the context of an entropy,
+[3604.20 - 3605.72]  you never have to question it.
+[3605.72 - 3608.04]  The author has assumed that you know that that's zero.
+[3609.00 - 3612.28]  If you're writing code on the other hand, you need to be a little bit careful.
+[3612.28 - 3617.16]  You need like a safe way to so that you don't get like a nann,
+[3617.16 - 3619.16]  not a number or some other problem.
+[3619.16 - 3619.64]  Okay?
+[3619.64 - 3622.68]  So if you're doing mathematics, no problem, that's zero.
+[3622.68 - 3627.48]  If you're doing code, you need to be a little bit careful and make sure that this is done in a safe way.
+[3628.12 - 3628.36]  Okay?
+[3629.72 - 3632.52]  All right, so the entropy is in fact zero.
+[3632.52 - 3634.36]  There is no disorder in this data set.
+[3635.32 - 3639.48]  If I add one count to C, right, then the relative frequencies are going to be,
+[3640.44 - 3644.52]  sorry, one sixth for probability of C1,
+[3646.44 - 3648.76]  and probability of C2 is five sixths.
+[3649.56 - 3653.72]  So the entropy is going to be minus one sixth, one sixth,
+[3654.52 - 3663.32]  log one sixth minus one minus five sixths, log base two five sixths,
+[3663.88 - 3668.20]  and you plug it into that calculator and you get zero point six five.
+[3669.24 - 3671.56]  The units of entropy is bits.
+[3671.56 - 3671.88]  Okay?
+[3671.88 - 3674.12]  So you would say zero point six five bits.
+[3674.84 - 3681.32]  Oh, this like fell off my, oh, I didn't, I didn't realize the type setting is wrong here.
+[3681.32 - 3683.32]  That's, that's weird.
+[3684.68 - 3689.32]  This one's three and three, and when you do it, three and three,
+[3691.32 - 3695.56]  and when you do it, you get three three is a half for both classes.
+[3695.56 - 3696.76]  So I get minus a half.
+[3697.80 - 3701.32]  The entropy is going to be minus a half log two of a half,
+[3702.12 - 3706.04]  minus a half log two of a half.
+[3706.60 - 3708.52]  What's log base two of one half?
+[3708.52 - 3713.96]  Yeah, it's minus one exactly.
+[3713.96 - 3715.72]  So this whole thing is one.
+[3715.72 - 3716.52]  Okay?
+[3716.52 - 3718.28]  So the entropy of this third example is one.
+[3718.28 - 3719.72]  There's one bit of entropy here.
+[3719.72 - 3720.52]  Okay?
+[3720.52 - 3721.88]  Both, I have two classes.
+[3721.88 - 3723.32]  They're equally likely.
+[3723.32 - 3727.32]  If I tell you one bit of information about an element,
+[3727.32 - 3728.68]  I say, I have two things.
+[3728.68 - 3729.56]  They're equally likely.
+[3729.56 - 3731.16]  And you're like, well, which is it?
+[3731.16 - 3733.32]  I only have to tell you one bit of information.
+[3733.32 - 3734.12]  Heads for tails.
+[3734.12 - 3735.32]  And now I have two things.
+[3735.32 - 3738.20]  It's how you one bit of information heads for tails.
+[3738.20 - 3740.12]  And now you know exactly which one it is.
+[3740.12 - 3740.60]  Okay?
+[3740.60 - 3743.00]  This number here is saying, on average,
+[3743.72 - 3745.40]  I need to tell you a fraction of a bit.
+[3745.40 - 3747.88]  If I bundle up a lot of different examples,
+[3747.88 - 3750.20]  there are sophisticated coding strategies.
+[3750.20 - 3752.92]  And those of you who've taken an information theory course will know.
+[3752.92 - 3755.32]  So I don't need to send a full bit to tell you which one.
+[3755.32 - 3758.68]  I can sort of bundle these answers and send less than a bit of information.
+[3759.24 - 3759.40]  Okay?
+[3759.40 - 3760.20]  So that's entropy.
+[3761.96 - 3764.84]  Information gain, I see I'm running a little short on time today.
+[3764.84 - 3765.40]  But that's okay.
+[3765.40 - 3765.96]  We'll pick up.
+[3767.32 - 3769.48]  I'll push some of these slides to the next.
+[3770.36 - 3773.56]  So tomorrow, sorry, toll Monday.
+[3775.16 - 3776.36]  Okay, so information gain.
+[3778.36 - 3778.92]  What is that?
+[3778.92 - 3780.36]  So it's the change in entropy
+[3782.52 - 3785.40]  before minus entropy after.
+[3785.40 - 3786.84]  So it's like a change in disorder.
+[3786.84 - 3788.36]  If I tell you some information,
+[3789.00 - 3790.52]  then you can update your entropy.
+[3791.32 - 3792.04]  Right?
+[3792.12 - 3796.28]  So in the coin flip example, so I flip a coin,
+[3796.28 - 3797.48]  and I don't tell you the answer.
+[3798.20 - 3798.52]  Right?
+[3798.92 - 3803.00]  It could be that the entropy gain is one bit.
+[3803.00 - 3804.20]  It could be that it's nothing.
+[3804.68 - 3807.00]  Like I flipped the coin and I say, guess what it is.
+[3807.32 - 3808.52]  And you say, I don't know.
+[3809.08 - 3811.24]  And then I tell you, by the way, it's raining.
+[3812.52 - 3812.92]  Right?
+[3812.92 - 3815.88]  Like I haven't actually told you any relevant information for this question.
+[3815.88 - 3816.52]  But if I tell you,
+[3816.52 - 3818.76]  heads or tails, I've transmitted one bit, now you know.
+[3819.32 - 3819.56]  Okay?
+[3820.20 - 3824.92]  So, um, okay, so we're going to use information gain as a way.
+[3824.92 - 3830.04]  So the, so the gain information gain is going to be the entropy
+[3830.04 - 3832.28]  of some probability distribution minus
+[3835.08 - 3838.20]  equals one to if I have like K different classes,
+[3838.76 - 3841.88]  the number of things in that class that's the relative probability there
+[3842.68 - 3845.56]  times the entropy of that Ith class.
+[3846.36 - 3846.68]  Okay?
+[3847.88 - 3848.36]  Um,
+[3849.24 - 3852.76]  so this information gain measures the reduction in entropy achieved
+[3852.76 - 3856.12]  because of the split, like conditional on the split.
+[3856.92 - 3857.72]  Okay?
+[3857.72 - 3861.32]  So what we're going to do is we're going to choose the split that achieves the most
+[3861.32 - 3861.88]  reduction.
+[3861.88 - 3862.92]  It maximizes the gain.
+[3862.92 - 3864.92]  This is the thing we're going to be greedy about.
+[3865.56 - 3867.80]  We're going to be greedy about how much information we get.
+[3868.92 - 3873.72]  So the disadvantage of this is it tends to prefer splits that result in a large number
+[3873.72 - 3876.52]  of partitions, each being small but pure.
+[3877.08 - 3877.32]  Okay?
+[3878.04 - 3881.16]  Um, so this, this particular algorithm is called id3 by the way.
+[3881.16 - 3882.60]  I think I have that on a later slide.
+[3883.40 - 3883.88]  Okay.
+[3884.20 - 3887.40]  So here's a slightly different version of this.
+[3888.36 - 3891.08]  Uh, so here's a, you know, related data set, right?
+[3891.08 - 3893.88]  So here are the rows of this matrix on this axis.
+[3894.60 - 3896.60]  Um, you know, I have the forecast,
+[3897.16 - 3899.96]  outlook, the temperature of the humidity, the wind,
+[3900.36 - 3902.92]  are, are you going to attend class or not?
+[3903.64 - 3904.92]  Um, right?
+[3905.00 - 3907.72]  And so, um, what might we do?
+[3908.84 - 3910.84]  I'm running out of time to run through this example.
+[3911.08 - 3918.76]  But, um, so on this one, um, we have nine, one, two, three, four, six.
+[3919.56 - 3924.20]  We have nine yeses and one, two, three, four, five knows.
+[3924.20 - 3924.44]  Okay?
+[3924.44 - 3929.48]  So like nine positives and five, uh, negatives.
+[3930.20 - 3934.12]  So there's 14 data points in this set.
+[3934.20 - 3936.68]  So let's first compute the entropy of this data set.
+[3939.88 - 3944.12]  So the entropy is going to be minus nine, 14ths, right?
+[3944.12 - 3945.80]  Because this, this is the thing I'm trying to predict.
+[3946.84 - 3947.08]  Okay?
+[3947.80 - 3951.96]  Times the log base two of nine, 14ths.
+[3952.60 - 3953.96]  And then five, 14ths.
+[3955.64 - 3958.44]  Log base two of five, 14ths.
+[3959.40 - 3961.96]  Uh, and this is about 0.94.
+[3961.96 - 3963.40]  So almost one bit of information.
+[3964.28 - 3965.64]  Almost one bit of information.
+[3966.84 - 3971.56]  Um, so now for outlook, right?
+[3971.56 - 3975.64]  If I condition on this, well, there's three outlooks, right?
+[3975.64 - 3976.92]  What are the three outlooks?
+[3977.24 - 3978.12]  One of them is sunny.
+[3978.68 - 3981.48]  One of them is overcast and one of them is raining.
+[3982.12 - 3982.44]  Okay?
+[3983.72 - 3987.32]  So now, I'm going to stratify the data based on sunny.
+[3987.32 - 3987.56]  Okay?
+[3987.56 - 3992.52]  So there's one, two, three, four, five sunnies.
+[3993.48 - 4000.36]  There's one, two, three, four, uh, five rains and the other four are overcast.
+[4001.00 - 4001.32]  Okay?
+[4001.80 - 4007.08]  So that means I can compute the change in conditioning on the outlook.
+[4007.88 - 4008.28]  Right?
+[4008.28 - 4012.12]  And it's going to be the number of things in that class,
+[4012.12 - 4016.52]  divided by the total number, times the entropy of the i-th class.
+[4017.40 - 4017.72]  Okay?
+[4017.72 - 4018.52]  Conditioned on that.
+[4019.24 - 4019.72]  Right?
+[4019.72 - 4022.12]  And so that's going to be, well, if it's sunny,
+[4022.12 - 4030.52]  I get five sunnies times the entropy of the residual, uh, sorry, the entropy of sunny.
+[4032.76 - 4033.00]  Right?
+[4033.72 - 4037.40]  Um, plus, uh, what did I say?
+[4037.40 - 4038.60]  There's four overcast.
+[4039.64 - 4043.48]  The entropy of the conditional data when it's overcast.
+[4044.92 - 4049.56]  And then five, uh, 14ths, the entropy of rain.
+[4050.84 - 4051.16]  Okay?
+[4052.12 - 4053.56]  Um, right.
+[4053.56 - 4059.08]  So the information gain is going to be 0.94.
+[4060.04 - 4060.92]  Um, yeah.
+[4060.92 - 4062.52]  So if I add these up, right?
+[4062.52 - 4063.88]  So I do the math here.
+[4063.88 - 4065.96]  I'm going to get 0.694.
+[4066.76 - 4069.48]  The information gain is going to be the difference of these two things.
+[4071.48 - 4074.92]  Uh, so the information gain is 0.246.
+[4075.88 - 4076.12]  Okay?
+[4077.08 - 4080.76]  Um, I could do the same thing and compute the information gain
+[4080.76 - 4082.52]  for each of the other features.
+[4082.52 - 4085.40]  So I could compute information gain of temp.
+[4086.52 - 4089.80]  I could compute the information gain of humidity.
+[4091.48 - 4093.64]  I could compute the information gain of wind.
+[4094.52 - 4095.16]  Is it windy?
+[4096.04 - 4096.84]  Okay?
+[4096.84 - 4099.64]  And we find that outlook has the largest information gain.
+[4101.16 - 4102.92]  So we're going to choose that as our splitting.
+[4102.92 - 4104.28]  That's our first node for our split.
+[4106.36 - 4106.68]  Okay?
+[4107.32 - 4108.76]  So now we have the root of our tree.
+[4109.72 - 4110.04]  Right?
+[4110.04 - 4111.00]  We have the root of our tree.
+[4111.80 - 4115.48]  So the rest of the algorithm is, well, we're going to divide and conquer.
+[4116.20 - 4116.84]  Okay?
+[4116.84 - 4118.12]  So I can remove that.
+[4118.68 - 4119.40]  Right?
+[4119.40 - 4123.48]  I can now filter the data sets, conditioned on that node.
+[4124.60 - 4124.92]  Okay?
+[4125.80 - 4127.32]  And repeat.
+[4127.32 - 4129.16]  I just repeat and I search through these things.
+[4129.96 - 4130.60]  Okay?
+[4130.60 - 4133.72]  So scikit-learn will have like a very optimized version of this where it's
+[4134.36 - 4138.68]  it's not like recycling various splits across these things.
+[4138.68 - 4141.64]  Like if I were to code this, it would take, it would be very slow.
+[4142.20 - 4142.68]  I'm sure.
+[4143.80 - 4148.36]  But it's some optimized implementation of this that is like very aware of how to do these splits
+[4148.36 - 4152.60]  efficiently and reuse previous computations in an efficient way.
+[4153.80 - 4156.92]  So this algorithm is called ID3.
+[4156.92 - 4158.52]  It's one of the algorithms that you can use.
+[4158.52 - 4162.36]  We're almost out of time.
+[4162.36 - 4166.84]  I'm not going to talk about, well, okay, I'll talk a little bit more.
+[4168.12 - 4172.12]  So one of the advantage of learning these trees is that you can use them to build what are
+[4172.12 - 4173.56]  called rule-based systems.
+[4174.52 - 4178.92]  So you'll notice because we're conditioning on things that are features, features,
+[4179.72 - 4183.80]  at least the way I've been describing them here, you could have much more abstract features,
+[4183.80 - 4184.52]  of course.
+[4184.52 - 4188.44]  I could take a feature and say something is a feature which is some sort of
+[4188.44 - 4191.40]  random combination of input data that I've built.
+[4191.40 - 4193.16]  And I could just call that a feature.
+[4193.16 - 4196.44]  But all of these features in these data sets that we've been discussing today,
+[4196.44 - 4200.28]  they all have labels which are very solidly human-interpretable.
+[4201.00 - 4205.24]  And when that's the case, these trees are particularly nice,
+[4205.24 - 4210.60]  because they give you rules for how to make decisions which are human readable and human understandable.
+[4211.48 - 4211.96]  Right?
+[4211.96 - 4214.92]  So these types of trees are classic in medicine.
+[4215.64 - 4215.88]  Right?
+[4215.88 - 4224.04]  So in medicine, there are decision trees that you learn when you're in medical school or in residency
+[4224.84 - 4230.76]  for protocols that require fast reactions.
+[4230.76 - 4233.80]  So if you're doing specifically, I guess also in internal medicine.
+[4234.44 - 4239.56]  But specifically, you have to memorize these things for emergency medicine.
+[4239.56 - 4242.76]  Somebody comes in presenting with something and they're bleeding heavily,
+[4242.76 - 4243.80]  like what do you do?
+[4244.36 - 4244.92]  Right?
+[4244.92 - 4247.32]  Well, where are they bleeding from?
+[4247.96 - 4249.64]  Is it this or is it that?
+[4250.68 - 4254.28]  Is it blunt force or is it elaceration or is it something else?
+[4255.24 - 4258.12]  And you have to run through this decision tree very quickly
+[4258.92 - 4266.60]  and classify exactly what's taking place in order to make a classification decision.
+[4266.60 - 4270.84]  And so those things are studied in the medical literature to try to optimize patient outcomes.
+[4271.32 - 4272.60]  Okay.
+[4273.64 - 4274.28]  So um,
+[4276.52 - 4278.28]  C 4.5,
+[4279.48 - 4285.00]  I'll use the last few minutes that I have, makes a bunch of improvements on this ID3 algorithm.
+[4285.00 - 4289.40]  Instead of an information gain, it's using like a ratio instead of a difference.
+[4291.16 - 4294.92]  It automatically does threshold splits on continuous features.
+[4294.92 - 4296.44]  So we were just looking at it with like,
+[4297.40 - 4300.44]  like discrete, discrete features, excuse me, discrete features.
+[4301.72 - 4305.32]  Here you can, it will like split the thresholds for you,
+[4305.32 - 4306.92]  like in the earlier examples that we saw.
+[4308.20 - 4312.04]  It will prune the trees and kind of like polish the tree a little bit.
+[4312.04 - 4315.32]  If you have too many leaves, it will try to like go back and prune.
+[4317.64 - 4320.36]  It's a, what's called a top 10 algorithm.
+[4321.48 - 4323.08]  So there's this thing.
+[4323.48 - 4329.48]  And there's, I think there's an updated version where Norend, whose faculty here actually wrote
+[4329.48 - 4330.92]  one of the chapters of this book.
+[4330.92 - 4339.24]  But like several of the algorithms that are in here are, so like cart and C 4.5 are in here.
+[4339.24 - 4342.76]  We're going to be learning about a few other things like k-means, support vector machines,
+[4343.56 - 4346.92]  expectation maximization, k-nearest neighbors.
+[4346.92 - 4348.44]  We're going to be learning about several of these things.
+[4348.44 - 4352.92]  So this is like a really good algorithm.
+[4354.04 - 4354.52]  Let's see.
+[4357.96 - 4359.40]  I'm mostly done.
+[4359.40 - 4363.48]  I'm going to go back over some of these slides, but just to wrap up in one minute.
+[4367.48 - 4369.32]  Well, let me say this.
+[4370.28 - 4371.32]  This is a greedy algorithm.
+[4371.32 - 4372.36]  It could be suboptimal.
+[4373.56 - 4375.72]  There are other impurity measures that you could use.
+[4375.72 - 4378.68]  I'm not actually going to go into much detail about these, but instead of entropy,
+[4378.68 - 4385.08]  you could use something called the genie index, which if some of you may have taken an
+[4385.08 - 4391.08]  economics course where you've seen that genie index or genie coefficient, you have to pay attention
+[4391.08 - 4393.08]  to bias and variance. You could overfit.
+[4393.08 - 4397.56]  You have too many leaves, too many features that you're conditioning on, and you don't generalize
+[4397.56 - 4399.24]  well. You always have to worry about that.
+[4401.48 - 4402.44]  There's a notebook.
+[4402.44 - 4403.16]  There's a notebook.
+[4403.72 - 4407.24]  So this one, I think, is actually using genie instead of entropy.
+[4408.20 - 4409.48]  Is it, oh no, entropy?
+[4410.44 - 4412.36]  I think it has the option to switch to a genie in it.
+[4413.72 - 4415.48]  So this is like the play tennis data set.
+[4415.48 - 4416.44]  It's in the notebook.
+[4416.44 - 4417.16]  Go check it out.
+[4417.96 - 4418.60]  We'll come back.
+[4418.60 - 4423.00]  We'll talk a little bit more about trees on Tuesday, and we'll also start talking about
+[4424.68 - 4426.76]  K nearest neighbor as well.
+[4427.40 - 4427.72]  Okay.
+[4428.44 - 4436.52]  Thanks a lot, everybody, and have a great weekend.
+[4438.20 - 4440.36]  Did I not record that?
+[4440.36 - 4441.24]  Oh wait, no I did.

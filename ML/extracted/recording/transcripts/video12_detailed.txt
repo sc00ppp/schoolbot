@@ -1,0 +1,1291 @@
+[00:00] Okay, and we'll see how far I get on these slides today.
+[00:06] So right, let's continue our discussion of probabilistic methods.
+[00:13] So let me just recap what we talked about on Thursday last week.
+[00:20] So we did a one-class long review of basic concepts in probability theory.
+[00:28] We talked about joint probability.
+[00:31] So this is the probability that two events happen together.
+[00:35] And so examples, the probability of a homework performance, sorry, a homework performance
+[00:40] and a test performance.
+[00:42] The probability of symptoms and a disease, whether it's good, traffic is good.
+[00:47] The probability of seeing the first letter of the next word, like let's say words are
+[00:51] coming in in some streaming context.
+[00:53] What's the probability of the first letter and then the second letter coming in?
+[00:59] And so these joint probability distributions are symmetric.
+[01:05] So P of A, B is P of B, A. Okay.
+[01:12] And in the context of a joint distribution, we write P of A and P of B.
+[01:18] So those also have sort of an independent meaning, but usually when they're
+[01:22] talked about in the context of some additional joint distribution between more than one,
+[01:27] the event, we talk about P of A and P of B being the marginal probabilities.
+[01:33] Okay.
+[01:34] And so we have the following formulas.
+[01:36] P of A is equal to P of A and B plus P of A and not B.
+[01:44] Right. So this B with the superscript C on it means complement.
+[01:49] Okay. That means all the events that are not B, basically, all the values that B could
+[01:56] take, I just list them all.
+[01:59] And then I, you know, maybe a more, so I'm sorry, I'm sad that I don't have my pen because
+[02:05] a more pedantic way of writing this would be like B is some set of events and then B complement.
+[02:12] You know, there's some event space, omega, that B lives in and B complement is the complement
+[02:17] of the subset B of that event space.
+[02:20] But more generally, I could sum over any partition of that event space that B lives in and then
+[02:27] I sum over all the different possibilities, right.
+[02:30] And when I sum out all those other different possibilities, I get the marginal probabilities
+[02:35] of the events of the event A. And I could of course do something similar to get the marginal
+[02:41] probability of B. And the way you should think of this in plain English, this is the probability
+[02:50] of B, I just realized my chat window is not open.
+[02:53] Sorry.
+[02:55] In plain English, this is the probability of A, regardless of what happens with B. Okay.
+[03:03] And of course, similar if you switch A and B. And so those are marginal probabilities.
+[03:10] And then we have conditional probabilities.
+[03:13] So conditional probabilities.
+[03:15] So unfortunately, these are definitely not symmetric.
+[03:20] So we read this as probability of A given B or more verbose, the probability of A given
+[03:27] that B is true and nothing else relevant to A is known or provided.
+[03:32] Okay.
+[03:33] And B could be like a list of things.
+[03:35] There could be like a B1, a B2, a B3, like a few different things that you're conditioning
+[03:39] on.
+[03:40] Right.
+[03:42] Now the notation, which is very widely used and you will never change it, it's a little
+[03:48] bit unfortunate because that like the pipe symbol in the middle is symmetric, right?
+[03:54] Unlike something like the comma is sort of slightly less symmetric.
+[03:58] Like you could imagine a different notation, but this is a very asymmetric thing, right?
+[04:06] Like the probability of A given B is not the same as the probability of B given A.
+[04:10] Okay.
+[04:12] So we think of B as, and we say this, is conditioning.
+[04:16] It's like a context or a world that we live in where we're given that.
+[04:22] And then we have to evaluate probabilities based on those facts.
+[04:26] Okay.
+[04:27] So an example might be what's the probability that you get a test grade of A given that
+[04:31] your homework grade was 100%.
+[04:33] Right.
+[04:34] So hopefully that's high.
+[04:36] Right.
+[04:37] We're very high, like 90% or something at least.
+[04:40] Right.
+[04:41] What's the probability that you get a test grade of A given that your homework grade was,
+[04:44] you know, 20%, presumably that's very low.
+[04:48] Right.
+[04:49] And if I wanted the marginal probability, right, I just want to know what is going to be
+[04:52] the likely distribution of test grades.
+[04:55] Regardless of the homework grade, I would sum over every possible homework grade.
+[05:00] Right.
+[05:01] I would need to, I would have to take a look at the joint distribution of those two in
+[05:04] some.
+[05:05] And there's a similar formula for conditioning.
+[05:08] Right.
+[05:10] So from, so we can relate joint distributions to marginal distributions and conditional
+[05:15] distributions with the following formulas.
+[05:19] So these can actually be taken to be definitions even.
+[05:25] And I'm assuming that the marginal probabilities here are not zero otherwise I can't divide
+[05:30] by them.
+[05:31] But those are sort of edge cases that are a little bit pathological.
+[05:35] And you may have to guard against those types of things in code.
+[05:37] But I'll just assume these sorts of things without much comment here.
+[05:43] So one way to write explicitly the conditional probability, if you know the joint probability
+[05:48] and the marginal probability is P of A given B is the joint probability P of A and B divided
+[05:56] by P of B.
+[05:58] Okay.
+[05:59] And of course, I can switch these.
+[06:01] And now you see why these two conditional probabilities are not symmetric.
+[06:04] Because there's no guarantee that the marginal probabilities P of A and P of B are symmetric.
+[06:09] Right.
+[06:10] I hope people can at least see my cursor when I do this.
+[06:15] Right.
+[06:16] So, you know, if I clear the denominators here, I get two in equivalent expressions for
+[06:23] the joint probability in terms of a product of the conditional probability and the marginal.
+[06:32] So I can either say the probability of A and B is the probability of A given B times
+[06:38] the probability of B or it's the probability of B given A times the probability of A.
+[06:43] Those are equivalent expressions, but they have very different interpretations.
+[06:49] So you know, think back again, right.
+[06:51] We did the example last class of like you have in some population, you have a disease and
+[06:59] you have some test results that you may take if you test some given individual.
+[07:05] And so there's a joint probability distribution of positive test result or negative test
+[07:10] result and presence or absence of disease.
+[07:13] And so this provides us with a way to connect those things.
+[07:19] Oh, yeah, sorry.
+[07:21] Whoops.
+[07:22] That's not my next slide.
+[07:25] I'm getting a bit ahead of myself.
+[07:27] So you know, we will come back to that in a moment about how useful it is to connect
+[07:33] those things.
+[07:34] But let's just review a few more things that we discussed last time.
+[07:39] So we talked about independence.
+[07:42] So if I have some events A and B, we say they're independent and it's sometimes denoted
+[07:46] like this with like a perpendicular between them.
+[07:49] If the probability distribution, the joint probability distribution, excuse me, factorizes into
+[07:55] the product of the two marginals.
+[07:59] So let's give some more examples and some non-examples of independent events or independent,
+[08:05] you know, random variables.
+[08:08] So pick a student at random from some population homework performance and test performance.
+[08:15] Are these independent?
+[08:16] No, definitely not, right.
+[08:18] If you do better on homework, you're definitely more likely to do better on the test.
+[08:23] They're positively correlated.
+[08:25] So they're likely not independent.
+[08:26] Hopefully they're not independent.
+[08:29] Pick a word at random, look at the first letter and the second letter.
+[08:33] So pick an English word at random from a dictionary.
+[08:37] Look at the first letter and the second letter and look at the joint distribution of those
+[08:42] 26 squared different possibilities.
+[08:45] Okay.
+[08:46] Are they independent?
+[08:49] Definitely not, right?
+[08:51] Like for example, ht and th, you know, th is much more likely than ht.
+[08:57] I can't even think of a word that has an h height or something.
+[09:01] Yeah, like, I don't know.
+[09:02] No.
+[09:03] Yeah, like right.
+[09:05] R-I-G-H-T.
+[09:07] There are some ht words like at the end, but not at the beginning, right?
+[09:13] So yeah, ht as a biogram appears in English, but it's less common than th.
+[09:20] So in any case, like, uh, uh, these things are not, um, and in any case, if I told you
+[09:27] the first letter, right, it's not going to factorize, right?
+[09:31] There's some non-trivial conditioning that takes place.
+[09:33] If I tell you the first letter is, um, q, then it's much more likely that the second letter
+[09:38] is you, for example, nearly, nearly certain.
+[09:44] So on the other hand, pick a random book written in English, okay?
+[09:50] Then pick the first letter on some page and then pick the first letter on the next page.
+[09:55] Okay?
+[09:56] So maybe not quite independent, right?
+[09:59] Because maybe proper names of characters and things like this might appear in like skew
+[10:04] the frequencies of these letters just a little bit, right?
+[10:08] But to a good approximation, I would bet that those are distributed independently, uh,
+[10:13] when you flip a page.
+[10:15] They're distributed according to the probability distribution of first letters of English words,
+[10:19] uh, especially if we just agree that it's the, uh, the first letter of a non-proper name
+[10:25] on that page, right?
+[10:27] And probably you could do this on like Wikipedia pages, right?
+[10:30] Pick two Wikipedia, pick, you know, two Wikipedia, pick a Wikipedia page and the first link
+[10:36] on that Wikipedia page and then compare the first letter of a non-proper, uh, like a,
+[10:42] a, a, a non-proper noun, like a noun that's not a proper noun on the page.
+[10:46] And I bet you they're independent.
+[10:48] Okay.
+[10:49] So that's independence.
+[10:51] Conditional independence is different.
+[10:53] Okay?
+[10:54] And it's a little bit tricky.
+[10:56] So independence, again, very important.
+[10:58] It's when the joint probability distribution factorizes into a product of the two marginal
+[11:04] distributions.
+[11:07] Conditional independence is when it factorizes.
+[11:11] But only after you live in some specific fixed world, okay?
+[11:16] And it depends on that world, right?
+[11:19] So we say that a and b are conditionally independent given c when the probability of
+[11:25] a and b given c is the probability of a given c times the probability of b given c.
+[11:31] Okay?
+[11:32] And when that is not true, we say that a and b are conditionally dependent.
+[11:36] So if it fails to factorize conditionally on some third thing, then they are conditionally
+[11:43] dependent.
+[11:44] Okay?
+[11:45] There are a few equivalent ways to think about independence and conditional independence.
+[11:53] So if a and b are independent, now I wish I had my, uh, I, again, wish I had my pen.
+[12:03] And they're independent, p of a and b is the product.
+[12:06] That's like the definition of independence.
+[12:09] But it means that anything I tell you about b, right?
+[12:12] Look at this line.
+[12:13] Anything that I tell you about b doesn't change what's going to happen with a, right?
+[12:18] So p of a given b is just p of a again.
+[12:23] Similarly, p of b given a is just p of b.
+[12:26] Okay?
+[12:27] So conditioning on a or b, if a and b are independent, doesn't change the probability
+[12:32] distribution of, you know, whichever one you're not conditioning on.
+[12:37] On the other hand, if a and b are conditionally independent, uh, then you get a slightly
+[12:44] different story, right?
+[12:45] So probability of a and b given c factorizes.
+[12:48] That's conditional independence.
+[12:51] Probability of a given b and c, right?
+[12:54] So now the, we're looking at the probability of a, but I tell you both b and c, right?
+[13:01] Well, this just, uh, this just equals this, right?
+[13:06] Why?
+[13:07] Well, uh, one way to see it is, um, uh, you can just go back.
+[13:13] You can use, um, if, if they're conditionally independent, I can use, uh, this equation
+[13:23] and the probability of b given b is one, right?
+[13:28] So, so I can actually just use this previous equation to derive this.
+[13:32] Um, and, uh, similarly, I can of course exchange the labels a and b in this equation in
+[13:37] the same thing, both, right?
+[13:38] So what this is saying is like, because they're conditionally independent, if I also condition
+[13:42] on b, it doesn't provide any additional information that helps me figure out what's going on
+[13:47] with a.
+[13:48] Okay?
+[13:49] Um, so the reason conditional independence is so tricky is that it can either, uh, independent,
+[13:57] independent, like raw independence once you add in conditioning.
+[14:02] So I think independence is like relatively straightforward as a concept.
+[14:05] Like we can all name, uh, examples of things that are independent and things that are
+[14:09] not independent, um, and like we feel relatively comfortable with that.
+[14:14] The tricky thing is, and, and I think we even get, I think most people even get, I tell
+[14:19] you, well, yeah, you know, it becomes independent, independent once something, once I observe
+[14:24] something, I think we all sort of feel like we understand that.
+[14:29] But in my experience, I'm speaking also personally, many people, myself included, uh, don't fully
+[14:38] internalize the consequences of that, even if we feel like we understand the stated definition.
+[14:43] So, uh, some examples where when you condition on independent variables, they can become
+[14:49] conditionally dependent, right?
+[14:51] This is maybe a little surprising.
+[14:53] And starting with something that's dependent, you condition, they become conditionally independent.
+[14:57] Right?
+[14:58] So, uh, I'll give two explicit examples of this.
+[15:02] Right?
+[15:03] So one of them is let A be the event that an earthquake happens, you know, during some,
+[15:08] uh, some period of time, like a day, and B is a burglary happens during that same period
+[15:14] at your house.
+[15:15] Okay?
+[15:16] These are plausibly independent, right?
+[15:19] I don't imagine that there's any, uh, correlation between earthquakes and burglaries.
+[15:24] Maybe after the earthquake happens, there's some looting or something, I don't know.
+[15:28] But, uh, uh, let's say that these are plausibly independent.
+[15:32] Okay?
+[15:33] So, if an alarm goes off, this is a common effect of both A and B. Okay?
+[15:38] So if I'm given C that the alarm goes off, if the alarm goes off and there was an earthquake,
+[15:44] then a burglary, a burglary becomes much less likely.
+[15:48] The earthquake explains away the alarm.
+[15:50] Okay?
+[15:51] So the initial two, uh, things, the earthquake and the burglary are independent, but when
+[15:57] I condition on some alarm going off, then they're no longer independent.
+[16:02] Okay?
+[16:03] Um, they become anti-correlated action, right?
+[16:08] Okay.
+[16:10] Um, similarly, you can have dependent things that become conditionally independent.
+[16:16] Okay?
+[16:17] So for example, cough and fever are definitely correlated in the general population, right?
+[16:24] Um, uh, on the other hand, if I tell you, so let's say for the moment that flu always
+[16:30] causes both cough and fever, right?
+[16:33] You know, reasonable approximation.
+[16:36] So now I condition on a common cause of both A and B, right?
+[16:40] So let's C be flu.
+[16:42] So given that somebody has the flu, once we know that a patient has the flu, then the
+[16:46] fact that they have the cough tells us nothing new about whether or not they have a fever.
+[16:50] Okay?
+[16:51] They're just very likely to have both.
+[16:54] Okay?
+[16:55] Um, so they're not dependent in the general population, um, but because we had this equation
+[17:01] before, they're actually conditionally independent given the flu.
+[17:05] Okay?
+[17:06] So I think these, the things on this slide, I think are a little bit harder to internalize.
+[17:12] Um, it's very common to make mistakes when reasoning about these sorts of things.
+[17:16] So it's, uh, something you should be aware of that it's very easy to make mistakes thinking
+[17:22] about these concepts.
+[17:24] Okay.
+[17:26] And so we saw, uh, rewinding that, you know, we had these two different ways to relate
+[17:31] joint distributions to marginals and conditionals.
+[17:35] And if I just rearrange those two, right?
+[17:38] So I start, so this, uh, this is how we get to Bayes rule, which is up top here.
+[17:43] I start with the fact that joint distributions are symmetric, right?
+[17:48] And then I can use these two different ways to break up the, uh, joint distribution into
+[17:54] a conditional probability times a marginal probability.
+[17:58] And then I just divide through by the marginal probability of B, um, assuming that it's non-zero
+[18:03] that I can do that.
+[18:04] Um, and then, uh, I get this expression here and this is called Bayes rule.
+[18:09] Okay?
+[18:10] Very important, very famous.
+[18:12] We use this, uh, as an example.
+[18:15] Um, and, uh, I mentioned how these different terms have different names, right?
+[18:21] I thought, I mean, you'll want to familiarize yourself with these names because, uh, people
+[18:26] use them all the time.
+[18:27] But, um, you know, the thing on the left is usually called the posterior and the terms on
+[18:32] the right are called the likelihood, the prior and the denominators, sometimes called
+[18:36] the evidence.
+[18:37] Okay?
+[18:39] Um, and so why do we use Bayes rule?
+[18:42] Okay?
+[18:43] So we gave an example of why we use it.
+[18:46] The basic reason is that switching the order in conditional probabilities typically makes
+[18:51] the computation easier.
+[18:53] Okay?
+[18:54] So the example that we gave was again this example of, um, uh, you want to know what's the
+[19:01] probability that you have a disease given that you got a positive test, right?
+[19:06] And so if y here is, has the disease and x here is positive test, it's a lot easier
+[19:11] to figure out, okay, given that you have the disease, what's the likelihood of a positive
+[19:16] test?
+[19:17] And if I know the prevalence of the disease in the population and I know the effectiveness
+[19:23] of the test, right?
+[19:25] What is the weight of the evidence?
+[19:27] Right?
+[19:28] Uh, then I can actually compute the thing on the left, which is what we actually care about.
+[19:33] Right?
+[19:34] But this, this thing on the left, if Bayes rule didn't exist, there's no obvious way
+[19:37] that you would compute this.
+[19:39] So the obvious way to do it is to say, I use the formula for the marginal to compute the
+[19:43] evidence.
+[19:44] I say, well, this is, you know, the probability of x given that I have the disease times
+[19:52] the probability that I have the disease plus the probability that I have a positive test
+[19:59] given that I don't have the disease times the probability that I don't have the disease.
+[20:02] Right?
+[20:03] So I rewrite, I rewrite the evidence term explicitly by just expanding it.
+[20:13] I know I'm given the prior and then this, I've worked out through some kind of empirical
+[20:18] test, right?
+[20:21] Like drug companies do this sort of thing.
+[20:24] And that, those, those inputs together allow me to compute the left hand side, this posterior.
+[20:30] Okay?
+[20:32] So that's a very important, uh, a very important thing.
+[20:37] Okay.
+[20:39] That concludes the review of basic probability theory.
+[20:43] So like I said, I'm hoping that that's review for everybody.
+[20:46] Are there any questions about that before we continue?
+[20:49] Okay.
+[20:51] Okay, you're all experts in probability theory.
+[20:57] Right.
+[20:58] Okay.
+[20:59] All right.
+[21:00] So, for the rest of today, I'm going to talk about something called the naive base classifier.
+[21:06] Okay?
+[21:08] And, um, this is a very interesting, uh, this is extremely interesting actually, uh, for
+[21:15] a couple of reasons, which I'll, I'll see how many slides I get through today.
+[21:20] So let's remember, uh, we had this play tennis data set, right?
+[21:25] And so, uh, I have a bunch of features.
+[21:27] I have this sort of spurious feature, which is like, you know, day number.
+[21:32] And then we have like the forecast or outlook.
+[21:35] Is it hot?
+[21:36] Is it mild?
+[21:37] Is it humid?
+[21:38] Is it windy?
+[21:39] And I want to predict, should I play or not?
+[21:42] Right?
+[21:43] And, um, so, you know, we've, we've looked at this data set from a couple of different
+[21:47] contexts, right?
+[21:48] Like ID3.
+[21:49] Um, things like that.
+[21:50] Um, so let's see what, uh, the naive base classifier, let's define the naive base classifier.
+[21:57] And let's see how it works on this data set.
+[22:00] Okay.
+[22:01] So the input data for the naive base classifier is to look feature by feature.
+[22:08] These are the inputs.
+[22:09] I'm going to go feature by feature.
+[22:11] I've only shown three of the features here to keep it simple.
+[22:13] Okay?
+[22:14] So I'm going to get rid of the temperature hot mild.
+[22:17] Uh, we don't care about hotter mild.
+[22:19] We're just going to, um, you see that?
+[22:23] Oh, yeah.
+[22:24] Cool.
+[22:25] Uh, we don't care about hotter mild.
+[22:26] We're just going to look at the forecast, the humidity and the wind.
+[22:28] Uh, and we're just going to work with those three variables to make things a little bit
+[22:31] simpler.
+[22:32] Okay?
+[22:33] So we've done some feature selection to make life easier.
+[22:36] Okay.
+[22:37] So feature by feature, I'm going to just pick, uh, I'm going to find what is the table
+[22:46] of joint probabilities between the class labels and the labels, uh, for those features.
+[22:53] Right?
+[22:54] So for outlook, there's only two possibilities, sunny or rainy.
+[22:59] Okay?
+[23:00] I mean, in real life, there's more than that, um, for humidity, it can be higher low,
+[23:03] for wind, it can be weaker strong.
+[23:05] Okay?
+[23:06] And there's only two possibilities for the class.
+[23:09] I can either play tennis or not.
+[23:10] All right?
+[23:11] So each of these little tables is just a two by two matrix that tells me the joy
+[23:16] of joint probability distribution of that specific feature and the class that I'm in.
+[23:23] Do I play or not play?
+[23:25] Okay?
+[23:26] So this is a diagrammatic version of a joint probability distribution between two binary
+[23:32] variables, the binary feature and a binary class like play or not play.
+[23:38] Right.
+[23:40] So, um, these are not, uh, sorry, I misspoke.
+[23:45] These are not, um, these are not the joint distribution.
+[23:51] These are the conditional distributions.
+[23:53] So let's suppose play, let's look at, uh, let's look at outlook first.
+[23:56] Let's suppose that play is yes.
+[23:58] Let's condition on that.
+[24:00] Okay?
+[24:01] How many of these outcomes have play equals yes?
+[24:05] It's these six rows, one, two, three, four, five, six.
+[24:09] So among those, which of those have outlook sunny?
+[24:12] This one, this one, this one, uh, that's it.
+[24:20] So three of them have a sunny outlook.
+[24:22] Whoops.
+[24:23] Okay?
+[24:24] And three of them have a rainy outlook.
+[24:26] So given, so this column is now the conditional probability.
+[24:30] So apologies, I misspoke.
+[24:32] I could actually, uh, because I actually could compute, we will compute the marginal in
+[24:37] a minute.
+[24:38] I could back out the joint probability, but I'm not going to do that for now.
+[24:41] Okay?
+[24:42] Um, so given that the class is play tennis, yes, I can compute the probability
+[24:49] distribution of sunny or rainy and I could do the same thing for no.
+[24:53] And now I can iterate over all the other features.
+[24:55] I could do that for humidity, right?
+[24:58] So I could do that for, you know, for play equals no, right?
+[25:02] So for humidity, play equals no, the humidity is high, high, low, high.
+[25:10] Right?
+[25:11] So, uh, three of them have high humidity.
+[25:15] One of them has low humidity.
+[25:17] So that tracks.
+[25:18] Okay?
+[25:19] All right.
+[25:21] So I keep going and I build this table where each column is the conditional probability.
+[25:24] Okay?
+[25:25] Conditioned on that class, what's the probability distribution over that feature?
+[25:29] And I'm doing this one feature at a time.
+[25:34] I can also compute from this the, uh, an empirical estimate of the probability of being in one
+[25:42] class or the other averaged over all these data that I see.
+[25:47] So there's 10 data points in this data set and six of them are yes and four of them are
+[25:53] no.
+[25:54] So the probability that I play tennis based on this data set, uh, I can infer is about
+[26:02] six tenths that I'll play tennis and four tenths that I won't play tennis.
+[26:06] So that's the marginal probability that I play tennis.
+[26:08] If I knew nothing else about features, I could just probabilistically guess 60% of the
+[26:14] time I'll play tennis, 40% of the time I won't.
+[26:17] That's knowing nothing at all about the features.
+[26:18] This is some kind of like baseline estimate that you might construct.
+[26:22] Um, it's not a very good estimate.
+[26:24] It's not deterministic.
+[26:25] Like it doesn't tell you, but, uh, you would at least hopefully be right better than
+[26:29] chance for using this information.
+[26:31] Okay?
+[26:32] Right.
+[26:33] So learning this involves computing only these conditional probabilities.
+[26:37] Okay.
+[26:38] So it's a relatively small number of parameters that were estimating here and I'll be more,
+[26:41] uh, quantitative about that, uh, later in the lecture.
+[26:46] Okay.
+[26:47] So my goal is to compute the probability that I'm in some class given the features that
+[26:57] I've observed.
+[26:58] Okay.
+[26:59] So we're going to try to build a probabilistic model based on the data that we've
+[27:03] observed.
+[27:04] And I want to ask, what is the probability that I'm in class one given the features that
+[27:07] I've observed?
+[27:09] And is it larger?
+[27:10] Let's just stick to two classes for the time being.
+[27:13] Is it larger than the probability that I'm in class two given those exact same features?
+[27:18] All right.
+[27:19] So now I've got my training data and a new example comes in with some new features.
+[27:23] I've never seen it before.
+[27:25] I don't know how to classify it.
+[27:27] Um, this is my estimate.
+[27:30] If class one conditioned on those features has a greater conditional probability than class
+[27:34] two, conditioned on those same features, I report class one.
+[27:38] Otherwise I report class two.
+[27:40] Okay.
+[27:41] That seems like a good estimate.
+[27:42] But now how am I going to build those probabilities?
+[27:46] Um, how am I going to do it?
+[27:48] Well, you know, the obvious thing is to first supply Bayes rule.
+[27:51] Um, so from Bayes rule, I can flip these things.
+[27:55] Right.
+[27:56] You can flip features, uh, given class times probability of the class.
+[28:03] Right.
+[28:04] And you know, I have to divide by the probability of those features.
+[28:09] Right.
+[28:10] But that's the same on both sides.
+[28:12] So I can cancel that from both sides.
+[28:14] Okay.
+[28:15] So here in this line, if I had, uh, strictly applied Bayes rule, I would also need to include
+[28:21] the probability of those features that I've observed in the denominator.
+[28:25] But that's the same factor on both sides.
+[28:26] So I just cancel it.
+[28:28] No problem.
+[28:29] Okay.
+[28:30] Um, but I don't know the probability of all of these features.
+[28:35] So what I'm going to do is I'm going to be naive and I'm going to assume conditional
+[28:40] independence.
+[28:41] Okay.
+[28:44] So why is this a good assumption?
+[28:48] Why is this a good assumption?
+[28:50] Somebody take a guess.
+[28:57] No.
+[28:59] I'll cut you off because it works in practice.
+[29:17] So is it actually a good assumption?
+[29:19] No, uh, not mathematically.
+[29:21] No, it's wrong all the time.
+[29:23] Uh, but it works in practice.
+[29:25] And actually I will be able to say more about this.
+[29:28] I'm not sure if I'll get to it this class, but I'll say more about why this is a much
+[29:33] better assumption than if you just reason about conditional independence, uh, strictly speaking
+[29:38] conditional independence almost never holds.
+[29:40] But there's going to be always, uh, unless you know, you're dealing with something really
+[29:43] mathematical, it's, it's likely that there's always some minor dependencies.
+[29:47] Uh, residual in almost anything, right?
+[29:51] Um, so we're going to assume it because it works, right?
+[29:55] It simplifies the math and empirically when we run this on real world data, we get useful
+[30:00] results.
+[30:01] Okay.
+[30:02] So same reason that we, that we, you know, why are we modeling this as linear?
+[30:06] Like, you know, well, because it works, right?
+[30:08] Like a lot of things that we've done are of that form in this class.
+[30:12] Um, and sometimes we can justify them and sometimes we can't.
+[30:15] I will give a theoretical justification of this, which is, uh, more compelling than you
+[30:19] might expect is possible, uh, a little bit later, at least in a simplified case, but,
+[30:25] you know, in general, you can't justify these things from first principles.
+[30:28] Okay.
+[30:29] So I'm going to take these features and I'm just going to split them up using conditional
+[30:34] independence.
+[30:35] So I'm going to just recursively apply conditional independence across all of the features.
+[30:39] I'll first split off the first feature, then the second, then the third, then the fourth
+[30:43] until I've exhausted all the features.
+[30:46] And when I do that, I get a product over all of the features conditioned on that class.
+[30:52] So once I've specified the class, C one, remember, we've already done the Bayesian flip
+[30:57] here.
+[30:58] So I'm in, I'm in this world.
+[30:59] I want to split this guy up using conditional independence.
+[31:02] So given the class, I just split all the features up and just factorize it.
+[31:07] Okay.
+[31:08] And that's what I will assume.
+[31:11] So now I can't, I'm not going to be able to answer this question directly.
+[31:17] I'm going to instead ask a proxy question and just hope that this assumption is good
+[31:23] enough.
+[31:24] Okay.
+[31:25] So this does not answer the original question that I had.
+[31:27] Okay.
+[31:28] It does not.
+[31:30] But I'm going to use this as an estimate for what I wish I could compute, but I don't
+[31:36] know how to compute.
+[31:37] Okay.
+[31:38] Any questions about that?
+[31:40] Any questions about this formula?
+[31:42] How I derived it?
+[31:44] No, it's clear.
+[31:47] Okay.
+[31:48] Just recursively applied the conditional independence and Bayes rule.
+[31:53] Okay.
+[31:55] So given that we've done some feature selection and we dropped, we dropped some humidity
+[32:02] stuff.
+[32:03] I think, no, sorry, we dropped the temperature.
+[32:07] Right?
+[32:08] So we're doing some feature selection in our estimator.
+[32:14] And now I give you some features, right?
+[32:17] It's sunny.
+[32:18] The outlook is sunny.
+[32:19] It's not hot, but it's not mild.
+[32:20] So it's kind of cold, maybe the wind is high.
+[32:25] Sorry, the way what was high?
+[32:27] I don't know.
+[32:28] Humidity is high.
+[32:29] It's cold and high humidity.
+[32:31] That kind of sucks, actually.
+[32:33] But the wind is at least weak.
+[32:34] Okay.
+[32:36] This doesn't seem to be a very plausible scenario, actually.
+[32:40] Sunny, but high humidity, but it's cold.
+[32:43] I guess so.
+[32:44] Anyway.
+[32:47] Okay, this is not in our trading set.
+[32:49] Okay, so we actually need to use our machinery to make a prediction if we want to try
+[32:55] to classify whether or not we should play tennis.
+[32:57] So okay.
+[32:59] We go back, we look, pardon the scrolling.
+[33:03] Right?
+[33:04] Here, what was the outlook?
+[33:06] Sunny, right?
+[33:08] So we have these.
+[33:09] It's three-sixths and two-fourths, so half, half.
+[33:13] Okay.
+[33:14] The humidity was high, so one-third and three-fourths.
+[33:18] The wind was weak, so five-sixths and one-fourth.
+[33:22] And then play happens three-fifths of the time.
+[33:26] Don't play happens two-fifths of the time.
+[33:32] Okay.
+[33:34] So let's multiply those together.
+[33:37] Right?
+[33:38] So from the features, from the conditional probability, sunny, yes, three-fifths of the time,
+[33:45] high humidity, yes, two-sixths of the time, one-third, weak wind, yes, five-sixths of the time.
+[33:52] So we multiply those together, you get five-thirty-sixths.
+[33:56] Doing the same thing, conditioned on no.
+[33:58] No play tennis, assuming that it's conditionally independent.
+[34:01] I multiply those numbers, I get three times thirty-two, but we're not done yet, because I also
+[34:06] need the basic, like the, you know, the base rate, you might call it, the base rate of
+[34:12] like, what fraction of the time do I play tennis, and what fraction of the time do I not play tennis?
+[34:18] Right?
+[34:19] So when I multiply that by the prior probability, sixth-tenths of the time I play tennis,
+[34:27] then the left-hand side becomes about one, is one-twelfth, which is about point-o-a-three.
+[34:31] The right-hand side, when I multiply four-tenths of the time I don't play tennis, that
+[34:35] product is three-eighths, which is less point-o-three-eight.
+[34:38] So that's less.
+[34:40] So I conclude, I predict, yes, I should play tennis.
+[34:43] Right?
+[34:44] Yeah, it could be a nice day, right?
+[34:45] Week, wind, and sunny seem to be pretty good predictors.
+[34:49] Okay.
+[34:50] Okay.
+[34:51] Any questions about that example?
+[34:53] How to apply the naive-based classifier?
+[34:56] Okay.
+[34:57] A good exercise to make sure you understand it is, you know, check to see what happens if I compute
+[35:02] with the other two features and see what happens.
+[35:04] Does the class change?
+[35:05] Does it stay the same?
+[35:09] Okay.
+[35:11] So we can formalize this a little bit, and we can define what's called the map estimator.
+[35:18] Okay.
+[35:20] So the next thing I want to do is, if I just give you a generic instance of data D and
+[35:26] a class C, then what I'd like to be able to predict is the, so I've used this notation
+[35:35] before, but I just want to remind you, because it's, it's math notation for, in Python,
+[35:40] you would just use find.
+[35:42] Right?
+[35:43] Arg max is like, what is the index of the thing that maximizes this function?
+[35:47] Right?
+[35:49] Return the index in the array that maximizes the function.
+[35:55] Okay.
+[35:56] So over all classes C, find the one that maximizes the conditional probability of C given the
+[36:03] data that I've observed.
+[36:05] Okay.
+[36:06] So that's called the maximum A post-ERI, A post-ERI is Latin for posterior.
+[36:12] I mean, it's just the posterior distribution, it's after the fact, after the data has been
+[36:16] observed.
+[36:17] So after we condition on the data.
+[36:20] So we use Bayes rule to argue that, yeah, this is exactly equivalent to finding the class
+[36:27] which maximizes this, right?
+[36:31] It's the probability of the data given the class times the probability of the class divided
+[36:38] by the evidence, right?
+[36:40] The, the base rate of this data.
+[36:43] But although the function value changes when I divide by this, we're maximizing over
+[36:47] C. P of D doesn't depend on C at all, does it?
+[36:52] So the index which maximizes this function doesn't depend on that denominator.
+[36:57] I can choose a different function here and the maximizing index will be the same.
+[37:01] The class that maximizes this and this is the exact same in both cases.
+[37:06] Okay.
+[37:07] So I only need the likelihood and the prior in order to compute the map estimator, MAP,
+[37:13] maximum A post-URI estimator.
+[37:15] Okay.
+[37:16] So this is, this is the thing that you would like to compute.
+[37:21] Okay.
+[37:22] Right.
+[37:25] So now you might ask, like, why did we make that assumption?
+[37:30] Why didn't we just obtain estimates directly for those terms, right?
+[37:36] So using this, I've now flipped, I've used Bayes rule, right?
+[37:43] I want this map estimator.
+[37:46] So I have all these features.
+[37:47] These are my data and I have some number of classes and I know the prevalence of each
+[37:52] class and some training set.
+[37:55] So why can't I just directly write down this function and maximize it?
+[38:01] Does anybody know?
+[38:03] Oh, it's on the slide already.
+[38:04] Don't look.
+[38:07] Yeah.
+[38:09] Don't look at the slide.
+[38:12] Why can't I do it?
+[38:13] Well, it's on the slide.
+[38:16] It's because there are just too many parameters in general, right?
+[38:18] You just actually can't write down this function or estimate all of the parameters in this function.
+[38:25] So to illustrate, so it grows exponentially in the number of features.
+[38:29] So to give a pretty, you know, low-ball estimate of how strong the dependence is, if you have
+[38:37] three classes, right?
+[38:39] So I'm conditioning on, you know, play tennis.
+[38:42] I don't know.
+[38:44] Play singles, doubles, or don't play at all.
+[38:46] I don't know.
+[38:47] Ten features and there's six possible discrete instantiations of each feature.
+[38:52] So it's very low resolution on the features, okay?
+[38:54] We haven't even talked about like continuous features yet.
+[38:58] Okay.
+[39:00] Then to describe this, I need six times six times six times six.
+[39:04] I need six to the ten times three.
+[39:07] I need that for each class plus another three for this conditional probability, sorry, for
+[39:12] the marginal probability over here.
+[39:14] All right.
+[39:15] So that's about 181 million parameters that need to be estimated from data, which is a lot
+[39:21] of parameters, right?
+[39:23] But I'm also, it's just very hard to estimate these parameters.
+[39:27] These probabilities get very, very small.
+[39:30] If I give you a probability distribution over 181 million outcomes, guaranteed the smallest
+[39:38] of those probabilities is going to be less than one over 181 million, right?
+[39:43] Because the larger, the largest that the smallest probability can possibly be is like
+[39:49] one over n.
+[39:50] I give you a distribution on n outcomes, right?
+[39:53] Well, if I want to increase one of them, I have to take away from somewhere else because
+[39:57] they sum to one, right?
+[39:59] So if I want the smallest probability to be as large as possible, that's one over n for
+[40:04] an n outcome probability distribution.
+[40:06] So if this thing has 181 million, not, you know, that's the conditional probability.
+[40:12] If the conditional probability, even in for a fixed class, has six to the ten outcomes,
+[40:16] that's a lot, right?
+[40:17] That's like many, many million, tens of millions, I guess.
+[40:22] Like, it's going to be extremely small.
+[40:26] How many samples would you even need to be able to reliably estimate such a tiny probability?
+[40:31] It's very, very hard, right?
+[40:33] There's only a few, like certainly it's completely impossible in the social sciences,
+[40:36] I think, to do something like this, right?
+[40:39] Maybe the only time you see probability estimates of things like this is like high energy physics
+[40:43] or something when they like, they do like, I don't know, trillions of experiments to like
+[40:48] estimate from mass of the Higgs boson or something, right?
+[40:53] So it's really not possible to get estimates of probabilities that are below such,
+[40:58] and that's the best case scenario, by the way, right?
+[41:02] In reality, the probability distributions are not uniform.
+[41:05] If they were uniform, there's no point in predicting anything.
+[41:07] You just guess randomly.
+[41:08] You can't do better than random guessing if the probabilities are uniform, right?
+[41:12] So in the best case scenario, there's no point in trying to learn.
+[41:16] So all the scenarios where we want to apply this, it only gets harder, okay?
+[41:20] So we actually need exponentially many parameters if we don't use this naive assumption, okay?
+[41:26] And exponentials grow, well, they grow very fast, but even faster than you think,
+[41:32] even after taking into account the fact that you know how fast exponentials grow.
+[41:37] Okay, let's do the parameter counting argument if we use this naive base factorization.
+[41:43] So now, so now my estimator is no longer the map estimator.
+[41:49] It's the naive base estimator.
+[41:51] So this is my class estimator, right?
+[41:53] See with the hat on it to denote an estimate, subscript nv for naive base.
+[41:59] So now I'm taking an arg max of this proxy function, right?
+[42:02] It's a different estimate for the class.
+[42:05] How many parameters?
+[42:07] Well, we saw for every class and for every feature, I'm going to get what?
+[42:11] I'm going to get fix the class, fix the feature, right?
+[42:15] I'm going to get six rows and three columns, right?
+[42:22] And I'm going to get that 10 times one for each feature in this example, right?
+[42:28] So each of those little rows, they were two by two in the play tennis data set.
+[42:32] If the features had six different values and there were three classes,
+[42:36] it would be like a six by three array.
+[42:39] And I would have 10 of those arrays, right?
+[42:42] And then I would still have three prior probabilities over the classes.
+[42:47] So I'd have to add three to that.
+[42:48] So that's three times six, 18 times 10 plus three, 183 parameters.
+[42:54] So that's like a million fold improvement, a million fold improvement.
+[42:58] So this is just such a parsimonious model.
+[43:01] It's so much more economical compared to trying to learn all those other parameters
+[43:06] or to apply a computation that, you know,
+[43:10] accesses that extra information.
+[43:12] In principle, you could try to estimate it, but in practical terms,
+[43:15] it's essentially impossible.
+[43:17] Not to do it directly is almost impossible.
+[43:21] Okay.
+[43:23] So that's a big motivating concern for this.
+[43:27] Okay.
+[43:29] So I think I'm doing good on time.
+[43:32] I may or may not finish these slides, but that's okay if I don't.
+[43:36] Are there any questions about the definition of naive bays?
+[43:41] How it works?
+[43:42] How you might do it?
+[43:45] How you might naively do it?
+[43:46] Let's say how you might naively implement naive bays.
+[43:49] And if I gave you a tiny data set, you could by hand crank out a prediction for a feature.
+[43:55] Yeah?
+[43:56] Okay.
+[43:58] I get giving some features.
+[43:59] Okay.
+[44:00] There's like everything in this course, there's a huge amount of like practical wisdom.
+[44:05] That you need to just absorb through experience.
+[44:09] So let me talk about what some of those things are.
+[44:12] So the first thing, and I've talked about this before.
+[44:19] So it's the issue of underflow.
+[44:23] Actually, I don't think I've talked about a slightly different issue, but this is related.
+[44:28] Multiplying lots of probabilities together.
+[44:32] They're all between zero and one.
+[44:34] This is going to very quickly result in underflow, right?
+[44:38] Six times, you know, one over six times one over six times one over six.
+[44:41] Like you keep going and pretty soon underflow.
+[44:45] Okay.
+[44:46] So it's not possible to represent those probabilities effectively with floating point precision.
+[44:52] And you don't want to deal with multi precision arithmetic.
+[44:55] So what you do is you just take logarithms.
+[44:57] Okay.
+[44:58] So the logarithm is a monotonic function.
+[44:59] So what that means is if p of x is greater than p of y, then log of p is greater than log of p of y.
+[45:07] Okay.
+[45:09] And moreover, because things are independent, right?
+[45:13] Or we're modeling things as conditionally independent.
+[45:17] Log rhythms have this amazing property, right?
+[45:20] Log of x times y is log of x plus log of y.
+[45:23] So this dramatically simplifies computations.
+[45:25] I don't necessarily want to compute those conditional probability tables.
+[45:29] I want to compute the logs of those and then add them up.
+[45:32] Okay.
+[45:33] That's a much easier thing to do.
+[45:34] And scikit learn undoubtedly does this internally.
+[45:38] I think any like serious library function will be doing this internally.
+[45:41] But if something you should be aware of.
+[45:44] So you want to do all of your computations in log space and then sum up the logs of probabilities
+[45:48] rather than multiply probabilities.
+[45:49] It avoids underflow.
+[45:51] You do have to worry a little bit.
+[45:53] As I mentioned before, log of something sufficiently close to zero also has issues.
+[46:00] But when these are empirically estimated probabilities, usually that's not a problem.
+[46:04] That's a bigger problem in certain other contexts that we've already talked about.
+[46:10] Right.
+[46:12] So the class with the highest final, unnormalized log probability score is still the most probable.
+[46:18] So now we're maximizing this function, which is just a sum of these log probabilities or
+[46:23] log conditional probabilities.
+[46:26] Okay.
+[46:28] So this is surely how naive base classifier and other things like this are implemented
+[46:33] in scikit learn.
+[46:34] Although I've never gone under the hood to check that, but I would wage your money at
+[46:39] heavy odds that that's true.
+[46:42] Okay.
+[46:45] So let's say you're using a naive base classifier in some context like text classification.
+[46:53] Okay.
+[46:54] Then there are a lot of practical things and a lot of decisions that you need to make
+[47:00] in your modeling in order to tune your model and get good performance out of it.
+[47:07] Okay.
+[47:09] So for example, what are some examples of text samples that you might train on?
+[47:14] So it might be emails, it might be paragraphs, sentences, documents, tweets, blog posts,
+[47:20] comments, reviews, Wikipedia pages, who knows?
+[47:26] Okay.
+[47:27] The classes might be spam and not spam.
+[47:29] If these were submitted homework assignments, they could be letter grades.
+[47:35] Or essays.
+[47:36] Right.
+[47:37] I think even when I was in high school, I think they had already had some method of
+[47:43] like automating grading essays.
+[47:49] And now, I mean, I don't know, I imagine when you write some essay for college admission
+[47:55] or something that it's done electronically and then you might be satisfied with an imperfect
+[48:02] classifier that is, you know, just some thing that's been trained, right?
+[48:07] So you're trying to give students some grade on some essay that they've submitted.
+[48:13] It's a reasonable thing to ask to be able to do.
+[48:17] Plagerism detection, right?
+[48:19] Somebody submit something was this plagiarized or not, right?
+[48:22] So archive.org.org, ARXIV.org, or student submissions on Canvas, right?
+[48:30] Like there are automated things that try to detect is this plagiarized or not?
+[48:33] Is there a substantial text overlap, right?
+[48:36] So a simple classifier like this is a model you might want to build.
+[48:42] So there are, when you're studying corpuses of text, there are so many features that
+[48:49] you could capture, really just an innumerable number of features, okay?
+[48:56] And so you need to make some decisions, right?
+[48:58] So in the context of pre-processing, so before we get to feature selection, we have to actually
+[49:03] pre-process things just to get the texts manageable.
+[49:09] So you've got your training documents, however you've gotten them.
+[49:11] You need to make sure that there's no weird junk formatting, okay?
+[49:15] So like, plain text versus rich text format or something.
+[49:20] Are there those stupid little paragraph symbols in here, right?
+[49:25] How is end of line treated?
+[49:27] There's all these annoying subtleties that you have to deal with.
+[49:32] There are packages that will, there are functions that will standardize text documents
+[49:39] for you.
+[49:40] You can do things like standardize case, right?
+[49:43] There's not necessarily very much semantic meaning depending on your application and whether
+[49:48] or not something is capitalized or whether or not you choose to capitalize certain things.
+[49:53] So like, if you're writing a document in latex, right?
+[49:57] When you, when the people who wrote various latex packages, right, they write capital L,
+[50:03] lowercase A, capital T, lowercase C, capital X, right?
+[50:08] That does carry some meaning semantically, right?
+[50:10] As opposed to latex like latex gloves or something, right?
+[50:14] But there are other contexts in the document that might explain that to you.
+[50:20] And so why would you waste time having lots of different capital L versus lowercase L,
+[50:27] the thing with the three capital letters versus just make all of them standardize to lower
+[50:31] case, right?
+[50:32] So standardizing case is a typical pre-processing step.
+[50:36] Organization, okay?
+[50:38] So you split things up basically into words.
+[50:40] So deer and then mister, then onil and so on, okay?
+[50:45] Stop word removal.
+[50:46] So what's a stop word?
+[50:47] Does anyone know what a stop word is?
+[50:49] Just like a word like the novel is a top.
+[50:56] At is a good one?
+[50:57] Yeah.
+[50:58] And typically doesn't matter, right?
+[50:59] So yeah, you can just remove those words, right?
+[51:04] So these are typically, typically have very low correlation with anything that you'd
+[51:07] want to do on text processing.
+[51:09] So you just prune them, okay?
+[51:12] Unless you're studying like number of times and appears, like usually you don't care about
+[51:16] it, okay?
+[51:18] And then there's various other normalizations and standardizations that you can do to text.
+[51:22] So there's things like accents and diacritics, right?
+[51:25] So even in English, like on these slides, I wrote, where is it?
+[51:31] I wrote naïve with a little oomlaut because this is not, so why do I do this?
+[51:37] Well, it's an extremely pedantic thing to do and I honestly don't care that much.
+[51:42] But you know, naïve is a different English word where you treat AI as a dipthong, right?
+[51:48] It's a pair of owls that has a separate sound, whereas naïve splits.
+[51:53] And so you'll see this in publications as well, not just in pedantic college professors.
+[52:00] Like the New Yorker, if they write words like re-elect, right?
+[52:06] If you write the word re-elect, R-E-E-L-E-C-T, it's not like re-elect.
+[52:13] It's re-elect.
+[52:14] You split the dipthong.
+[52:15] They'll put an oomlaut on it in the New Yorker, right?
+[52:18] So you are processing text.
+[52:21] You need to be aware of that or you're going to introduce some weird things.
+[52:26] There's also stemming.
+[52:27] So what is stemming and limitization?
+[52:30] So these are two techniques to do various normalization.
+[52:32] So in English, not as much as in other languages, but we conjugate verbs, not just for tense,
+[52:39] but also based on, you know, like I run, he runs, right?
+[52:45] Just so even in the present tense, in the future I will run, okay?
+[52:49] So if tense isn't necessarily very important or I ran, right?
+[52:52] You might collapse all of those down into a single word run, right?
+[52:59] Or running, right?
+[53:00] So I would reduce running the gerund form into run, okay?
+[53:04] So there's various ways to stem that.
+[53:05] It's, you know, I run, you run.
+[53:10] A lot of conjugation is pretty degenerate in English, but in other languages, that's not
+[53:16] so, which is why it's hard to learn other languages, actually.
+[53:19] So, the duration is a little bit slower, but it tries to find like standard forms and dictionaries of things.
+[53:27] So it tries to reduce things to certain standard forms in some dictionary.
+[53:31] So I'm not an expert on how to utilize these things, but I know that these are all the different
+[53:36] levers that you can pull to try to tune your model, okay?
+[53:40] So I can't tell you, I don't have enough experience to tell you which one of these is more useful in one case or another.
+[53:47] I do know that these are the types of things you're going to want to tune when you're training various models to try to get the best performance.
+[53:55] Okay.
+[53:56] So now we've got a corpus of text and it's been standardized, it's been normalized, it's been stemmed, it's been lemmanized, all those things.
+[54:05] Okay, we're satisfied that there's no corrupt weird characters in it or anything.
+[54:10] Now we need to pick some features, okay?
+[54:13] So how many features?
+[54:13] There's still so many features that we could pick, okay?
+[54:17] There's some basic questions you need to ask, are you modeling counts or just presence or absence?
+[54:25] Okay, so one of them is called multi-nomial, that's the first one where I model counts.
+[54:30] The other is called Bernoulli, okay?
+[54:32] Bernoulli is like zero or one, presence or absence.
+[54:34] I'll talk a little bit more about them later.
+[54:37] Should we model positions of words in the features?
+[54:41] So like Korea appearing in position one versus Korea appearing in position 34.
+[54:46] So different answers to these lead to different incarnations of naive-based classifiers, okay?
+[54:52] And these are all decisions that you need to make when you're modeling.
+[54:57] So the most common assumptions, okay?
+[55:00] The common assumption, of course, to all of this is that we're making this naive-based assumption
+[55:05] that the features are conditionally independent given the classes.
+[55:08] But once we've fixed that, the assumptions in terms of how we would process the text
+[55:13] are what's called the bag of words model.
+[55:15] So a bag, what's a bag?
+[55:17] A bag could have more than one of the same thing in it.
+[55:19] It's not the set of words, right?
+[55:21] Sets you take a union, there's one representative for each set.
+[55:24] This is a bag, so I throw away positional meaning, but I keep counts, okay?
+[55:31] So this is the multi-nomial bag of words model.
+[55:35] I don't care about positional independence.
+[55:38] So this is weird, right?
+[55:40] This is weird.
+[55:41] If I were to read a sentence on this slide without caring about the position,
+[55:46] I would say conditional likelihood,
+[55:51] probability estimate maximum, MLE, or something, right?
+[55:55] Like it's a very weird, that has enough semantic context for many uses
+[56:01] that you can actually tell a lot from that sentence, right?
+[56:05] Even though I read the words in a completely random order,
+[56:09] I read the nonstop word content of that sentence in some jumbled order,
+[56:15] it still contains a huge amount of semantic meaning, in part because those words
+[56:18] are quite rare in the English language, right?
+[56:22] But even for more typical sentences, if I get rid of the order of the words,
+[56:28] there's still a huge amount of semantic context.
+[56:31] Does anybody here on the call speak German by any chance?
+[56:35] So in German, the sentence, the grammaticals,
+[56:42] and German's not the only language, but I know some German,
+[56:47] they parse sentences quite differently from English,
+[56:50] and oftentimes the verb goes at the very end of the sentence.
+[56:53] I know there are other languages that do this as well.
+[56:56] And when you're learning German, you at first don't understand it,
+[57:03] well, because it's German, but you're waiting for them to say a verb,
+[57:07] and then you're just waiting, and then you kind of get over this fear of,
+[57:11] like, when is that verb going to drop?
+[57:14] And then you just start to understand it, even though you haven't yet heard the verb,
+[57:17] so you don't even know what the action is in the sentence.
+[57:20] Like the semantic meaning starts to gel in your brain in real time.
+[57:24] So if you were trying to parse what I just told you in real time,
+[57:27] maybe that's a little bit harder, but if you feed that in,
+[57:30] semantically, it's got all the same information,
+[57:33] to a decent approximation at least.
+[57:35] It depends on your data set, it depends on your texts,
+[57:37] but it's surprising how much content there is in this model.
+[57:43] OK, so probability, and so now, what we can do is we can use these multinomial
+[57:48] occurrences, we're going to do counts, it's a bag,
+[57:52] and we're going to say that the probability of a feature,
+[57:55] which is one of these words that we've tokenized and taken out,
+[57:58] in some class C, is the number of times W appears in the documents of class C
+[58:05] as a fraction of the total number of words.
+[58:06] So this is like the most naive estimate that I could build for the probability here.
+[58:12] Counts of W in class C divided by total word counting class C.
+[58:17] OK, this is what's called the maximum likelihood estimate of this conditional probability.
+[58:22] I just conditioned on that class and I count the words,
+[58:25] maximum likelihood estimate of that word given class C.
+[58:30] OK, now there's not anything that's necessarily wrong with this,
+[58:34] this is the most naive estimate that I could build of that conditional probability,
+[58:38] and that's what we used in the play tennis data set.
+[58:41] In real data sets, this is not typically sufficient,
+[58:44] OK, for a couple of reasons.
+[58:47] So one is that certain terms might not appear in your corpus,
+[58:52] unless you have a very, very large corpus,
+[58:54] there might be terms that don't appear at all.
+[58:57] OK, so you could do what's called the plus smoothing.
+[59:01] I'm going to talk about two techniques today to deal with the plus smoothing,
+[59:05] and then I think I'll probably be out of time.
+[59:08] So there are two techniques to deal with this fact that if you've never observed a word in your
+[59:13] training set, you're going to with the MLEA sign a zero probability of that event.
+[59:18] OK, so what you do is you say, I'm going to store a little bit of side probability
+[59:24] as like, probability for a rainy day, and I'm going to figure out a way to like extrapolate,
+[59:31] to handle those rare events that I didn't see on my training data.
+[59:35] OK, the plus smoothing is one way to do this.
+[59:38] So this is sometimes called add one.
+[59:41] OK, there's a more general thing that you'll see sometimes in the literature called add alpha,
+[59:45] where you have like a slightly different factor.
+[59:48] But basically what you do is the following.
+[59:49] You say, suppose I have some master list.
+[59:52] OK, so after normalization of my corpus of text,
+[59:58] I have like a maximal list of any possible word that I might consider.
+[60:02] So maybe this is like an English dictionary or something like this.
+[60:04] Maybe there's some additional technical words or symbols or formulas that I want to add to that.
+[60:09] But I have like a master list of vocabulary v.
+[60:13] And then I'm going to assume that everything has one count.
+[60:18] Right, so that's what this plus one here does in this formula.
+[60:22] I'm pretending like every word has count one.
+[60:25] And then when I normalize, I just pretend that I saw a corpus that had every word in it exactly once.
+[60:33] Right, so one of my what I add to my corpus, the dictionary,
+[60:37] with every word in it sampled once and uniquely.
+[60:41] Right.
+[60:42] So then that's all I do.
+[60:44] I just add the dictionary itself to the corpus.
+[60:47] Then these are my new counts having done that.
+[60:50] I don't actually have to add it to my corpus.
+[60:52] Right.
+[60:53] But I can just add one to the numerator and add the size of the
+[60:57] vocabulary to the denominator and it functionally has the same effect.
+[61:03] OK, so now this is never zero.
+[61:07] This is never zero.
+[61:08] OK, now unseen words in the corpus, the true corpus,
+[61:13] words that have only appeared in the dictionary or in the vocabulary.
+[61:17] They now have this probability.
+[61:19] It's about one over the number of counts in the class plus the size of the dictionary.
+[61:24] OK.
+[61:27] So this is what's called a smooth estimate or you know, there are other
+[61:30] smoothing techniques and it saves this like extra probability
+[61:36] and assigns these relatively small probabilities, at least a V is large,
+[61:42] to these unseen events.
+[61:45] OK, so that's a plus smooting.
+[61:47] Any questions about that?
+[61:50] OK, so this is a very simple and natural thing to do.
+[61:53] There's a better estimate.
+[61:57] So the plus smoothing often gives too much weight to the unseen words, however.
+[62:02] So there's another estimator called the good-turing estimator.
+[62:06] OK, and it's hyphenated because good was a person.
+[62:10] Jack Good, he actually was a statistics professor at Virginia Tech.
+[62:16] And I'm not sure when he died maybe in the 90s or something.
+[62:20] But he worked at Bletchley Park during World War II with Alan Turing,
+[62:24] cracking German codes, cracking the enigma codes.
+[62:27] And this estimator came about through research that he and Turing did to try to
+[62:34] you know, do text prediction of encrypted German messages.
+[62:39] OK, so yeah, so
+[62:42] the guy's name was Isaac or Isaac or Jack Good.
+[62:46] People called him IJ. He always published under IJ, but I think people
+[62:49] called him Jack. This was like way before my time.
+[62:53] OK, so the idea is if two words appear in equal number of times,
+[62:58] we're going to assign them to have the same probability.
+[63:01] And we're going to stratify the corpus based on equivalence classes.
+[63:05] We're going to group words together into equivalence classes.
+[63:09] So let's do, let's see how this works with a simple example.
+[63:11] So I had to go grocery shopping.
+[63:15] So so here's a dictionary based on food.
+[63:18] I've got a bunch of different things.
+[63:20] Apple's bananas, carrot, states, eggplant, figs, grapes, hummus.
+[63:24] Actually, maybe I should have standardized this.
+[63:28] They're all plural. Is eggplant its own plural?
+[63:30] Eggplants? I guess.
+[63:33] I don't know. Eggplants sounds like the plant, right?
+[63:35] I don't know.
+[63:37] More than one eggplant, two eggplants.
+[63:39] Yeah, anyway, I should have standardized this to either keep only the singular
+[63:45] or maybe I should pluralize eggplant.
+[63:48] But anyway, so let's pick, I've got three documents.
+[63:51] So this is my vocabulary, right, or my dictionary, or whatever you want to call it.
+[63:55] I've got three documents.
+[63:56] Apple's bananas, carrots, apples, bananas, dates, and apples, carrots, figs.
+[64:02] So the total number of occurrences of each of these
+[64:07] is I just sum up all of these, right?
+[64:10] The features of the words here.
+[64:11] And the number of words that appear exactly are times in the document of class C
+[64:19] is n sub r, all right, for this parameter r.
+[64:24] Okay, so whatever this class is, this is like, I don't know what you call this class,
+[64:27] this is like some thing I'm going to make with apples, I guess, the apples class.
+[64:34] So n is just r times n r, sum overall r, right?
+[64:40] So you can just check, right, n zero.
+[64:43] Uh, there's three words that don't appear at all.
+[64:46] Eggplants, uh, grapes, hummus, doesn't appear at all.
+[64:51] And that's three words, it's all, okay?
+[64:54] So when I sum that up, I get nine, which is the total number of things in the dictionary.
+[64:58] Okay.
+[64:59] And now I'm going to define an estimate for what I'll call theta r is the probability of a word appearing,
+[65:09] given that it appeared, uh, sorry, let theta r be the probability of a word appearing given
+[65:15] that it appeared r times in documents of class C.
+[65:19] So let theta r be the, it's this conditional probability that I don't just want to rewrite
+[65:23] every time.
+[65:25] It's the probability of the word given that the word occurs r times and that the class was C.
+[65:29] So I'm conditioning on two events now that the word occurred r times and that the class
+[65:35] was C. Then the good-turning estimate for this is given as the following.
+[65:40] It's one over the size of the dictionary times r plus one times the ratio of the expected value
+[65:48] or the average of the number n r plus one and n r. Okay.
+[65:55] So the following table compares the three different estimators that we just talked about.
+[66:00] The maximum likelihood estimator, the, the plus smooth estimator, and the good-turning estimator.
+[66:06] And you see they do pretty different things, like very different things.
+[66:09] So you can see that your choice here is going to make a big difference potentially.
+[66:15] So for the words that appeared zero times, MLE gives zero probability.
+[66:20] Right? I didn't see it.
+[66:21] My estimate is zero.
+[66:23] Right? That's obviously an underestimate.
+[66:28] Well, a plus smoothing gives them all a count of one in advance.
+[66:32] Good-turning if you work through this, right?
+[66:35] So how does good-turning compute this?
+[66:36] Well, it's the probability of n zero.
+[66:41] Right? So first of all, r plus one r is zero.
+[66:44] Right?
+[66:45] So what was n zero on the previous page?
+[66:47] n zero was three.
+[66:49] Right?
+[66:50] And n
+[66:56] one was two.
+[67:00] r is zero, and n is nine.
+[67:02] So it's one-ninth times two-thirds.
+[67:03] That's two over 27.
+[67:05] So that's this one.
+[67:06] So you work through and you see some other things, right?
+[67:09] MLE.
+[67:11] So you see
+[67:14] good-turning gives zero probability to the most common one.
+[67:18] That's kind of crazy, right?
+[67:20] It's kind of crazy.
+[67:21] But you can do a sanity check,
+[67:23] and I encourage you to double-check this calculation.
+[67:25] I'm going to skip it.
+[67:28] All of these probabilities sum to one.
+[67:30] Right?
+[67:31] Okay?
+[67:32] So each of these things is like a normalized probability
+[67:35] distribution over these equivalence classes.
+[67:38] Okay?
+[67:39] So this is a little bit crazy.
+[67:43] I think this is probably the last slide I'm going to cover today.
+[67:46] Right?
+[67:47] So the good-turning model relies on a sampling model.
+[67:51] This is the multinomial one.
+[67:55] But the bare good-turning estimator fails for the largest r,
+[67:59] because there's nothing that appears r plus two times.
+[68:03] Right?
+[68:05] So what people do in practice with this good-turning estimator is,
+[68:08] they try to use MLE when the probabilities are large.
+[68:13] Right?
+[68:14] If a word appears enough that I can get a decent estimate of it from MLE,
+[68:19] I should use MLE.
+[68:21] But if the probabilities are small,
+[68:24] right?
+[68:25] Then I'm going to use GT smoothing.
+[68:27] You could use a Laplace smoothing,
+[68:28] but you can use GT smoothing instead.
+[68:30] It tends to perform better in practice, typically.
+[68:32] Laplace is very, very simple.
+[68:34] So if you just need a simple model, you can use Laplace.
+[68:37] GT is more sophisticated,
+[68:39] but then you're going to need to tune some threshold.
+[68:41] Okay?
+[68:42] So you substitute the empirical frequencies,
+[68:46] the MLE estimates when you're above some threshold,
+[68:48] and you have good estimates.
+[68:52] But when those estimates are sort of poor,
+[68:54] and you don't have very many counts, you use GT smoothing.
+[68:57] Another thing that people do,
+[68:58] and sometimes they do combinations of these,
+[69:01] you can fit a function of r.
+[69:04] Okay?
+[69:05] So this sounds a little bit crazy,
+[69:06] but you can say, I'm going to try to extrapolate down
+[69:11] to different r values.
+[69:13] Okay?
+[69:13] So I'm going to look at some r values
+[69:15] where I can get a decent estimate with MLE.
+[69:17] But as that estimate starts to break down,
+[69:19] when I start to see fewer and fewer instances of certain words,
+[69:24] the variance starts to get very, very high.
+[69:26] I'm going to extrapolate using some fitted function,
+[69:30] typically something like a power law,
+[69:31] or something like this, so like A times r to the P.
+[69:34] Okay?
+[69:38] And then you just fit this curve and extrapolate.
+[69:40] Okay?
+[69:41] In either case, you're going to have to manually normalize
+[69:44] if you do tricks like this,
+[69:46] because you're gluing two different things
+[69:47] with two different normalizations,
+[69:49] you're like gluing them together.
+[69:51] Okay?
+[69:51] So you have to manually normalize things
+[69:53] to get a valid distribution.
+[69:55] Okay?
+[69:56] Or at least make sure that things are
+[70:00] properly normalized so that when you're comparing
+[70:03] two different classes with the naive-based classifier,
+[70:07] you don't have a mistake
+[70:08] that the normalizations are different across the classes,
+[70:11] because that would be like,
+[70:12] that would be equivalent to changing the prior probabilities
+[70:15] of the classes, which you don't want to do.
+[70:17] So you have to make sure that whatever you're normalizing to,
+[70:19] however you're normalizing that it's like consistent across classes.
+[70:24] Um...
+[70:28] Okay, actually I will...
+[70:30] Yeah.
+[70:32] Uh, okay.
+[70:33] I think I'm almost out of time,
+[70:35] so I'll say...
+[70:37] I'll go through one more slide.
+[70:38] So I could model instead,
+[70:40] presents our absence of a word.
+[70:42] Okay?
+[70:43] This affects both estimation and classification decisions,
+[70:46] but um...
+[70:49] it tends to be a little bit more sensitive to like
+[70:52] words that are appearing
+[70:55] that are maybe a little bit rare, right?
+[70:57] So um...
+[71:00] That could be a good thing, right?
+[71:01] It could be a good thing to be more sensitive to those words.
+[71:04] Um...
+[71:06] You know, uh...
+[71:09] Like an spam filter?
+[71:12] Yeah, I don't know.
+[71:13] Nigerian prints, okay, that's two words, right?
+[71:15] But like those were like the classic scam emails that you would get, right?
+[71:19] So uh, you would classify those as spam, right?
+[71:22] Um...
+[71:23] So presents or absence might be a good thing, right?
+[71:25] Um...
+[71:26] You know, uh...
+[71:27] Another example that I gave is like, uh...
+[71:30] If you're a realtor,
+[71:31] and it's like, loan, or something like that,
+[71:34] well, or you know, you're like a loan officer at a bank or something,
+[71:38] loan might be classified as not spam for you,
+[71:40] but for most of us, that might be spam, okay?
+[71:43] So um...
+[71:45] But uh...
+[71:46] This does make more mistakes when you're classifying longer documents,
+[71:49] so it's not necessarily good for long documents.
+[71:52] Um...
+[71:54] Okay, and then yeah, the last thing I'll say is feature selection.
+[71:57] So, you know, in general, there are many, many,
+[72:00] many features that you can build using this approach.
+[72:03] So what you can try to do is find, um...
+[72:06] techniques to down-select and reduce the number of features.
+[72:10] So you can do things like mutual information between terms and classes,
+[72:14] kitesquares, tests, frequency of terms, and then given class.
+[72:18] You can then rank features for each class by these metrics,
+[72:22] and then union them into a set.
+[72:24] Okay, so there's like a ton of different ways that you can approach this.
+[72:27] None of them are wrong, right?
+[72:29] How do you choose them?
+[72:30] It's always about optimizing, uh...
+[72:33] hyper-parametuning hyper-parameters on some validation set, as always.
+[72:36] And then the last thing I'll leave you with, uh...
+[72:39] is you have to be a little bit careful, um...
+[72:42] if you're doing this because of multiple hypothesis testing.
+[72:45] So this comic strip illustrates the dangers of testing multiple hypotheses,
+[72:50] right?
+[72:51] Uh...
+[72:51] Someone rushes in and says,
+[72:53] jelly beans cause acne.
+[72:55] Scientists investigate.
+[72:57] We found no link between jelly beans and acne.
+[73:00] Well, that settles that.
+[73:01] Actually, I hear it's only a certain color that causes acne.
+[73:05] And then we found no link between purple jelly beans and acne.
+[73:09] No link between brown jelly beans and acne.
+[73:11] No link pink.
+[73:12] No link blue.
+[73:13] No link teal.
+[73:16] No link salmon colored.
+[73:17] Red colored.
+[73:18] Turquoise.
+[73:18] Magenta.
+[73:19] Vala Vala.
+[73:19] And then over here it says...
+[73:21] We found...
+[73:22] We did find a link between green jelly beans and acne.
+[73:26] But none between mauve, beige, lilac, black, peach, orange.
+[73:30] So what do you think...
+[73:31] What do you think the newspaper says the next morning?
+[73:36] Green jelly beans linked to acne, 95% confidence level.
+[73:40] Right?
+[73:40] So you have to be a little bit careful if you...
+[73:44] You know, this is why we have validation sets, okay?
+[73:47] You have to be a little bit careful when you're doing feature selection, okay?
+[73:51] So that's it for today.
+[73:52] I will wrap up talking about encodings.
+[73:57] Issues with encoding, continuous valued features, etc.
+[74:04] Which I hope to get to today if I didn't quite get to.
+[74:06] And then I will give an explanation for why
+[74:11] than I use base classifier works, which I think is a pretty cool piece of theory
+[74:17] on Thursday.
+[74:18] Okay.
+[74:20] Thanks.

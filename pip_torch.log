@@ -1,0 +1,25 @@
+Found existing installation: torch 2.10.0
+Uninstalling torch-2.10.0:
+  Successfully uninstalled torch-2.10.0
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Collecting torch
+  Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp313-cp313-win_amd64.whl.metadata (29 kB)
+Requirement already satisfied: filelock in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (3.24.3)
+Requirement already satisfied: typing-extensions>=4.10.0 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (4.15.0)
+Collecting setuptools<82 (from torch)
+  Using cached https://download.pytorch.org/whl/setuptools-70.2.0-py3-none-any.whl.metadata (5.8 kB)
+Requirement already satisfied: sympy>=1.13.3 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (3.6.1)
+Requirement already satisfied: jinja2 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from torch) (2026.2.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from sympy>=1.13.3->torch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\david\projects\schoolbot\.venv\lib\site-packages (from jinja2->torch) (3.0.3)
+Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp313-cp313-win_amd64.whl (2753.2 MB)
+   ---------------------------------------- 2.8/2.8 GB 11.0 MB/s eta 0:00:00
+Using cached https://download.pytorch.org/whl/setuptools-70.2.0-py3-none-any.whl (930 kB)
+Installing collected packages: setuptools, torch
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 82.0.0
+    Uninstalling setuptools-82.0.0:
+      Successfully uninstalled setuptools-82.0.0
+Successfully installed setuptools-70.2.0 torch-2.11.0+cu128

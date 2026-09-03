@@ -1,0 +1,733 @@
+
+--- Page 1 ---
+Lecture 8: Trees II
+CS 5805: Machine Learning
+Steven Flammia
+February 17, 2026
+
+
+--- Page 2 ---
+Example PlayTennis Data Set
+Day
+Outlook
+Hot Temp
+Mild Temp
+Humidity
+Winds
+Play Tennis
+Day 1
+Sunny
+Yes
+No
+High
+Weak
+No
+Day 2
+Sunny
+Yes
+No
+High
+Strong
+No
+Day 3
+Rain
+No
+Yes
+High
+Weak
+Yes
+Day 4
+Rain
+No
+No
+Low
+Weak
+Yes
+Day 5
+Rain
+No
+No
+Low
+Strong
+No
+Day 6
+Sunny
+No
+Yes
+High
+Weak
+Yes
+Day 7
+Sunny
+No
+No
+Low
+Weak
+Yes
+Day 8
+Rain
+No
+Yes
+Low
+Weak
+Yes
+Day 9
+Sunny
+No
+Yes
+Low
+Strong
+Yes
+Day 10
+Rain
+No
+Yes
+High
+Strong
+No
+
+
+--- Page 3 ---
+Example Tree
+Hot
+Temp
+Winds
+Don’t Play
+Tennis
+Play Tennis
+Outlook
+Play Tennis
+Don’t Play
+Tennis
+No
+Yes
+Weak
+Strong
+Sunny
+Rain
+
+
+--- Page 4 ---
+How to learn trees
+• Consider every branching possibility
+• Evaluate tree “stumps” for their discriminatory ability
+• Greedily choose the branching attribute
+• Recursively divide and conquer!
+
+
+--- Page 5 ---
+What makes a good branch?
+An attribute is good when:
+• for one value we get all instances as positive
+• for the other value we get all instances as negative
+• An attribute is poor when:
+• it provides no discrimination
+• attribute is immaterial to the decision
+• for each value we retain a similar split of positive and negative instances
+
+
+--- Page 6 ---
+One measure: entropy
+Entropy: characterizes the (im)purity of an arbitrary collection of examples
+• Entropy at a given node t:
+Entropy(t) = −
+X
+j
+p(j | t) log2 p(j | t)
+Here p(j | t) is the relative frequency of class j at node t.
+Measures homogeneity of a node:
+• Maximum log2(nc) when records are equally distributed among all classes (least
+information)
+• Minimum 0.0 when all records belong to one class (most information)
+
+
+--- Page 7 ---
+Entropy calculation examples
+Entropy(t) = −
+X
+j
+p(j | t) log2 p(j | t)
+Class
+Count
+C1
+0
+C2
+6
+P(C1) = 0
+6 = 0,
+P(C2) = 6
+6 = 1
+Entropy = −0 log2 0 −1 log2 1 = 0
+Class
+Count
+C1
+1
+C2
+5
+P(C1) = 1
+6,
+P(C2) = 5
+6
+Entropy = −1
+6 log2
+1
+6
+
+−5
+6 log2
+5
+6
+
+≈0.65
+Class
+Count
+C1
+3
+C2
+3
+P(C1) = 3
+6 = 1
+2,
+P(C2) = 3
+6 = 1
+2
+Entropy = −1
+2 log2
+1
+2
+
+−1
+2 log2
+1
+2
+
+= 1
+
+
+--- Page 8 ---
+Information gain
+Change in entropy:
+• Entropy before minus entropy after:
+• Parent node p is split into k partitions; ni is the number of records in partition i
+• Measures reduction in entropy achieved because of the split.
+• Choose the split that achieves most reduction (i.e., maximizes gain).
+• Disadvantage: tends to prefer splits that result in a large number of partitions, each
+being small but pure.
+GAIN = Entropy(p) −
+k
+X
+i=1
+ni
+n Entropy(i)
+
+
+--- Page 9 ---
+Consider this dataset
+No.
+Outlook
+Temperature
+Humidity
+Windy
+Class
+1
+sunny
+hot
+high
+false
+not
+2
+sunny
+hot
+high
+true
+not
+3
+overcast
+hot
+high
+false
+yes
+4
+rain
+mild
+high
+false
+yes
+5
+rain
+cool
+normal
+false
+yes
+6
+rain
+cool
+normal
+true
+not
+7
+overcast
+cool
+normal
+true
+yes
+8
+sunny
+mild
+high
+false
+not
+9
+sunny
+cool
+normal
+false
+yes
+10
+rain
+mild
+normal
+false
+yes
+11
+sunny
+mild
+normal
+true
+yes
+12
+overcast
+mild
+high
+true
+yes
+13
+overcast
+hot
+normal
+false
+yes
+14
+rain
+mild
+high
+true
+not
+
+
+--- Page 10 ---
+Computing information gain
+• In the weather task: 9 +ve and 5 -ve
+E(S) = −9
+14 log2
+ 9
+14
+
+−5
+14 log2
+ 5
+14
+
+= 0.94
+• For outlook:
+X
+i
+|Si|
+|S| E(Si) = 5
+14E(Ssunny) + 4
+14E(Sovercast) + 5
+14E(Srain) = 0.694
+• IG(outlook) = 0.94 −0.694 = 0.246
+• Similarly, we have
+• IG(temperature) = 0.029
+• IG(humidity) = 0.151
+• IG(windy) = 0.048
+• Outlook has the largest information gain, so it will be selected as the splitting
+attribute.
+
+
+--- Page 11 ---
+What next?
+• We have formed the root of our tree!
+• Next: Divide and conquer
+• Note that each branch of the tree involves a smaller dataset (and a smaller set
+of attributes – why?)
+• Apply this algorithm recursively
+• Name of this algorithm: ID3
+
+
+--- Page 12 ---
+Decision trees and rule-based systems
+Learned trees can also be re-represented as sets of if-then rules to improve human
+readability
+Hot
+Temp
+Winds
+Don’t Play
+Tennis
+Play Tennis
+Outlook
+Play Tennis
+Don’t Play
+Tennis
+No
+Yes
+Weak
+Strong
+Sunny
+Rain
+
+
+--- Page 13 ---
+From ID3 to C4.5
+• From info gain →gain ratio
+• From no continuous-valued features →threshold splits
+• No pruning →post-pruning
+• Just trees →trees and rules
+• . . . more
+
+
+--- Page 14 ---
+Appropriate problems for Decision Tree Learning
+• Instances are represented by attribute-value pairs.
+• Each attribute takes on a small number of disjoint possible values (e.g., yes/no,
+weak/strong).
+• Extensions allow real-valued variables as well (e.g., temperature).
+• The target function has discrete output values (e.g., Boolean classification: yes or
+no).
+• Easily extended to multiple-valued functions.
+• Can be extended to real-valued outputs as well.
+
+
+--- Page 15 ---
+Problems with decision tree learning
+• The algorithm is greedy: makes local decisions, and trees can be suboptimal (i.e.,
+bigger than necessary).
+• Other variants (but still greedy): use other impurity measures (e.g., CART: Gini
+coefficient).
+
+
+--- Page 16 ---
+Impurity measures
+0
+0.2
+0.4
+0.6
+0.8
+1
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+Misclassification error
+Gini index
+Entropy
+p
+
+
+--- Page 17 ---
+Bias-Variance Strikes Again!
+
+
+--- Page 18 ---
+Ways to organize a decision tree algorithm
+Read treesHB.pdf
+Configuration
+Treatment
+What types of questions (tests)
+to use in a node?
+Discrete variables: var=value?, var in {values}
+Continuous variables: var ≤threshold (but how do you
+find thresholds?)
+How to choose tests?
+IG, Gain ratio, Gini index, Misclassification rate
+How to handle missing values?
+Affects both learning and use. Add “unavailable” as a new
+value (for learning). Use probabilistic weighting for inference.
+How to avoid overfitting?
+Grow tree and prune it later (post-pruning); or use a sta-
+tistical test that prevents certain sets of data from being
+subdivided
+How do we estimate true error
+rates?
+Use test set; do confidence interval calculations using values
+gathered during the training process
+
+
+--- Page 19 ---
+Ensembling methods using trees
+Random forests (an example of bagging)
+• Build independent decision trees on random subsets of data then aggregate predictions
+• Aims to reduce overfitting by averaging across uncorrelated trees
+
+
+--- Page 20 ---
+More details about random forests
+Bootstrap aggregation
+• Samples are made with replacement
+• Features are also bagged, i.e., a random selection of features to be considered is made at
+each split
+Obs
+X
+Y
+1
+4.3
+2.4
+2
+2.1
+1.1
+3
+5.3
+2.8
+Original Data (Z)
+Obs
+X
+Y
+3
+5.3
+2.8
+1
+4.3
+2.4
+3
+5.3
+2.8
+Z ∗1
+Obs
+X
+Y
+2
+2.1
+1.1
+3
+5.3
+2.8
+1
+4.3
+2.4
+Z ∗2
+Obs
+X
+Y
+2
+2.1
+1.1
+2
+2.1
+1.1
+1
+4.3
+2.4
+Z ∗B
+...
+ˆα 1
+ˆα 2
+ˆα B
+...
+
+
+--- Page 21 ---
+Bagging with test and validation data
+
+
+--- Page 22 ---
+Random Forests can form complex boundaries
+11.0
+11.5
+12.0
+12.5
+13.0
+13.5
+14.0
+14.5
+15.0
+Alcohol
+0.0
+0.5
+1.0
+1.5
+2.0
+Hue
+Decision Tree
+11.0
+11.5
+12.0
+12.5
+13.0
+13.5
+14.0
+14.5
+15.0
+Alcohol
+0.0
+0.5
+1.0
+1.5
+2.0
+Hue
+Bagging
+Wine (Alcohol vs Hue): Tree vs Bagging
+
+
+--- Page 23 ---
+Ensembling methods using trees
+Gradient boosted trees (an example of boosting)
+• A way to combine simple, “weak”, learners into a “strong” learner. (Ex: AdaBoost).
+• E.g., weak learner = tree stump (i.e. a 1-level tree)
+x1
+x2
+1
+x1
+x2
+2
+x1
+x2
+3
+x1
+x2
+4
+
+
+--- Page 24 ---
+Ensembling methods using trees
+Gradient Boosted Trees (an example of boosting)
+• Final learner = linear combination of weak learners
+11.0
+11.5
+12.0
+12.5
+13.0
+13.5
+14.0
+14.5
+15.0
+Alcohol
+0.0
+0.5
+1.0
+1.5
+2.0
+Hue
+Decision Tree
+11.0
+11.5
+12.0
+12.5
+13.0
+13.5
+14.0
+14.5
+15.0
+Alcohol
+0.0
+0.5
+1.0
+1.5
+2.0
+Hue
+AdaBoost
+Wine (Alcohol vs Hue): Tree vs AdaBoost
+
+
+--- Page 25 ---
+Bagging vs. Boosting (big picture)
+Bagging (e.g., Random Forests)
+• Train many trees on bootstrap samples (in
+parallel)
+• Aggregate: majority vote / mean prediction
+• Main effect: variance reduction via
+averaging
+• Works best with unstable learners (trees are
+very unstable)
+Boosting (e.g., Gradient Boosted Trees)
+• Train trees sequentially (each fixes
+predecessor errors)
+• Aggregate: additive model (weighted
+sum)
+• Main effect: bias reduction (often) +
+variance control via regularization
+• Can overfit if too many steps / too-large
+trees / too-high learning rate
+Bagging: ˆf (x) = 1
+B
+B
+X
+b=1
+ˆf (b)(x)
+Boosting: ˆfM(x) =
+M
+X
+m=1
+ν hm(x)
+
+
+--- Page 26 ---
+Random Forests: what actually makes them work?
+Two randomness knobs (to de-correlate trees):
+• Bootstrap rows (sample observations with replacement)
+• Random feature subsets at each split (a.k.a. mtry, max_features)
+Key hyperparameters:
+• # trees B: more trees ⇒lower variance (until it plateaus)
+• Tree strength: deeper trees / smaller min_samples_leaf ⇒lower bias but higher
+variance per tree
+• Feature subsampling: fewer features per split ⇒lower correlation (good) but weaker
+trees (bad)
+Diagnostics:
+• Out-of-bag (OOB) error: built-in validation using unused bootstrap points
+• Metric/Algorithm Variance: does the result change dramatically when I use method X?
+
+
+--- Page 27 ---
+Gradient Boosted Trees: learning as iterative error-correction
+Think of boosting as gradient descent in function space:
+ˆf0(x) = arg min
+c
+X
+i
+ℓ(yi, c),
+rim = −∂ℓ(yi, f (xi))
+∂f
+
+f =ˆfm−1
+hm ≈tree fit to {(xi, rim)},
+ˆfm(x) = ˆfm−1(x) + ν hm(x)
+Key hyperparameters:
+• Learning rate ν (shrinkage): smaller ν needs more trees, often generalizes better
+• # trees M: too many ⇒overfit (use early stopping)
+• Tree depth (or # leaves): depth 2–6 is common; deeper ⇒more interactions
+• Subsampling (stochastic boosting): sample rows / columns each iteration for regularization
+
+
+--- Page 28 ---
+Which tree method should I reach for?
+Model
+Typical sweet spot
+Single tree
+Max interpretability; fast; but high variance (prone to overfit)
+Random forest
+Great default; robust; little tuning; strong on tabular data; paral-
+lelizable
+Gradient boosting
+Often best accuracy on tabular data; more tuning; sensitive to
+noise; sequential training
+Common pitfall: boosting can chase label noise; RF is often more forgiving.
+Common practice: start with RF, then try boosted trees with careful regularization / early
+stopping.
+Ironically, we could probably make a nice decision tree for this choice.
+
+
+--- Page 29 ---
+Ensembling methods using trees
+XGBoost
+• Scalable end-to-end tree boosting algorithm
+• Optimize for fit as well as for complexity
+• Has a form of regularization
+• Highly parallel implementation of simultaneous tree learning
+
+
+--- Page 30 ---
+Decision tree notebook
+Using your PlayTennis dataset, notebook evaluates five methods:
+ID3, CART, Random Forests, Gradient Boosted Trees, XGBoost

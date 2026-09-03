@@ -1,0 +1,120 @@
+
+--- Page 1 ---
+Presentation 1 Evaluation
+Industry-Focused Application Project
+Team: Team 1
+Project Title: Evaluating LLMs as STAR-Rubric Judges
+Track: Industry
+Student Names: David Feira
+Pts
+Criterion
+Narrative Feedback
+Score
+30
+(1)
+Problem
+Se-
+lection and Clar-
+ity
+The problem is clearly defined, measurable, and well-scoped.
+You articulated the task (predict STAR rubric scores with
+a target agreement level) in a precise way, and your in-
+put/output description is logically structured.
+The included
+vs. excluded scope slide shows strong discipline and helps
+prevent over-expansion.
+To strengthen industry clarity, consider slightly refining the ti-
+tle to make it more immediately understandable to a broad
+audience while keeping STAR visible. Also define what STAR
+stands for on Slide 1 for accessibility. Overall, this is a very
+strong and focused problem definition.
+29/30
+25
+(2) Motivation and
+Business Value
+Your motivation is thoughtful and socially grounded. You con-
+nected the problem to real costs in interview preparation and
+fairness concerns in AI evaluation. This demonstrates strong
+awareness of real-world implications.
+To further strengthen the industry dimension, add one or two
+measurable value indicators such as estimated cost reduc-
+tion, time saved per student, or improved interview readiness
+metrics. This will make the business case even clearer. Also,
+because “LLM as a judge” is currently a rapidly evolving re-
+search area, updating your related work with more recent re-
+sponsible AI and evaluation reliability literature will strengthen
+positioning.
+Overall, the motivation is strong and well framed.
+24/25
+20
+(3)
+Application
+Goal
+and
+Suc-
+cess Criteria
+Your success metrics are well selected and appropriate, in-
+cluding Cohen’s κ, Spearman ρ, run-to-run stability, and style
+sensitivity.
+Benchmarking against human inter-annotator
+agreement is a particularly strong design choice.
+To improve further, clearly define one or two acceptance
+thresholds that combine model and product goals, such
+as limiting score variance across runs or ensuring rubric-
+aligned actionable feedback within a specific length con-
+straint. Adding brief mention of deployment constraints such
+as latency, privacy, or cost per evaluation would also enhance
+the industry framing.
+Overall, your evaluation design is thoughtful and mature.
+19/20
+1
+
+
+--- Page 2 ---
+Pts
+Criterion
+Narrative Feedback
+Score
+15
+(4) Initial Plan and Fea-
+sibility
+Your experimental pipeline is clear, well structured, and
+realistic. The timeline is feasible and shows good plan-
+ning. Measuring stability across multiple runs is a par-
+ticularly strong methodological decision.
+To strengthen technical credibility, make sure your
+baselines reflect current best practice.
+Zero-shot
+prompting is a reasonable baseline, but it should not be
+your strongest comparison. Clarify what your strongest
+baseline is and why it represents near state-of-the-art
+prompting strategies. If possible, reference a recent
+method to anchor your comparison.
+Overall, this is a strong and feasible plan with room for
+baseline refinement.
+13/15
+10
+(5) Clarity and Delivery
+The presentation was professional, clearly structured,
+and easy to follow. The experimental pipeline diagram
+helped communicate the process effectively, and team
+participation was balanced.
+The presentation ran approximately one minute over
+time. This is only a reminder to tighten pacing slightly
+in future presentations to remain within the 7-minute
+limit.
+Overall, delivery was very strong.
+10/10
+Total
+95/100
+Overall Guidance and Next Steps
+This is a very strong first industry-track proposal. The problem is clearly scoped, the evaluation
+mindset is rigorous, and the plan is realistic.
+To strengthen the next milestone:
+1. Keep STAR in the title but improve readability and define it clearly.
+2. Update related work with recent “LLM-as-judge” and responsible AI evaluation literature.
+3. Clarify and strengthen your strongest baseline comparison.
+4. Add explicit acceptance thresholds and 1–2 measurable business value indicators.
+You are clearly progressing in the right direction. With stronger baseline positioning and slightly
+sharper industry framing, this project can become excellent.
+2

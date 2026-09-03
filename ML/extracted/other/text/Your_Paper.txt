@@ -1,0 +1,376 @@
+
+--- Page 1 ---
+Assignment 1: Linear Regression
+David Feira
+CS 5805: Machine Learning
+Problem 1 (8 points)
+Recall the definition of the hat matrix, H = X(X⊤X)−1X⊤.
+(a) Prove that H is symmetric.
+Proof. We show H⊤= H.
+H⊤=
+
+X(X⊤X)−1X⊤⊤
+=
+
+X⊤⊤
+(X⊤X)−1⊤
+X⊤
+(since (ABC)⊤= C⊤B⊤A⊤)
+= X
+
+(X⊤X)⊤−1
+X⊤
+(since (A−1)⊤= (A⊤)−1)
+= X(X⊤X)−1X⊤
+(since X⊤X is symmetric)
+= H
+Therefore, H is symmetric.
+(b) Prove that H is idempotent.
+Proof. We show H2 = H.
+H2 = H · H
+=
+h
+X(X⊤X)−1X⊤i h
+X(X⊤X)−1X⊤i
+= X(X⊤X)−1 (X⊤X)(X⊤X)−1
+|
+{z
+}
+=Ip
+X⊤
+= X(X⊤X)−1Ip X⊤
+= X(X⊤X)−1X⊤
+= H
+Therefore, H is idempotent.
+(c) What are the possible eigenvalues of H?
+Proof. Let λ be an eigenvalue of H with corresponding eigenvector v ̸= 0, so Hv = λv.
+1
+
+
+--- Page 2 ---
+Applying H to both sides:
+H(Hv) = H(λv)
+H2v = λ(Hv)
+H2v = λ2v
+Since H is idempotent (H2 = H), we also have H2v = Hv = λv.
+Therefore:
+λ2v = λv =⇒λ2 = λ =⇒λ(λ −1) = 0
+Thus, the only possible eigenvalues are λ = 0 or λ = 1 .
+(d) Give an interpretation to the trace of the hat matrix.
+Proof. Using the cyclic property of the trace (tr(AB) = tr(BA)):
+tr(H) = tr
+
+X(X⊤X)−1X⊤
+= tr
+
+(X⊤X)−1X⊤X
+
+(cyclic property)
+= tr
+
+(X⊤X)−1(X⊤X)
+
+= tr(Ip)
+= p
+where p is the number of columns of X.
+Interpretation: The trace of the hat matrix equals p, which is the number of parameters, or
+degrees of freedom that the model uses.
+2
+
+
+--- Page 3 ---
+Problem 2 (12 points)
+For each curve, we determine (i) whether it can be written as y = ϕ(x)⊤β for a fixed feature map
+ϕ, and (ii) whether the parameters are identifiable.
+(a) y = Pk
+i=0 aixi
+(i) Linear in parameters? Yes. We can write y = ϕ(x)⊤β with:
+ϕ(x) =
+
+
+1
+x
+x2
+...
+xk
+
+
+,
+β =
+
+
+a0
+a1
+a2
+...
+ak
+
+
+Each parameter ai is simply multiplied by a fixed function of x.
+(ii) Identifiable? Yes. The design matrix column has full column rank.
+(b) y = ax + b sin(x) + c log(x) + d
+(i) Linear in parameters? Yes. We have:
+ϕ(x) =
+
+
+x
+sin(x)
+log(x)
+1
+
+,
+β =
+
+
+a
+b
+c
+d
+
+
+Each parameter multiplies a fixed function of x.
+(ii) Identifiable? Yes. The functions x, sin(x), log(x), and 1 are linearly independent so the
+design matrix has full column rank.
+(c) y = aebx
+(i) Linear in parameters? No. The parameter b appears inside the exponential function.
+(ii) Identifiable? Not applicable
+(d) y = ax + bx + c
+(i) Linear in parameters? Yes. We can write:
+ϕ(x) =
+
+
+x
+x
+1
+
+,
+β =
+
+
+a
+b
+c
+
+
+(ii) Identifiable? No. Since ax + bx = (a + b)x, the model simplifies to y = (a + b)x + c. The
+first two columns of the design matrix are identical, so X does not have full column rank.
+3
+
+
+--- Page 4 ---
+(e) y = a sin(x) + b sin2(x) + c cos(2x) + d
+(i) Linear in parameters? Yes. Each parameter multiplies a fixed function of x.
+(ii) Identifiable?
+No.
+Using the trigonometric identity cos(2x) = 1 −2 sin2(x), we can
+substitute:
+y = a sin(x) + b sin2(x) + c(1 −2 sin2(x)) + d
+= a sin(x) + (b −2c) sin2(x) + (c + d)
+This shows that the feature cos(2x) is a linear combination of sin2(x) and 1.
+(f) y = ax+b
+cx+d
+(i) Linear in parameters? No. The parameters c and d appear in the denominator together
+with x. This cannot be decomposed into the form y = ϕ(x)⊤β
+(ii) Identifiable? Not applicable
+4
+
+
+--- Page 5 ---
+Problem 3 (25 points)
+We encode the Neighborhood variable using three binary features: is urban, is suburban, and
+is rural.
+Combined with the intercept and Size, this gives a design matrix X with 6 rows
+(training) and 5 columns:
+X =
+
+
+1
+1500
+1
+0
+0
+1
+2000
+0
+1
+0
+1
+1800
+0
+0
+1
+1
+2200
+1
+0
+0
+1
+1700
+0
+1
+0
+1
+2000
+0
+0
+1
+
+
+,
+y =
+
+
+350000
+400000
+300000
+450000
+370000
+320000
+
+
+Attempting to compute β = (X⊤X)−1X⊤y fails because X⊤X is singular (not invertible). The
+reason: the intercept column (all 1s) is the exact sum of the three dummy columns:
+is urban + is suburban + is rural = 1 = intercept
+The columns of X are linearly dependent, so X does not have full column rank. This means the
+hat matrix H = X(X⊤X)−1X⊤cannot be computed using the standard inverse.
+This is the dummy variable trap; since each row has exactly one of the three neighborhood
+columns as 1, they always add up to the intercept column, so one of them is redundant.
+We drop is rural (making rural the baseline category), giving a 6×4 design matrix:
+Xfixed =
+
+
+1
+1500
+1
+0
+1
+2000
+0
+1
+1
+1800
+0
+0
+1
+2200
+1
+0
+1
+1700
+0
+1
+1
+2000
+0
+0
+
+
+Now X⊤X is invertible, and we can solve for β = (X⊤X)−1X⊤y.
+The resulting coefficients are β0 = 55645.16, β1 = 133.87, β2 = 96693.55, β3 = 81693.55.
+So a rural home starts at about $55.6k base, each square foot adds $134, and urban/suburban
+neighborhoods add about $97k and $82k respectively over rural.
+Using sklearn.linear model.LinearRegression with the same encoding (dropping one dummy),
+the coefficients and predictions match the manual solution exactly, confirming correctness.
+Predictions do not perfectly match the test labels. With only 6 training points and 4 parameters,
+the model has limited degrees of freedom and cannot capture all variation. Real house prices depend
+on factors beyond size and neighborhood type.
+5
+
+
+--- Page 6 ---
+Problem 4 (20 points)
+We fit a linear regression model to the food delivery time prediction dataset. The design matrix
+includes an intercept plus 14 features: 3 continuous (distance, preparation time, courier experience)
+and 11 binary indicators (one-hot encoded weather, traffic level, time of day, and vehicle type).
+This gives p = 15 parameters and n = 700 observations.
+The model achieves R2 = 0.757 on training data (RMSE = 11.01 min) and R2 = 0.820 on test
+data (RMSE = 9.06 min).
+The hat matrix is a 700 × 700 matrix. Its diagonal elements hii give the leverage of each
+observation: how much point i influences its own fitted value.
+Leverage measures how unusual a point’s features are compared to the rest of the data. Points
+far from the center of the feature space have higher leverage. Leverage only depends on X, not on
+the response y.
+The residuals have mean ≈0 and standard deviation 11.01 minutes. 23 points have |r∗
+i | > 2
+(potential outliers). The residuals are right-skewed: the model occasionally underpredicts delivery
+time by large amounts (up to +67 minutes) while the worst overprediction is only −21 minutes.
+A point with high leverage has unusual features and can pull the model toward it. But it only
+actually distorts the model if the residual is also large. Cook’s distance combines both, none of our
+points had a Cook’s distance above 0.5, so the model is stable.
+Example 1 (High leverage, small residual - Row 249): This point has the highest leverage
+in the dataset (hii = 0.0439) but a tiny residual (−1.88 min). Its Cook’s distance is only 0.0001.
+It has an unusual feature combination but the model predicts it well, so it stabilizes rather than
+distorts the fit.
+Example 2 (Low leverage, large residual - Row 391): This point has below-average
+leverage (hii = 0.0148) but the largest residual (+66.8 min, predicted 74 min vs. actual 141 min).
+Despite the massive prediction error, its Cook’s distance is moderate (0.037) because its typical
+features limit its pull on the regression line.
+In this dataset, no points are truly influential (no Cook’s distance exceeds 0.5). The model is
+stable. The main issue is 23 deliveries with unexplained large delays.
+6
+
+
+--- Page 7 ---
+Problem 5 (35 points)
+We use the same food delivery dataset (700 training, 300 test instances) with 14 features to compare
+three regression approaches. All features are standardized before fitting.
+(a) Regression by Successive Orthogonalization
+We apply the Gram-Schmidt procedure to orthogonalize the columns of X (with intercept). At step
+j, we project column xj onto the space spanned by all previous orthogonalized columns z0, . . . , zj−1,
+and take the residual zj. The coefficient in the orthogonalized basis is:
+˜βj = ⟨zj, y⟩
+⟨zj, zj⟩
+The orthogonalized coefficients reveal the unique contribution of each feature after accounting
+for all previous features. The most important features (by magnitude of ˜βj) are:
+• Distance (17.17)
+• Preparation time (6.80)
+• Traffic level low (−3.75) and medium (−3.45)
+• Weather snowy (2.63)
+When converted back to the original basis, the coefficients match OLS exactly.
+Successive
+orthogonalization is simply a different computation of the same OLS solution—it reveals feature
+importance ordering but does not change the model.
+(b) Lasso Regression
+Lasso minimizes ∥y −Xβ∥2 + α∥β∥1.
+Using 5-fold cross-validation, the optimal α = 0.118. Lasso eliminated 1 feature: Time of Day Morning
+(OLS coefficient 0.18, the weakest predictor). All other 13 features were retained with slightly
+shrunk coefficients.
+(c) Ridge Regression
+Ridge minimizes ∥y −Xβ∥2 + α∥β∥2
+2.
+Using 5-fold cross-validation, the optimal α = 4.33. Ridge retained all 14 features with coeffi-
+cients very close to OLS (typical shrinkage < 2%).
+(d) Model Comparison
+Model
+Train MSE
+Test MSE
+Train R2
+Test R2
+Train RMSE
+Test RMSE
+OLS (Ortho)
+121.13
+82.06
+0.7569
+0.8204
+11.01
+9.06
+Lasso
+121.41
+81.28
+0.7563
+0.8221
+11.02
+9.02
+Ridge
+121.15
+81.97
+0.7568
+0.8206
+11.01
+9.05
+All three models perform similarly — test RMSE ranges from 9.02 (Lasso) to 9.06 (OLS),
+a difference of only 0.04 minutes.
+Lasso has the best test performance (Test R2 = 0.822) by
+eliminating the one weak feature (Time of Day Morning).
+7

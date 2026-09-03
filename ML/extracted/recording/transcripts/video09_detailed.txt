@@ -1,0 +1,1250 @@
+[0.00 - 6.92]  Okay, welcome everybody.
+[6.92 - 11.92]  So today we're going to talk about, I guess we're finished talking about trees.
+[11.92 - 15.32]  I originally thought we'd have a little bit more to say about trees.
+[15.32 - 21.84]  Well, actually we are going to talk about a tree today, a type of tree today.
+[21.84 - 26.44]  But mostly what we're going to talk about is K nearest neighbors, the K nearest neighbors
+[26.44 - 28.56]  algorithm.
+[28.56 - 35.80]  So let's review a little bit first to, in order to understand where we are going, let's
+[35.80 - 39.38]  remind ourselves where we've been.
+[39.38 - 41.80]  So we've talked about a bunch of things so far, right?
+[41.80 - 48.20]  We started out talking about linear regression, right?
+[48.20 - 55.12]  And then we talked about classification, right?
+[55.12 - 67.12]  So specifically we talked about like logistic regression.
+[67.12 - 74.48]  We talked about, we talked about decision trees.
+[74.48 - 81.04]  And then we talked about like random forests and bagging.
+[81.04 - 88.04]  We talked about gradient boosted trees.
+[88.04 - 90.28]  Right?
+[90.28 - 99.92]  And so for every one of these things, they all fit into the following paradigm.
+[99.92 - 106.88]  So I have some training set and I have a bunch of values here like x1, 1, x1, 2, x1,
+[106.88 - 113.88]  x2, 2, x2, 3, and so on, right?
+[113.88 - 121.20]  xn.
+[121.20 - 123.44]  So these are supervised, right?
+[123.44 - 128.36]  So I've got trusted labels on these classes.
+[128.36 - 130.04]  I train a model.
+[130.04 - 135.80]  So any one of these things that we've already studied is a model.
+[135.80 - 140.04]  And then maybe I also have some, there's more complicated situations.
+[140.04 - 147.04]  I might have a validation set, right?
+[147.04 - 150.72]  Or I might be doing K-fold cross validation, etc.
+[150.72 - 154.48]  But the basic idea is that I'm training to create a model.
+[154.48 - 158.68]  And then I either have a test or I have some real world use cases that are coming in
+[158.68 - 160.08]  live.
+[160.08 - 167.60]  And on these I have like T1, 1, T1, 2, T1, 3.
+[167.60 - 174.28]  Maybe I have K test instances or maybe these are streaming, right?
+[174.28 - 177.00]  K3.
+[177.00 - 182.28]  And together I might, well, yeah, so I still have the same instances.
+[182.28 - 184.60]  Actually, I don't necessarily need this column anymore.
+[184.60 - 188.20]  Like I'm just trying to output what are the classes based on these models, right?
+[188.20 - 194.64]  So based on this model, I have some function that I compute, some function f of the model
+[194.64 - 199.20]  which lets me fill in this column of classes, okay?
+[199.20 - 207.04]  So this is the paradigm that we've worked with until today, where everything that we do
+[207.04 - 212.00]  trains this model on all the data that we have, okay?
+[212.00 - 216.28]  So these are examples of what are called eager algorithms.
+[216.28 - 221.20]  So sometimes the word eager, you know what actually here, the word eager very often in
+[221.20 - 223.04]  the context of algorithms.
+[223.04 - 229.52]  Usually you hear it, you hear its opposite, the term lazy algorithm, lazy evaluation or
+[229.52 - 231.36]  lazy algorithm.
+[231.36 - 235.08]  Eager is the opposite of lazy.
+[235.08 - 239.28]  So these are not, by the way, these are not value judgments.
+[239.28 - 242.56]  These are just technical terms that we're using here, right?
+[242.56 - 250.60]  So we describe an algorithm or a model based algorithm as eager if, you know, informally,
+[250.60 - 254.68]  most of the hard work is done during the learning and training phase, okay?
+[254.68 - 259.56]  So all of these methods that we've described here are eager because they take this training
+[259.56 - 264.24]  set, they work really, really hard to create this model and then they just have to do a little
+[264.24 - 269.68]  bit of post processing in order to output new predictions, right?
+[269.68 - 274.00]  So you know, classifications or regression lines or something like this.
+[274.00 - 275.28]  Okay.
+[275.28 - 281.04]  So that's an eager algorithm and by contrast, a lazy algorithm or a lazy learner doesn't
+[281.04 - 282.28]  do very much learning.
+[282.28 - 287.72]  So most of the hard work is done during the evaluation or the application phase, okay?
+[287.72 - 293.84]  And so at first it's sort of hard, how are you going to learn anything?
+[293.84 - 300.32]  So I'm going to tell you an algorithm today that doesn't look at the training set at all
+[300.32 - 302.32]  until it's ready to evaluate.
+[302.32 - 304.28]  It doesn't look at it at all.
+[304.28 - 305.84]  At first it seems maybe a little weird.
+[305.84 - 307.64]  You're like, well, how's it going to predict anything?
+[307.64 - 311.68]  It does look at it, but only once you feed it a point that you want to classify that's
+[311.68 - 316.88]  not in the training set, okay?
+[316.88 - 322.08]  So lazy learners are ones that, you know, and this is a, you know, these aren't hard and
+[322.08 - 323.48]  fast, right?
+[323.48 - 326.44]  As you could have things that do a little bit of training, you know, you could have
+[326.44 - 330.16]  mixtures of these things, right?
+[330.16 - 337.64]  A lazy learner, most of the hard work is done during evaluation and application, okay?
+[337.64 - 345.72]  So you know, one of the best known examples of a lazy algorithm is the K nearest neighbor
+[345.72 - 349.56]  algorithm that we're going to spend a lot of time on today.
+[349.56 - 356.40]  This paradigm is sometimes called instance based learning because you learn, you're given
+[356.40 - 361.86]  a shot, like you're given an instance that you want to, in this case, classify and then
+[361.86 - 364.12]  you activate the algorithm, okay?
+[364.12 - 367.36]  So sometimes this is called instance based learning.
+[367.36 - 371.40]  Another term that you will hear is a non-parametric algorithm.
+[371.40 - 376.16]  I will have a little bit more to say about that term non-parametric, there are other non-parametric
+[376.16 - 377.16]  algorithms.
+[377.16 - 383.92]  I will have a little bit more to say about non-parametric algorithms in a few more, towards the end
+[383.92 - 385.72]  of this lecture.
+[385.72 - 389.64]  Okay, so let's see how it works.
+[389.64 - 393.64]  So this slide is a little bit maybe underspecified.
+[393.64 - 396.96]  So I've got two features.
+[396.96 - 406.12]  Let's say I have x1 and I have x2 and I've classified a bunch of points here.
+[406.88 - 408.96]  In my data set, so I've got three classes.
+[408.96 - 413.20]  I've got the blue class, like dark blue.
+[413.20 - 415.20]  I've got light blue.
+[415.20 - 418.92]  I've got red.
+[418.92 - 422.52]  Okay.
+[422.52 - 427.68]  And so I have a new data point, which is this one right here in the center, which is
+[427.68 - 430.00]  currently white.
+[430.00 - 434.00]  And I'd like to know how should I classify it?
+[434.00 - 439.08]  So what K nearest neighbors does is it looks at the neighbors.
+[439.08 - 442.20]  So it looks some distance away.
+[442.20 - 446.72]  Maybe I should have perturbed the distance of some of these points a little bit better,
+[446.72 - 452.04]  because it looks these two almost look equidistant.
+[452.04 - 456.52]  So I pick and I say, okay, I'm going to run K nearest neighbors with K equals 1.
+[456.52 - 457.52]  So what does that do?
+[457.52 - 460.76]  It means I look at my first nearest neighbor, K equals 1.
+[460.76 - 464.08]  I'm going to find my first nearest neighbor.
+[464.08 - 465.08]  Okay.
+[465.08 - 469.28]  I mean, you could imagine that I would just rank all of these by distance from this new point.
+[469.28 - 472.84]  And then I look at just the first entry in that ranked list.
+[472.84 - 476.20]  It would be wasteful to rank all of them, because I'm only going to choose K to be a small
+[476.20 - 477.20]  number.
+[477.20 - 481.28]  But, you know, I could sort them all by distance to this new point and just pick the first
+[481.28 - 482.28]  one.
+[482.28 - 483.28]  That's K.
+[483.28 - 484.60]  That's the first nearest neighbor.
+[484.60 - 488.20]  And I just look, well, that's already a classified point.
+[488.20 - 489.56]  It's in my training set.
+[489.56 - 496.32]  I'm going to report that this point should be whatever the value is of that point, which
+[496.32 - 497.72]  in this case is red.
+[497.72 - 498.72]  Okay.
+[498.72 - 503.48]  So, for K equals 1, K nearest neighbor would just say, okay, that unknown point, I find the
+[503.48 - 504.64]  closest point.
+[504.64 - 506.00]  I look at its value.
+[506.00 - 507.00]  I report that value.
+[507.00 - 508.32]  The value is 1.
+[508.32 - 509.56]  So I return red.
+[509.56 - 510.56]  Okay.
+[510.56 - 512.36]  So K equals 1.
+[512.36 - 515.76]  I would classify as red.
+[515.76 - 516.76]  Okay.
+[517.76 - 522.96]  But I could do, but you could see that this might change, right?
+[522.96 - 528.52]  I mean, in particular, this red point, it looks to be a bit of an outlier here, right?
+[528.52 - 530.52]  Relative to the other red points.
+[530.52 - 534.00]  So I might try to change K a little bit.
+[534.00 - 537.80]  And by the way, I have K equals 4 here for the purposes of illustration, but it turns
+[537.80 - 541.76]  out for reasons that I'll talk about soon.
+[541.76 - 546.96]  You shouldn't typically use even numbers when you're using K nearest neighbors.
+[546.96 - 550.00]  You should look at odd numbers.
+[550.00 - 552.44]  And that'll maybe become clear in just a second.
+[552.44 - 556.40]  So I'm going to look at the K equals 4 nearest neighbors.
+[556.40 - 558.08]  So let's mark which ones those are.
+[558.08 - 560.48]  So this is the first closest one.
+[560.48 - 562.00]  This is the second.
+[562.00 - 563.24]  This is the third closest.
+[563.24 - 564.56]  This is the fourth.
+[564.56 - 567.68]  If I wanted to keep going, there's a fifth nearest neighbor here and a sixth nearest
+[567.68 - 569.28]  neighbor here.
+[569.28 - 571.08]  And then a seventh and so on.
+[571.48 - 572.56]  Okay.
+[572.56 - 574.60]  And so I'm going to rank them.
+[574.60 - 580.52]  So first nearest neighbor, second, third, fourth, fifth, sixth, seventh.
+[580.52 - 583.64]  Of course, in reality, because K equals 4, I'm going to stop it for.
+[585.64 - 588.60]  But if I were to do this, I would say, okay, red.
+[592.60 - 594.60]  Dark, well, I don't have a dark blue in my palate.
+[594.60 - 595.76]  Let me hold on.
+[596.76 - 597.88]  How do I even do that?
+[599.84 - 600.68]  I'm not going to try.
+[601.16 - 604.44]  I'm just going to use a lighter blue here.
+[605.44 - 608.48]  So the next three points are all lighter blue.
+[608.48 - 609.48]  So is the fifth point.
+[609.48 - 610.80]  So is the sixth point.
+[612.16 - 613.92]  This seventh point is red.
+[613.92 - 615.08]  Okay.
+[615.08 - 618.76]  So I'm going to tune this value of K and I'm going to take the majority vote.
+[619.80 - 620.64]  Okay.
+[625.64 - 629.76]  Okay. So now you see why it's a bad idea to use an even number because with a majority
+[629.76 - 632.40]  vote and an even number, you can have ties.
+[632.88 - 634.64]  And then you have to have a way to break the tie.
+[635.16 - 639.24]  And when you break ties between even things, right, this had been two blue,
+[639.24 - 643.76]  two red, then you're introducing randomness, which means you're increasing the
+[643.76 - 646.96]  variance. Very probably you're increasing the variance.
+[647.48 - 651.44]  Okay. There are other ways to handle this using weights, which I will come back to.
+[651.76 - 656.56]  But a rule of thumb is using K nearest neighbors with even,
+[656.56 - 658.28]  especially with binary classification.
+[658.52 - 659.84]  It's generally frowned upon.
+[660.00 - 664.12]  You generally get, you typically get better performance if you choose K to be odd.
+[664.56 - 666.68]  Okay. But this is the algorithm.
+[666.68 - 668.28]  So now I picked K equals four.
+[668.28 - 669.72]  So I'm going to take the majority vote.
+[670.32 - 674.08]  And in this case, the majority vote, there's no tie to be broken.
+[674.32 - 675.76]  So I would return blue.
+[675.96 - 681.16]  So my classification at K equals four running K and N is that I should
+[681.16 - 683.48]  color this point here blue.
+[684.36 - 684.84]  Okay.
+[685.24 - 686.68]  So that's it. That's it.
+[686.68 - 689.08]  That's the K nearest neighbors algorithm, right?
+[689.68 - 691.48]  Really, really simple. Okay.
+[693.68 - 697.36]  Now there's a few, I mean, there's a few obvious questions.
+[697.64 - 701.16]  Where will first, what are your questions?
+[701.24 - 703.36]  Does everybody understand what are the obvious questions here?
+[706.52 - 707.72]  What's an obvious question?
+[714.84 - 720.88]  I don't have a question.
+[722.40 - 724.56]  Yeah. How did I choose one and four?
+[724.56 - 727.20]  So somebody online also had a comment.
+[727.24 - 727.96]  Oh, yes.
+[727.96 - 731.40]  My question is very similar to what was just asked.
+[731.40 - 736.24]  How did you get the choose the five sticks because they are very close to the
+[736.24 - 736.80]  other ones?
+[737.32 - 738.00]  Oh, yeah.
+[738.00 - 738.96]  Oh, okay.
+[739.04 - 739.52]  Yes.
+[739.56 - 743.48]  So how do I, how do I choose the ones that are closest?
+[743.48 - 745.08]  Is that what you, is that what your question was?
+[745.08 - 750.80]  Yeah, because you picked one and two, which is, I know it's kind of like very
+[750.80 - 752.28]  far away from the other class.
+[752.28 - 758.28]  This, but five, four, six, this seems to be, you know, within that class,
+[758.64 - 760.36]  within that, that blue class, that.
+[760.68 - 764.88]  So that's because I just put down a bunch of random points.
+[765.68 - 771.68]  I made this diagram and I used random points and then looking at it,
+[771.68 - 774.16]  they're, well, first of all, this is an ellipse.
+[774.20 - 778.16]  I should, yeah, taking, making these diagrams takes a while.
+[779.24 - 782.12]  And I stopped maybe a little too soon.
+[783.40 - 787.28]  Let's just pretend that, you know, number five, I could push it a little
+[787.28 - 792.08]  further away to make this a little bit clearer, which of the, so that it's
+[792.08 - 794.28]  clear that they're actually ranked in this order.
+[795.00 - 797.60]  But basically, so let me answer both questions.
+[797.64 - 801.20]  So I'll answer your question first, you know, so you said,
+[801.20 - 802.84]  why did I choose those points?
+[803.72 - 808.68]  So my diagram is a little bit unclear, but the algorithm stands for K nearest
+[808.76 - 810.12]  neighbors, okay?
+[810.76 - 812.60]  And I'll talk more about this in a minute, but I mean,
+[812.60 - 817.28]  implicitly assuming that the distance from this point is what I mean by
+[817.28 - 818.04]  nearest.
+[818.72 - 821.00]  Now, there could be other notions of nearest.
+[821.12 - 825.72]  I will return to that point, but in this illustrative example, I'm just
+[825.72 - 827.92]  saying, you know, what's the actual distance?
+[827.92 - 831.68]  If I take a ruler and I find the shortest path between those points,
+[832.60 - 837.12]  which one, which points are the closest by that distance?
+[837.88 - 839.00]  And then I just rank them.
+[839.60 - 845.20]  And if there's a tie, maybe I break ties arbitrarily with respect to these
+[845.20 - 845.88]  rankings.
+[846.72 - 851.68]  And then your question was, how did I choose those numbers?
+[851.68 - 853.28]  I picked one, I picked four.
+[853.44 - 857.72]  I said that actually maybe five is better than, you know,
+[857.72 - 862.40]  maybe one should pick K to be an odd number rather than an even number to avoid
+[862.56 - 866.44]  the problem that, you know, I could have, I could have drawn a data set that
+[866.44 - 868.68]  had this property, right?
+[868.88 - 873.84]  Or even, or even worse, you know, something that looked like this, right?
+[873.84 - 875.40]  It could have looked like this, right?
+[875.40 - 877.96]  I'm drawing over here on the left, right?
+[878.08 - 884.00]  So that if I were to pick K equals four, you know, one and two are blue,
+[884.00 - 887.80]  three and four are red and blue, three and four are red and blue.
+[887.96 - 892.88]  So like, I don't, it doesn't seem like I have a lot of information here to help
+[892.88 - 893.60]  break the tie.
+[895.60 - 900.52]  So the answer is always when you have these things, you can try to tune these
+[900.52 - 903.64]  parameters using your training data and a validation set.
+[904.00 - 905.00]  That's one way to do it.
+[905.84 - 908.32]  The other is, who knows what I'm about to say?
+[908.32 - 913.92]  Three words.
+[915.08 - 915.88]  What am I going to say?
+[922.32 - 924.96]  Points that are closer should have a higher voting weight.
+[924.96 - 926.00]  That's a very good idea.
+[926.04 - 927.20]  That's a very good idea.
+[927.76 - 929.76]  That's not what I was thinking.
+[930.32 - 931.68]  That's a very good idea though.
+[931.72 - 933.32]  In fact, we can do something like that.
+[933.32 - 935.68]  I'll talk about weighted, K nearest neighbors.
+[936.64 - 938.68]  What's the most important thing that we've talked about?
+[940.40 - 941.56]  Second most important thing.
+[941.72 - 943.92]  The most important thing is don't look at your test data.
+[945.40 - 946.96]  What's the second most important thing?
+[949.40 - 951.64]  I mentioned it in literally every single class.
+[956.12 - 956.68]  Oh, man.
+[959.88 - 963.04]  You guys are all going to know as soon as I say you guys are going to, oh, yeah, okay.
+[965.76 - 968.00]  I've even shown the slide in almost every class.
+[970.16 - 972.04]  Luke, no.
+[973.24 - 973.80]  Who else?
+[975.00 - 976.96]  Yes, bias invariants.
+[977.00 - 977.96]  We have a winner.
+[978.52 - 979.00]  Okay.
+[979.00 - 979.60]  Yes.
+[979.88 - 980.24]  Oh, yes.
+[980.24 - 984.56]  Somebody else just said it on, on, yes, someone else just said it on, and then
+[984.56 - 985.56]  chat at the same time too.
+[985.88 - 990.64]  The bias variance trade off, we want to choose it to try to balance bias and
+[990.64 - 992.00]  variance, right?
+[992.00 - 993.40]  We want to try to minimize that.
+[993.96 - 994.32]  Okay.
+[994.32 - 995.48]  That's what we want to try to do.
+[996.00 - 996.52]  Okay.
+[997.08 - 1000.04]  So we don't know a priori how to choose it.
+[1000.48 - 1001.24]  You never know.
+[1001.68 - 1002.20]  Okay.
+[1002.48 - 1006.52]  But roughly speaking, well, I'll return to the, I'll, I'll return to this
+[1006.52 - 1008.60]  trade off in a little bit, right?
+[1008.80 - 1013.00]  But you can see, I mean, maybe you can guess a little bit what that trade
+[1013.00 - 1015.88]  off is when I show you an example data set.
+[1016.48 - 1017.64]  So let's look at this data set.
+[1017.68 - 1021.20]  What are some features that you observe when you look at this data set?
+[1021.48 - 1026.92]  Would linear regression, would a linear classifier do a good job on this?
+[1027.56 - 1030.80]  Without, you know, some heavy processing on the, on the features?
+[1031.04 - 1031.36]  No.
+[1032.20 - 1032.56]  No.
+[1033.48 - 1036.20]  Definitely not because I've got a big cluster up here, but I've also got
+[1036.20 - 1038.16]  it, you know, this, this could be a real feature.
+[1038.20 - 1040.32]  This, this could be a real thing, right?
+[1042.16 - 1045.20]  That these points are blue and these points are blue and, and you know,
+[1045.20 - 1049.64]  blue just really is kind of bimodal like this the way it's distributed, right?
+[1050.04 - 1054.12]  The green and the red, I hope that this, this is a figure I found online.
+[1054.36 - 1057.60]  I hope that nobody on this call is a green red colorblind.
+[1059.08 - 1063.80]  Apologies if you are, but roughly speaking, you know, this is some crazy boundary,
+[1065.60 - 1065.88]  right?
+[1065.88 - 1071.32]  Like it, it looks like one of these borders, like I guess like the, the,
+[1071.32 - 1075.92]  the border in Kassamir between India and Pakistan looks like this where there's
+[1075.92 - 1078.80]  these like enclave and X slaves and things, right?
+[1079.12 - 1082.72]  Or, or there's some other national borders that look like this.
+[1082.88 - 1084.20]  It's crazy, right?
+[1084.72 - 1088.72]  So there's no way you're going to separate these things with low error, with a
+[1088.72 - 1089.40]  hyperplane.
+[1091.24 - 1096.92]  So what K nearest neighbors does with K equals one, is this overfitting or
+[1096.92 - 1099.24]  underfitting overfitting?
+[1099.24 - 1099.84]  Absolutely.
+[1099.84 - 1101.88]  This is overfitting, right?
+[1102.16 - 1104.36]  For large K, it's starting to smooth things.
+[1104.72 - 1106.92]  What would happen if I keep cranking up K?
+[1107.88 - 1108.84]  What's going to happen?
+[1109.88 - 1111.88]  Let's say there's a hundred data points in here.
+[1112.12 - 1114.68]  Let's say I picked K equals 100.
+[1118.76 - 1119.64]  Sorry, say a louder.
+[1121.80 - 1122.44]  Exactly.
+[1122.44 - 1123.72]  It's just the majority vote.
+[1123.76 - 1126.16]  It's like, so, so, okay.
+[1126.20 - 1127.88]  So down here, we're overfitting.
+[1137.56 - 1137.76]  Right?
+[1137.76 - 1139.20]  So this is high variance.
+[1142.40 - 1145.36]  And this is high bias, right?
+[1145.36 - 1148.00]  You return whatever the majority is every single time.
+[1148.56 - 1151.12]  That's very high bias, right?
+[1151.68 - 1151.92]  Okay.
+[1151.92 - 1155.32]  So we're trying to find the K that balances these things.
+[1156.28 - 1161.88]  If we can find a good K, it will smooth these data to some extent,
+[1162.28 - 1163.28]  okay, which can be good.
+[1163.28 - 1163.96]  It can be useful.
+[1163.96 - 1164.76]  It can be helpful.
+[1165.04 - 1168.56]  The risk is if I go to high, I might buy us things too much.
+[1169.04 - 1169.16]  Okay.
+[1169.16 - 1170.80]  So we're always looking for that sweet spot.
+[1171.92 - 1172.04]  Okay.
+[1172.04 - 1176.08]  So that's how K nearest neighbors, that's the trade off that we face when we're
+[1176.08 - 1178.20]  tuning K in a K and an algorithm.
+[1178.20 - 1181.08]  So indeed, that's the million dollar question.
+[1181.28 - 1182.28]  How do we choose K?
+[1184.12 - 1185.52]  We divide training examples.
+[1185.80 - 1187.24]  We're going to use validation.
+[1187.96 - 1188.72]  No surprise.
+[1188.80 - 1192.56]  Again, that's something we've talked about since maybe the second lecture, every class.
+[1193.08 - 1194.64]  We're going to divide or maybe a third lecture.
+[1194.88 - 1198.48]  We're going to divide training examples into two sets, true training set and
+[1198.48 - 1199.44]  a validation set.
+[1199.84 - 1204.00]  We can predict the class labels for the validation set and use neighbors from the
+[1204.00 - 1204.64]  training set.
+[1205.12 - 1205.24]  Okay.
+[1205.24 - 1206.08]  This is one way to do it.
+[1206.72 - 1207.08]  Okay.
+[1207.44 - 1211.36]  Then we can choose the K that maximizes the classification accuracy.
+[1212.28 - 1214.00]  We can also use more sophisticated things.
+[1214.00 - 1215.32]  We can use cross validation.
+[1216.12 - 1216.52]  Okay.
+[1216.56 - 1218.20]  One popular thing to do.
+[1218.20 - 1221.04]  So we talked about using leave one out, right?
+[1221.04 - 1224.44]  As sort of a particular limit of cross validation.
+[1224.84 - 1228.48]  So what would leave one out look like in the context of K nearest neighbors?
+[1229.40 - 1235.20]  So here's that same figure that I had, but this time squished slightly along the
+[1235.20 - 1238.92]  X axis because I had to fit some text to the right side of it.
+[1240.48 - 1242.72]  So I'm going to loop over all my data points.
+[1242.76 - 1246.96]  And I'm going to initialize some error function as a function of K to be zero.
+[1247.36 - 1252.68]  And then I'm going to, so yeah, I'm sorry, not K data points.
+[1252.68 - 1257.04]  K is like the upper bound that I'm going to consider for my K nearest neighbor algorithm.
+[1257.44 - 1259.52]  And then I'm going to loop over all these data points.
+[1259.52 - 1263.12]  So I'm going to initialize, let's say I picked this point to start.
+[1263.92 - 1264.28]  Okay.
+[1264.56 - 1267.84]  And actually, I probably, I probably should have classified this point for this
+[1267.84 - 1268.32]  diagram.
+[1268.32 - 1270.88]  I realized, but I got lazy when I was making this diagram.
+[1272.32 - 1274.44]  I'll fix it for next year.
+[1274.76 - 1275.12]  Okay.
+[1275.88 - 1278.00]  So I'm going to go through and I'm going to pick.
+[1278.00 - 1279.48]  So what is its nearest neighbor?
+[1279.52 - 1280.96]  Yeah, I should have colored this guy blue.
+[1283.64 - 1287.80]  Or yeah, I should have colored this guy red, I guess actually.
+[1289.12 - 1289.44]  Okay.
+[1289.44 - 1292.36]  So this guy, I'm going to fix this diagram and upload, re upload some slides.
+[1293.92 - 1297.40]  So for each one, I'm going to predict the label for that using the K and
+[1297.40 - 1299.56]  and train data on the remaining data points.
+[1300.20 - 1300.52]  Okay.
+[1300.52 - 1303.64]  So I take the data set with that particular point removed.
+[1304.36 - 1308.08]  And then if they don't agree, then I'm going to update the error with, in
+[1308.08 - 1312.24]  this case, I'm using like a misclassification error as my loss function.
+[1312.52 - 1314.96]  So here I charge one whenever I misclassify.
+[1315.44 - 1319.16]  You could do something more sophisticated and have a more sophisticated
+[1319.16 - 1319.84]  notion of error.
+[1319.84 - 1323.44]  And then you would just add that whatever that error is for your misclassification
+[1323.44 - 1324.32]  to your error function.
+[1325.20 - 1325.44]  Okay.
+[1326.32 - 1327.96]  And then you keep going, right?
+[1328.52 - 1331.44]  So then I keep going update, keep adding.
+[1332.00 - 1336.84]  And then I find the one that minimizes this across all the different K as I go.
+[1337.28 - 1337.52]  Okay.
+[1337.52 - 1339.56]  So there will be someone that minimizes it.
+[1340.32 - 1341.20]  And I would choose that.
+[1342.44 - 1342.76]  Okay.
+[1343.92 - 1344.96]  So yeah, question.
+[1355.24 - 1360.00]  I guess you could be doing it on that value still, right?
+[1360.00 - 1366.32]  Like if you're doing it on that instance, I think you could use your training data
+[1366.32 - 1372.96]  to try to pick a K and then K is like, this is now a suite of algorithms, right?
+[1373.08 - 1376.56]  So if you have some training data, you could use this to kind of select a K.
+[1376.76 - 1379.36]  But then from that point forward, it is still instance based.
+[1379.72 - 1381.80]  So you've trained on which K to choose.
+[1383.00 - 1384.40]  So that part of it was eager.
+[1384.68 - 1389.96]  But then anything that comes in, you're just using that particular K.
+[1390.44 - 1396.88]  So yeah, the point isn't necessarily that it, that eager or lazy is good or bad,
+[1396.88 - 1399.64]  although they are better or worse in different scenarios.
+[1399.84 - 1404.24]  It's more just there exist algorithms that have those properties that you should be aware of.
+[1404.24 - 1407.24]  So we're not aiming to have something that's like fully lazy.
+[1407.60 - 1409.36]  That's not necessarily the goal.
+[1409.36 - 1414.00]  It's more just if one needed to have something that was fully lazy, one could have that.
+[1415.32 - 1415.72]  Okay.
+[1415.72 - 1416.52]  It's a good question.
+[1417.52 - 1418.20]  Right.
+[1418.20 - 1420.60]  So what are some advantages of using this?
+[1420.84 - 1424.80]  So you can learn really complex target functions with arbitrary boundaries.
+[1424.80 - 1425.00]  Right.
+[1425.00 - 1427.84]  So let me scroll back like for a small K.
+[1428.04 - 1430.00]  Now admittedly, this is overfitting, right?
+[1430.00 - 1432.08]  So we correctly called this one.
+[1432.88 - 1435.28]  This is overfitting in this particular case, right?
+[1435.48 - 1437.48]  It's not clear that we would generalize here.
+[1439.08 - 1442.64]  But, you know, maybe K equals three isn't overfitting.
+[1443.12 - 1443.48]  Right.
+[1443.88 - 1446.48]  So we've got an extremely complex boundary here.
+[1446.68 - 1447.80]  Between the red and the green.
+[1448.32 - 1448.76]  Okay.
+[1448.88 - 1454.08]  So we can fit very complex boundaries, even more complicated than the multinomial regression that we saw.
+[1456.88 - 1459.24]  When we were learning like K fold classification.
+[1460.36 - 1465.40]  So yeah, it doesn't make any assumptions about the target data distribution.
+[1465.72 - 1468.92]  And I mean, I say this kind of jokingly, it has a fast training time.
+[1469.16 - 1469.40]  Right.
+[1469.40 - 1470.96]  There is no training in the extreme case.
+[1470.96 - 1473.52]  If you already have a K in mind, there is no training.
+[1474.20 - 1474.48]  Right.
+[1475.48 - 1477.64]  So obviously it's fast for training.
+[1478.24 - 1478.56]  Okay.
+[1478.84 - 1483.08]  On the other hand, there are some large disadvantages to using this method.
+[1484.28 - 1486.12]  It can get easily bogged down by noise.
+[1486.36 - 1490.72]  So last time somebody asked a question, I forget who it was.
+[1490.72 - 1494.20]  Someone asked a question about feature selection, right?
+[1494.20 - 1496.80]  Or about like, how do we know which features to keep?
+[1496.80 - 1499.16]  Or should we add features or subtract features?
+[1499.56 - 1499.96]  Right.
+[1500.36 - 1504.32]  So if you have a lot of irrelevant features,
+[1505.92 - 1508.56]  K and N can get bogged down rather easily.
+[1509.04 - 1509.40]  Okay.
+[1509.60 - 1513.20]  So I caution, remember, this was the point I made at the very end of class last time about like,
+[1513.52 - 1521.28]  you can have a bunch of features that sort of seem like they're uncorrelated with some other thing.
+[1522.44 - 1525.92]  But if you throw all of them out, you might be missing an opportunity there.
+[1526.32 - 1526.68]  Right.
+[1526.80 - 1530.92]  If you have a bunch of things that are genuinely irrelevant, K and N can get bogged down quite easily.
+[1531.28 - 1531.44]  Okay.
+[1531.44 - 1535.12]  So in that case, feature selection, deleting some of those features might be a good thing.
+[1535.68 - 1535.96]  Okay.
+[1537.76 - 1539.88]  It's also very slow at classification time.
+[1540.56 - 1540.92]  Right.
+[1541.04 - 1548.84]  So if this is some kind of real time system, right, then you need to classify these points on the fly,
+[1549.24 - 1551.68]  like decision tree, for example, super fast, right.
+[1551.68 - 1553.24]  I have like a low depth decision tree.
+[1553.60 - 1553.92]  Right.
+[1554.08 - 1560.52]  Then I make if there's like, you know, and leaves, I'm taking log in steps with like a binary decision,
+[1560.52 - 1562.32]  maybe at each, at each point.
+[1562.56 - 1564.64]  And then I've got my answer that's super fast.
+[1564.92 - 1568.32]  Here, I have to like sort rank these things.
+[1568.32 - 1571.48]  I'll show in a minute that there are faster ways to do this.
+[1571.72 - 1577.96]  But in principle, I'm like, I'm like ranking these points by distance and then trying to find it every time I want to classify a new point.
+[1578.32 - 1578.48]  Right.
+[1578.48 - 1580.56]  This seems like pretty slow, pretty wasteful.
+[1580.76 - 1583.52]  So it's definitely slow at classification time.
+[1584.60 - 1588.72]  Some other points to keep in mind.
+[1588.72 - 1595.00]  So we just talked about how would you, how potentially if you were interested in training on K, how would you choose K?
+[1595.40 - 1595.72]  Right.
+[1595.96 - 1600.00]  The answer is always you trained to minimize the trade off between bias and variance.
+[1600.20 - 1600.60]  Okay.
+[1601.44 - 1607.40]  So what are some of the other hyper parameters that are like obvious hyper parameters?
+[1607.68 - 1613.88]  So I think it was inoc online, ask the question, well, how do I know what's
+[1613.92 - 1615.76]  what's the closest point?
+[1616.36 - 1616.80]  Right.
+[1617.08 - 1619.80]  So I think that's a very good question.
+[1620.08 - 1621.56]  What does it mean to be close?
+[1621.92 - 1622.24]  Okay.
+[1622.24 - 1625.40]  So there's lots of notions of close.
+[1625.64 - 1625.92]  Right.
+[1625.92 - 1628.32]  So one is just the Euclidean distance.
+[1628.32 - 1628.48]  Right.
+[1628.48 - 1631.20]  So if I have features XJ, right.
+[1631.20 - 1634.32]  And I have a data point like X naught.
+[1634.84 - 1635.28]  Right.
+[1636.12 - 1642.84]  Then the Euclidean distance is, well, it's like the sum.
+[1644.12 - 1651.44]  So I have some data point X naught that has feature value X naught of J for feature J.
+[1651.76 - 1652.20]  Right.
+[1652.56 - 1653.88]  That's the Euclidean distance.
+[1654.52 - 1654.88]  Right.
+[1655.08 - 1658.96]  That's the natural distance that we think of when we look at a bunch of points on the plane.
+[1659.44 - 1659.80]  Right.
+[1659.96 - 1663.08]  But there may be other notions of distance that are relevant here.
+[1663.32 - 1664.88]  For example, the Manhattan distance.
+[1664.92 - 1665.16]  Okay.
+[1665.16 - 1666.40]  So what's the Manhattan distance?
+[1666.80 - 1668.84]  That's like grid based distance.
+[1669.56 - 1669.96]  Right.
+[1670.16 - 1673.84]  So it might be that this notion of distance is better.
+[1673.92 - 1675.80]  Right. That would be the Manhattan distance.
+[1676.08 - 1676.68]  Okay.
+[1677.04 - 1685.00]  And that might be relevant if the two features have some property where like the notion of close means.
+[1685.16 - 1688.16]  Like I can't sort of go in a shortcut from,
+[1688.68 - 1690.44]  from like this point directly to this point.
+[1690.44 - 1692.88]  I have to like hop this way and hop this way.
+[1692.88 - 1696.40]  And I should sum the two contributions to get the closest point.
+[1696.72 - 1697.20]  Right.
+[1698.16 - 1702.48]  Like this point is as close in Euclidean distance.
+[1704.08 - 1706.96]  As this point, right.
+[1706.96 - 1709.12]  But it's much further away in Manhattan distance.
+[1709.92 - 1710.28]  Right.
+[1712.76 - 1715.96]  There are some other notions of distance like the Malhaubinance distance,
+[1715.96 - 1718.48]  which is sort of like a distance that you look at.
+[1719.80 - 1722.56]  It's looking at the inner product between vectors.
+[1722.76 - 1723.20]  Okay.
+[1725.40 - 1726.96]  What are some other notions of distance?
+[1727.16 - 1729.72]  You could have, you know, you could have hamming distance.
+[1732.16 - 1733.80]  Or edit distance.
+[1734.88 - 1735.40]  Right.
+[1739.80 - 1740.24]  Right.
+[1740.36 - 1742.92]  Like maybe my features are strings.
+[1742.92 - 1745.80]  Maybe my features are, you know,
+[1746.32 - 1749.80]  I don't know, properties of some strings of like strands of DNA or something.
+[1750.00 - 1750.20]  Right.
+[1750.20 - 1751.80]  And I'm looking at like edit distance.
+[1752.00 - 1752.44]  Right.
+[1752.72 - 1755.32]  So some notion of edit distance might be my notion of feature.
+[1755.32 - 1755.52]  Yeah.
+[1755.52 - 1756.00]  Question.
+[1756.00 - 1758.40]  The question on distance.
+[1758.76 - 1760.80]  So like in the piloting shows like,
+[1760.80 - 1762.68]  let's do a simple x, y ordinance,
+[1762.68 - 1765.28]  but as like the number of dimensions increase,
+[1765.68 - 1767.92]  how do you prioritize distance?
+[1767.92 - 1769.24]  I will, I will get to that.
+[1769.24 - 1770.56]  That's a great, that's a great question.
+[1770.56 - 1773.84]  So the question was, as the number of features or dimensions increases,
+[1773.84 - 1775.24]  how would you prioritize those?
+[1775.44 - 1776.48]  So that's a great question.
+[1776.76 - 1782.24]  So a few other things to think about when choosing these distances.
+[1782.36 - 1786.24]  Well, first of all, to get it out of the way, you have to standardize different dimensions.
+[1786.28 - 1786.72]  Okay.
+[1786.88 - 1789.28]  So in the, in the, you know,
+[1789.28 - 1792.88]  if, if I have some features and this is x one is a length,
+[1792.92 - 1795.84]  has units of length and x two has a unit of length,
+[1796.24 - 1800.16]  I better not be using inches over here and miles over here,
+[1800.32 - 1803.68]  or you know, meters and kilometers or something like that.
+[1804.00 - 1804.44]  Right.
+[1804.52 - 1809.76]  So like the units of measure, so units matter.
+[1811.24 - 1811.56]  Okay.
+[1811.56 - 1812.96]  So that's one point to be made.
+[1813.32 - 1818.40]  So if different features have different notions of, of distance that are natural to
+[1818.40 - 1820.32]  them, you have to find some way to combine them.
+[1820.52 - 1822.84]  That's not always easy to do, right?
+[1822.92 - 1826.32]  Like one thing you might have is I might have two features that are lengths and
+[1826.32 - 1829.28]  one feature, which is some other slightly more abstract quantity.
+[1829.44 - 1830.40]  I might want to just take you,
+[1830.40 - 1832.28]  could he in distance on the two that are lengths,
+[1832.52 - 1836.80]  plus some absolute value of some third quantity or something like that?
+[1837.00 - 1839.36]  You can pick whatever distance you want, to be honest.
+[1840.48 - 1841.80]  But you have to think about it, right?
+[1841.80 - 1843.12]  These are choices that you have to make.
+[1843.12 - 1847.84]  Ultimately, what decides this is the quality of the predictions on some
+[1847.84 - 1849.32]  validation set, right?
+[1849.32 - 1854.16]  Ultimately, that's, that's what decides your best choices.
+[1855.92 - 1857.16]  So I mentioned edit distance.
+[1857.36 - 1858.96]  What are some other notions of distance?
+[1861.04 - 1866.48]  Shortest length, path in a graph.
+[1869.00 - 1869.28]  Right.
+[1869.28 - 1872.44]  Like it could even be a directed, a cyclic, it could be like a directed graph,
+[1872.88 - 1873.28]  right?
+[1873.56 - 1877.52]  So that like you have to follow directed arrows in order to compare how far away
+[1877.52 - 1878.52]  A is from B.
+[1878.92 - 1879.44]  OK.
+[1880.52 - 1883.28]  You could have these things that technically aren't even distances.
+[1884.48 - 1888.08]  So there's quantities like X,
+[1889.64 - 1895.88]  log X over Y as like the distance from X to Y, right?
+[1896.60 - 1897.88]  Or the distance from Y to X.
+[1897.88 - 1899.44]  And this is not a symmetric quantity.
+[1899.44 - 1902.20]  So it doesn't have your same intuition as a distance, right?
+[1902.32 - 1905.36]  Euclidean distance, the hamming distance, the edit distance,
+[1905.88 - 1907.56]  they all have the property that they're symmetric.
+[1907.56 - 1912.56]  The distance from A to B is the same as the distance from B to A in a directed graph.
+[1912.84 - 1915.80]  Shortest path in a directed graph, that's not true for,
+[1916.52 - 1920.56]  for things like this or maybe you sum over if there's more than one feature,
+[1920.56 - 1923.04]  you would sum over these points, right?
+[1923.04 - 1929.84]  This is called like relative entropy or KL divergence, right?
+[1930.36 - 1933.28]  These things, these things are asymmetric notions of distance.
+[1933.28 - 1937.04]  But that's fine because we're comparing a single specific point to a bunch of other points.
+[1937.56 - 1938.04]  OK.
+[1938.24 - 1940.96]  So the choice of distance measure matters a lot.
+[1941.44 - 1941.68]  OK.
+[1941.68 - 1945.16]  And you have to think about it and you have to especially think about it if the features
+[1945.16 - 1949.68]  that you're combining to do this KNN are in some sense incomparable, right?
+[1949.68 - 1951.64]  When they're all lengths, it's kind of straightforward.
+[1952.32 - 1954.68]  Or at least, you know, the choice of units is at least straightforward.
+[1955.08 - 1959.40]  But if you have more than one thing that's apples and oranges, it's maybe less straightforward.
+[1960.40 - 1971.12]  You can also do, so someone else mentioned, oh, yeah, and related to that.
+[1971.12 - 1976.64]  Maybe I'll switch the order of these two points related to that is you can aggregate responses
+[1976.64 - 1977.88]  instead of take a simple majority.
+[1978.12 - 1980.76]  So you might do like a weighted KNNRist neighbor.
+[1981.08 - 1981.60]  OK.
+[1982.20 - 1988.28]  So you might decide that closer neighbors are somehow like better or stronger,
+[1988.56 - 1989.80]  or should be weighted more.
+[1990.28 - 1990.68]  OK.
+[1992.08 - 1998.40]  And you know, you can sort of mock these things up somehow in these distance measures.
+[1999.44 - 2003.68]  Or you can use, you know, we haven't talked about probabilistic methods yet.
+[2003.68 - 2004.44]  We will soon.
+[2005.72 - 2009.12]  But you can use, if you have data that has uncertainty, you can use probabilities
+[2009.12 - 2011.80]  associated to that to try to add weights to these things.
+[2012.16 - 2012.60]  OK.
+[2012.84 - 2017.44]  Or if points have a certain amount of uncertainty associated with them, you can weigh them less.
+[2017.84 - 2018.08]  Right.
+[2018.08 - 2022.64]  If I don't actually know, you know, should this point, does this point really belong here?
+[2022.64 - 2024.80]  Or is it somewhere in like a little ball?
+[2025.08 - 2027.36]  And I'm not sure exactly where it should be.
+[2027.96 - 2029.96]  But maybe this point is pretty certain.
+[2031.00 - 2031.32]  Right.
+[2032.76 - 2036.96]  This is really common in scientific applications where you measure things and you have uncertainties.
+[2037.24 - 2039.68]  And those uncertainties vary point to point.
+[2040.08 - 2040.48]  OK.
+[2040.72 - 2044.04]  There are ways that you can wait the neighbors, right?
+[2044.16 - 2051.00]  Like I'm less sure if I have a point that's like here, let's say, I'm pretty darn sure that this point is however far away.
+[2051.32 - 2053.68]  But this one might be quite far away.
+[2054.20 - 2058.04]  I might want to weigh down the ranking of this guy because I'm unsure about it.
+[2058.72 - 2058.96]  OK.
+[2058.96 - 2060.76]  So there's principled methods to do that.
+[2061.04 - 2072.84]  You can do these things by just tuning parameters and scikit learn, even if, you know, we don't have time to describe the math of how you would actually weight these things in the most common algorithms at least.
+[2074.40 - 2082.00]  And then lastly, I don't necessarily need to choose like a ranked order list of the top nearest neighbors.
+[2082.24 - 2088.80]  I could instead, once I fixed the distance measure, I could instead pick the neighbors that are within some distance.
+[2089.20 - 2091.16]  This is like letting K flow.
+[2091.68 - 2091.92]  Right.
+[2091.92 - 2096.36]  So this is like, I mean, actually these diagrams sort of suggest something like that.
+[2096.36 - 2097.60]  Let me go back to the other diagram.
+[2098.08 - 2098.28]  Right.
+[2098.28 - 2101.48]  So these diagrams kind of suggest something like that here.
+[2101.92 - 2102.28]  Right.
+[2102.80 - 2104.64]  Like here, I was drawing these ellipses.
+[2107.48 - 2118.36]  And, you know, I could say, take everybody who's within an ellipse, who's, you know, an ellipse, OK, is not is not a ball.
+[2118.36 - 2120.08]  But an ellipse has like two axes.
+[2120.08 - 2122.00]  It has a major and a minor axis.
+[2122.00 - 2124.12]  So I scale those axes and I grow the ellipse.
+[2124.52 - 2127.84]  And as I do that, I say, OK, keep every point that's within.
+[2128.84 - 2134.00]  You know, let's say I have some aspect ratio for this ellipse that's fixed.
+[2134.24 - 2137.16]  So then I can talk about some size parameter S.
+[2137.16 - 2138.04]  So I increase S.
+[2138.04 - 2142.08]  This is S equals one, then two, then three.
+[2142.36 - 2145.00]  And I just keep all the points in there and I take the majority vote.
+[2145.20 - 2145.56]  Right.
+[2146.32 - 2148.76]  So there's no fixed number K now.
+[2148.76 - 2151.80]  Now it's like a distance that I'm aggregating nearby points.
+[2152.56 - 2153.00]  OK.
+[2153.60 - 2155.92]  So all of these are variations on this.
+[2156.60 - 2160.16]  All of these are possible hyper parameters that you could tune in principle.
+[2160.68 - 2161.16]  OK.
+[2161.32 - 2165.00]  Obviously, you know, there's more hyper parameter choices than there is.
+[2165.92 - 2174.32]  Then there are like a, you know, days between now and when the problem set in which you do this is, is do.
+[2174.52 - 2174.72]  Right.
+[2174.72 - 2177.76]  Like you're never going to be able to train on all of these possibilities.
+[2177.76 - 2180.56]  So you have to make some judgment calls about what you think is relevant.
+[2181.16 - 2181.64]  OK.
+[2182.64 - 2184.36]  But these are all hyper parameter choices.
+[2186.92 - 2190.32]  So now I want to talk about speeding up K and N. OK.
+[2190.52 - 2193.44]  So we aren't going to have to implement this ourselves.
+[2193.64 - 2195.84]  But I mentioned that it's slow.
+[2196.36 - 2199.44]  It can be sped up and it can be sped up quite significantly.
+[2199.64 - 2204.12]  Sorry, before I continue this, are there any questions about any of these parameter choices?
+[2204.64 - 2206.72]  They all make intuitive sense at least.
+[2207.40 - 2213.60]  All of these things are options that you can either toggle within Scikit Learn or.
+[2214.60 - 2221.36]  You know, you can build your own functions and pass them to these things as well.
+[2221.56 - 2224.00]  If you're really interested in some specific feature.
+[2226.00 - 2226.40]  OK.
+[2227.80 - 2230.24]  OK, if there's no questions about that, how am I doing on time?
+[2230.44 - 2231.44]  Good.
+[2231.64 - 2232.12]  Right.
+[2232.32 - 2233.40]  So how would we speed this up?
+[2233.60 - 2233.68]  Right.
+[2233.88 - 2237.04]  It's pretty slow to have to compare this to all these points when we're doing this.
+[2237.80 - 2241.52]  So the basic idea is something that you may have seen in an algorithms class.
+[2242.32 - 2243.44]  KD trees.
+[2243.64 - 2246.48]  So we're going to take the space and we're going to partition it.
+[2246.68 - 2249.80]  We're basically actually going to build a type of decision tree.
+[2250.00 - 2251.00]  OK.
+[2251.20 - 2253.44]  So these are K dimensional trees.
+[2253.64 - 2256.40]  So we're going to take points in our K.
+[2256.60 - 2262.88]  Maybe I should have used a different K, but they're called KD trees.
+[2263.08 - 2264.80]  Unfortunately.
+[2265.00 - 2267.32]  So this is like, this is some like K prime.
+[2267.52 - 2270.28]  This has nothing to do with the K in K nearest neighbors.
+[2270.28 - 2275.92]  This is just K is now the dimension of the feature space.
+[2276.12 - 2276.72]  OK.
+[2276.92 - 2277.16]  Sorry.
+[2277.36 - 2283.88]  That's an unavoidable notational clash because everywhere in the literature they're called KD trees.
+[2284.08 - 2286.56]  So I've decided that I have K feature spaces,
+[2286.76 - 2289.24]  a K dimensional feature space that I'm going to work with.
+[2289.44 - 2294.56]  And I want to speed up my classification.
+[2294.76 - 2295.76]  So what do I do?
+[2295.96 - 2300.20]  I'm going to partition space recursively in some natural way.
+[2300.28 - 2304.64]  I'm going to store node points and then I'm going to pick a split dimension.
+[2304.84 - 2305.04]  OK.
+[2305.24 - 2308.96]  I'm going to cycle through these split dimensions, ultimately.
+[2309.16 - 2312.44]  But I have some way of picking one of these dimensions that I'm going to split.
+[2312.64 - 2319.44]  I'm going to partition the space possibly in half very similar to the techniques that we used for hyperplane splitting.
+[2319.64 - 2321.44]  Sorry for
+[2321.64 - 2325.16]  using things like with ID three, like information gain or something like this.
+[2325.36 - 2326.76]  I could use techniques like this.
+[2326.96 - 2329.12]  I'm going to split using some hyperplane.
+[2329.12 - 2334.40]  And then I'm going to have a left child and a right child with a pointer that points to these different things.
+[2334.60 - 2337.28]  And then I'm going to cycle through these different dimensions.
+[2337.48 - 2340.40]  To keep the tree balanced, I might choose like a median point.
+[2340.60 - 2343.88]  I might be splitting the sets of points in half each time I do this.
+[2344.08 - 2344.88]  OK.
+[2345.08 - 2350.48]  And at the end of this procedure, I have an access aligned region or a box inside of RK,
+[2350.68 - 2353.00]  which has a relatively small number of points.
+[2353.20 - 2358.60]  And I can label those points by just passing down, following a pointer down through a node in the tree.
+[2358.76 - 2363.00]  And the build time is like N log N and the height is relatively small.
+[2363.20 - 2364.60]  It's like order log N.
+[2364.80 - 2364.96]  OK.
+[2365.16 - 2367.68]  So what does it look like after I've done this?
+[2367.88 - 2368.60]  Well, sorry.
+[2368.80 - 2371.08]  I got one more slide before I show that.
+[2371.28 - 2373.16]  So now the goal is we want to find.
+[2373.36 - 2374.24]  So I have like a query.
+[2374.44 - 2377.76]  Now I have a point in feature space and I want to classify it.
+[2377.96 - 2379.44]  So what do I do?
+[2379.64 - 2382.48]  So I built this tree by recursively splitting this space.
+[2382.68 - 2387.64]  And I've stored a split rule, which tells me am I in this half of this feature space or this half?
+[2387.72 - 2388.04]  OK.
+[2388.24 - 2391.24]  Now condition on that I'm I in this half or this half and so on.
+[2391.44 - 2395.24]  And for each of these, I have a tight access aligned bounding box for this subtree.
+[2395.44 - 2398.24]  I'm going to descend downwards towards this point.
+[2398.44 - 2401.44]  I'm going to keep the best points so far.
+[2401.64 - 2404.76]  And then I'm going to backtrack and prune each node.
+[2404.96 - 2407.52]  This will become clearer on the next slide when I show the example.
+[2407.72 - 2412.48]  I'm going to prune any node whose box is farther than the current best distance.
+[2412.68 - 2413.36]  OK.
+[2413.56 - 2415.64]  So let me show what this looks like. OK.
+[2415.64 - 2417.64]  So I've got all these bounding boxes.
+[2417.84 - 2418.20]  OK.
+[2418.40 - 2420.64]  And I want to find the K nearest neighbors.
+[2420.84 - 2423.44]  OK. They might not all live in the same box.
+[2423.64 - 2428.24]  But I can very quickly prune away things that have nothing to do.
+[2428.44 - 2430.24]  I'll show how this works in a minute.
+[2430.44 - 2433.24]  I can very quickly by zooming in and going down this tree,
+[2433.44 - 2437.24]  identify clusters of points that are close.
+[2437.44 - 2441.24]  And importantly, I can delete clusters of points from consideration
+[2441.44 - 2444.04]  that are never going to be the K nearest neighbors.
+[2444.24 - 2445.04]  OK.
+[2445.04 - 2449.24]  So what I've done here is I've like, I've zoomed down very quickly to find some neighbors.
+[2449.44 - 2453.64]  And then I'm going to backtrack and all of the neighbors are going to be in a small number of things
+[2453.84 - 2455.64]  that are relatively nearby.
+[2455.84 - 2457.04]  I'll show an example.
+[2457.24 - 2458.44]  So here's a query point.
+[2458.64 - 2461.44]  It's labeled here by this red star called Q.
+[2461.64 - 2462.44]  OK.
+[2462.64 - 2467.24]  And I've got some recursive split of the trees that's labeling all of these boxes.
+[2467.44 - 2468.24]  OK.
+[2468.44 - 2469.84]  This is just like a heuristic picture.
+[2470.04 - 2472.84]  I did not make an attempt to make this
+[2472.84 - 2476.04]  precisely accurate and classify all these points,
+[2476.24 - 2478.64]  but this should at least illustrate the point.
+[2478.84 - 2480.04]  OK.
+[2480.24 - 2482.44]  So I start out at the root of this tree.
+[2482.64 - 2486.64]  And I've got like all the points are accessible from here in my feature space,
+[2486.84 - 2489.04]  in my training data.
+[2489.24 - 2491.44]  And then Q lies like say to the right.
+[2491.64 - 2493.64]  So maybe my first split was here.
+[2493.84 - 2495.44]  I drew a hyperplane here.
+[2495.64 - 2498.24]  OK, that was maybe my first split.
+[2498.44 - 2500.24]  So I know that it's somewhere in here.
+[2500.44 - 2502.04]  OK.
+[2502.24 - 2503.84]  And then I can descend to a leaf.
+[2504.04 - 2505.44]  Let's say this was my next split.
+[2505.64 - 2506.84]  I can move down here.
+[2507.04 - 2508.64]  This is very much like a decision tree.
+[2508.84 - 2510.44]  So these other ones now are pruned.
+[2510.64 - 2515.24]  I know, I know roughly how many points are in each of these splits.
+[2515.44 - 2519.64]  So if K is smaller than that, I can actually completely prune all of the points
+[2519.84 - 2520.64]  that are over here.
+[2520.84 - 2523.24]  OK, I don't need to consider them anymore.
+[2523.44 - 2524.64]  OK.
+[2524.84 - 2529.84]  This is the best radius that I have so far all these points.
+[2529.84 - 2532.64]  So I can now prune another subtree.
+[2532.84 - 2533.64]  OK.
+[2533.84 - 2538.24]  And if I need to, if I need to back up to get K points, I can backtrack.
+[2538.44 - 2544.04]  But I'm never going to, I might have to back up and go down another branch from some parent.
+[2544.24 - 2547.44]  But I can prune once those points are far enough away.
+[2547.64 - 2548.64]  OK.
+[2548.84 - 2552.64]  So that's roughly how this works.
+[2552.84 - 2553.24]  Right.
+[2553.44 - 2555.24]  So that's that's summarized down here.
+[2555.44 - 2557.64]  Basically you descend to some leaf near Q,
+[2557.64 - 2562.24]  maintain the best distance so far, then you backtrack and prune notes whose bounding boxes are too far away.
+[2562.44 - 2563.04]  OK.
+[2563.24 - 2565.04]  Scikit learn does this sort of stuff for you.
+[2565.24 - 2567.04]  So you don't have to know how it works.
+[2567.24 - 2570.24]  But the technique itself is more generally valuable.
+[2570.44 - 2574.44]  So that's why I'm spending some time talking about it.
+[2574.64 - 2577.64]  OK.
+[2577.84 - 2578.24]  Right.
+[2578.44 - 2582.64]  So we actually already covered
+[2582.84 - 2584.64]  much of the stuff that's on this slide.
+[2584.84 - 2585.04]  Right.
+[2585.04 - 2587.84]  So K and predicts using this local neighborhood.
+[2588.04 - 2588.84]  What does local mean again?
+[2589.04 - 2592.44]  Local means that we've chosen a distance notion in our feature space.
+[2592.64 - 2594.64]  It's local relative to that.
+[2594.84 - 2600.44]  We've already talked about this small K is very flexible in its decision boundary, possibly too flexible.
+[2600.64 - 2603.04]  You are sensitive to noise and its high variance.
+[2603.24 - 2605.24]  You want to stress that large K.
+[2605.44 - 2606.64]  You have a smoother boundary.
+[2606.84 - 2609.84]  If K is too large, you might underfit has high variance.
+[2610.04 - 2613.64]  Just think think about the limit where K is equal to the number of data points.
+[2613.64 - 2615.24]  Then you just take the majority vote.
+[2615.44 - 2618.04]  That's as high returning whatever the majority says.
+[2618.24 - 2619.84]  That's as high a bias as you can get.
+[2620.04 - 2620.84]  Right.
+[2621.04 - 2626.84]  So we always are going to choose K by validation or cross validation tricks like that.
+[2627.04 - 2629.04]  OK.
+[2629.24 - 2634.24]  So this is not it does not fit a parametric model.
+[2634.44 - 2635.44]  OK.
+[2635.64 - 2638.84]  So with linear regression, like what do I mean by a parametric model?
+[2639.04 - 2641.44]  Here we were parameterizing hyperplanes.
+[2641.44 - 2644.04]  So consider the set of all hyperplanes.
+[2644.24 - 2649.84]  Find the one that minimizes some specific cost function, which was the sum of the squares of residual errors.
+[2650.04 - 2650.64]  OK.
+[2650.84 - 2652.04]  Logistic regression.
+[2652.24 - 2656.84]  I assume that I have some model, like a linear model, I compute a linear score.
+[2657.04 - 2660.04]  And then I take a logistic function.
+[2660.24 - 2660.64]  Right.
+[2660.84 - 2665.04]  Which then allows me to find a hyperplane that separates these things.
+[2665.24 - 2669.24]  And then I you know, minimize some like likelihood function or something.
+[2669.24 - 2675.44]  Some log likelihood loss function in order to define
+[2675.64 - 2678.84]  what are the best parameters for that classification.
+[2679.04 - 2681.44]  So what we've talked about today is a parametric model.
+[2681.64 - 2683.64]  Every model that we've considered has been parametric.
+[2683.84 - 2684.24]  OK.
+[2684.44 - 2687.04]  This is not strictly speaking parametric.
+[2687.24 - 2691.84]  Suppose it is if we if we tune K, it can't be parametric in that sense.
+[2692.04 - 2696.04]  But it basically just assumes that nearby means similar.
+[2696.24 - 2697.24]  OK.
+[2699.24 - 2702.64]  These are I'm just reiterating these points.
+[2702.84 - 2703.24]  OK.
+[2703.44 - 2704.64]  It's it's important to stress.
+[2704.84 - 2706.44]  I see there's some redundancy on the slide.
+[2706.64 - 2714.64]  But representation of your features and the metric that you choose are very important to whether or not this works.
+[2714.84 - 2716.04]  OK.
+[2716.24 - 2725.04]  Something that somebody else already mentioned that I want to get back to is high dimensional feature spaces and KN.
+[2725.24 - 2729.24]  So if you have a very high dimensional feature space.
+[2729.44 - 2731.44]  OK.
+[2731.64 - 2731.84]  Right.
+[2732.04 - 2745.84]  So in this class, you might unintentionally start to get the impression that low dimensional spaces.
+[2746.04 - 2748.04]  Contain.
+[2748.24 - 2752.84]  Good might might help your intuition when dealing with high dimensional data sets.
+[2752.84 - 2753.44]  OK.
+[2753.64 - 2756.44]  I want to be clear that that's just not the case.
+[2756.64 - 2760.04]  High dimensional geometry is very non intuitive.
+[2760.24 - 2763.24]  OK.
+[2763.64 - 2771.04]  You can't necessarily generalize what very high dimensional feature spaces look like from our low dimensional intuition.
+[2771.24 - 2773.44]  We have intuition at most about three dimensions.
+[2773.64 - 2777.24]  And even that is hard for many people.
+[2777.64 - 2790.84]  So an example of this is that in high dimensional space distance measures and I'll use specifically the example of Euclidean distance distance is no longer a good choice to discriminate between different points.
+[2791.04 - 2791.84]  OK.
+[2792.04 - 2795.84]  So I'll give a very concrete example.
+[2796.04 - 2797.04]  Right.
+[2797.24 - 2801.44]  This is the comparison between a circle and a square.
+[2801.84 - 2804.84]  Right.
+[2804.84 - 2809.84]  If I were to take a cube, right, a unit cube and draw.
+[2810.04 - 2810.44]  OK.
+[2810.44 - 2812.64]  I'm not a very good artist.
+[2812.84 - 2814.84]  I draw like a ball inside of that cube.
+[2814.84 - 2819.44]  So this is D equals to this is D equals three.
+[2819.64 - 2820.04]  Right.
+[2820.24 - 2821.84]  And then I go to D equals 100.
+[2822.04 - 2823.04]  Well, OK.
+[2823.24 - 2824.64]  I can't draw that.
+[2824.84 - 2826.84]  You can't visualize it.
+[2827.04 - 2828.04]  Right.
+[2829.04 - 2833.04]  It turns out does actually maybe does anybody know the answer to this?
+[2833.04 - 2845.04]  Does this which takes up, you know, what's the what's the fraction of volume that's left over between if I take a cube in end dimensions or D dimensions.
+[2845.24 - 2848.84]  And I subtract the inscribed sphere.
+[2849.04 - 2852.04]  How much volume is left over?
+[2852.24 - 2854.04]  Does anyone know?
+[2855.04 - 2861.04]  Well, I'll get me get easy a lot or a little is it a lot or a little?
+[2866.04 - 2869.04]  I just said that the answer is non intuitive.
+[2869.04 - 2876.04]  So you can guess wrong and and be free of embarrassment.
+[2876.24 - 2878.04]  I'm curious what your intuition is.
+[2878.24 - 2882.04]  There's another way to say it.
+[2882.04 - 2885.04]  A lot somebody says a lot.
+[2885.24 - 2889.04]  So sorry, you think that the leftover volume is a lot?
+[2889.24 - 2890.04]  Yes.
+[2890.24 - 2903.04]  So either so Justin on chat says the answer is a lot and either Justin has seen this question before or his intuition about very high dimensional spaces is much better than mine.
+[2903.24 - 2909.04]  Because when I thought about this question for the first time, I was like, oh, surely it sort of takes up a lot of this.
+[2909.04 - 2911.04]  High dimensional cube.
+[2911.24 - 2913.24]  No, it takes up very little.
+[2913.44 - 2915.04]  Yeah, he saw it on TikTok.
+[2915.24 - 2916.04]  Okay.
+[2916.24 - 2916.84]  Great.
+[2917.04 - 2922.04]  Yeah, no, it the corners of the cube.
+[2922.24 - 2929.04]  Okay, actually take up almost all of the volume and the residual is like exponentially small.
+[2929.24 - 2931.04]  Okay.
+[2931.24 - 2938.04]  So in fact, like if you just pick random points, they like if you take Gaussian random vectors.
+[2938.04 - 2939.04]  Okay.
+[2939.24 - 2946.04]  They will concentrate around a shell of some radius about square root of n in n dimensions.
+[2946.24 - 2947.04]  Okay.
+[2947.24 - 2956.44]  So like if you just pick like you know, you draw a Gaussian and we've all seen these like bell curve diagrams and you sort of think, oh yeah, look at this Gaussian.
+[2956.64 - 2961.44]  All of like the mass, the content of this thing is inside here.
+[2961.64 - 2962.24]  Right.
+[2962.24 - 2964.84]  So it's sort of sitting in the middle, right?
+[2965.04 - 2968.84]  That is not true in high dimensions.
+[2969.04 - 2969.84]  It's crazy.
+[2970.04 - 2974.24]  A better a better picture for this in high dimensions would be this.
+[2974.44 - 2976.04]  Right.
+[2976.24 - 2980.44]  That there's a thin shell.
+[2980.64 - 2989.24]  In high dimensions and D dimensional space of radius square root of D and almost everything lives in that thin little shell of radius root D.
+[2989.24 - 2992.04]  All the points that are here towards the middle, you don't see those.
+[2992.24 - 2993.84]  You don't need they're not even represented.
+[2994.04 - 2996.04]  All the points that are further away, they're gone.
+[2996.24 - 2997.04]  Okay.
+[2997.24 - 3003.04]  And so like things like distance start to become very non intuitive in high dimensional spaces.
+[3003.24 - 3003.64]  Okay.
+[3003.84 - 3012.84]  I'm telling you this, not because I'm going to test you on this specific fact, but because there are weird things out there in high dimensional spaces.
+[3013.04 - 3017.04]  And you should just be aware of that so that when you get hit by them, you're not blindsided.
+[3017.24 - 3018.04]  Okay.
+[3018.04 - 3022.84]  So in high dimensional spaces, distance measures are no longer discriminative.
+[3023.04 - 3026.44]  If all that stuff about high dimensional Gaussian vectors didn't make sense, it's okay.
+[3026.64 - 3028.04]  This is the takeaway message.
+[3028.24 - 3028.84]  Okay.
+[3029.04 - 3030.84]  I have to nerd out once in a while when I'm doing this stuff.
+[3031.04 - 3033.64]  You guys got to give me, give me some room to do that.
+[3033.84 - 3036.24]  Keep my job fun.
+[3036.44 - 3039.04]  Use methods in order to combat this.
+[3039.24 - 3039.64]  Okay.
+[3039.84 - 3043.84]  So like you can still use this in somewhat high dimensions, but you have to use tricks.
+[3043.84 - 3044.44]  Okay.
+[3044.64 - 3048.64]  You have to use things that are called sketching or
+[3048.84 - 3053.04]  locality sensitive hashing or random projections.
+[3053.24 - 3053.44]  Okay.
+[3053.64 - 3056.64]  We will talk about dimensionality reduction later in this course.
+[3056.84 - 3060.44]  So these are all different tricks that people have to try to like
+[3060.64 - 3064.84]  recover some notion of discrimination in very high dimensional spaces.
+[3065.04 - 3066.64]  Okay.
+[3066.84 - 3072.84]  So this is a method to find not the exact K nearest neighbors, but the approximate nearest neighbors.
+[3072.84 - 3078.44]  In a way that's a little bit more robust to these problems that you get in high dimensional spaces.
+[3078.64 - 3078.84]  Okay.
+[3079.04 - 3087.64]  So things like LSH, locality sensitive hashing, it hashes points into buckets such that there's like a high probability of collision for points that are near each other.
+[3087.84 - 3088.84]  Okay.
+[3089.04 - 3092.84]  There are other methods like I said, I'm not going to talk about them right now.
+[3093.04 - 3098.84]  These things are implemented already inside of packages when you have high enough dimensions.
+[3098.84 - 3104.24]  But you should know that they exist because you may find that you need to tune these parameters when you're using these models.
+[3104.44 - 3106.04]  Okay.
+[3106.24 - 3112.44]  It's also the case someone going back to a question someone else mentioned earlier irrelevant features.
+[3112.64 - 3113.64]  I already said this.
+[3113.84 - 3116.04]  You can be easily misled by irrelevant features.
+[3116.24 - 3120.24]  So the play tennis data set where day number is listed on the left hand side.
+[3120.44 - 3126.64]  You want to remove spurious features, things that are definitely spurious if you're going to be using K nearest neighbors.
+[3126.84 - 3127.24]  Okay.
+[3127.24 - 3128.44]  I mean, just think about it, right?
+[3128.64 - 3135.44]  Day one is very close to day two, but that doesn't mean that, you know, the weather was the same on those two days.
+[3135.64 - 3137.64]  I guess there's some continuity in weather, right?
+[3137.84 - 3145.84]  But if it's something that has nothing to do with something as continuous as the weather, then yeah.
+[3146.04 - 3152.04]  Row number in spreadsheet, you definitely do not want as one of your features if you're using K nearest neighbors.
+[3152.24 - 3153.24]  Okay.
+[3153.64 - 3160.84]  So you do need to do some feature selection, some feature curation before you use K nearest neighbors.
+[3161.04 - 3161.44]  Okay.
+[3161.64 - 3166.04]  So, you know, based on what I've said so far, it does feel like this is kind of a fragile algorithm.
+[3166.24 - 3168.04]  It's slow, right?
+[3168.24 - 3169.84]  You have to implement these KD trees.
+[3170.04 - 3173.44]  There's like all of these choices to make with respect to distance measures.
+[3173.64 - 3176.64]  So you might be asking, like, does this algorithm just suck?
+[3176.84 - 3180.44]  Like, why should I use this algorithm?
+[3180.44 - 3185.84]  It turns out it's actually, it does have some very important use cases.
+[3186.04 - 3187.84]  It's also important just as a paradigm, right?
+[3188.04 - 3191.04]  Because it's introducing, so I'll try to use this algorithm.
+[3191.24 - 3194.24]  So next class we're going on Tuesday, we're going to talk about support vector machines.
+[3194.44 - 3196.64]  I'm getting ahead of myself a little bit.
+[3196.84 - 3204.44]  I'm going to try to motivate those by putting them into a larger context, which interpolates between support vector machines and KNN.
+[3204.64 - 3209.04]  Okay. So really, it's also true that these have conceptual value.
+[3209.44 - 3211.24]  But there are genuine use cases.
+[3211.44 - 3214.44]  So, recommender systems is one example.
+[3214.64 - 3217.64]  So I'll show an example of this.
+[3217.84 - 3223.04]  So if a sufficient number of neighbors of person X have liked movie M,
+[3223.24 - 3226.24]  then let's recommend movie M to person X.
+[3226.44 - 3227.04]  Okay.
+[3227.24 - 3229.44]  Right. So how would you, how would you do this?
+[3229.64 - 3230.24]  Okay.
+[3230.44 - 3232.44]  So here's an example of a recommender system.
+[3232.64 - 3233.44]  So I have a graph.
+[3233.64 - 3234.04]  Okay.
+[3234.24 - 3237.64]  And on the left hand side here, I have people.
+[3237.64 - 3238.84]  Right. So these are customers.
+[3239.04 - 3244.24]  These are their user IDs and I'm, you know, Netflix or whatever.
+[3244.44 - 3248.24]  And so I want you to watch movies or maybe I want you to rent a movie, right?
+[3248.44 - 3252.24]  Maybe I'm like Amazon Prime or something.
+[3252.44 - 3257.64]  So these are, or yeah, prime like video or whatever it's called.
+[3257.84 - 3259.84]  And so these are movies over here.
+[3260.04 - 3262.44]  And so I construct a bipartite graph.
+[3262.64 - 3268.44]  So, you know, these are the movies that person one gave a thumbs up to
+[3268.64 - 3270.24]  went after they watched it.
+[3270.44 - 3271.04]  Okay.
+[3271.24 - 3277.64]  And so person one and person two, they both liked movie one, person two,
+[3277.84 - 3281.84]  also liked movie two, person three liked movies, three and four and so on.
+[3282.04 - 3283.04]  Right. So I can build this.
+[3283.24 - 3286.44]  This is a bipartite graph.
+[3286.64 - 3291.64]  So now I can look at the K equals.
+[3291.84 - 3294.04]  I mean, it's K equals one.
+[3294.24 - 3299.84]  So I look at are two people adjacent where the adjacency rate relation is
+[3300.04 - 3302.44]  did they see the same movie?
+[3302.64 - 3303.44]  Right.
+[3303.64 - 3305.24]  Have they seen the same movie?
+[3305.44 - 3306.24]  Okay.
+[3306.44 - 3307.84]  So let's build that graph.
+[3308.04 - 3310.24]  Right. P one is connected to P two.
+[3310.44 - 3315.04]  Why? Because they both shared movie one movie one guarantees that they're adjacent.
+[3315.24 - 3321.44]  Okay. P two and P four are adjacent because they've both seen movie two.
+[3322.44 - 3326.44]  P three has seen movie four.
+[3326.64 - 3329.84]  P four has seen movie four and P five has seen movie four.
+[3330.04 - 3332.04]  So movie four.
+[3332.24 - 3335.84]  I mean, they've seen other movies together as well, but they're definitely connected
+[3336.04 - 3337.44]  because they've all seen movie four.
+[3337.64 - 3338.64]  Okay.
+[3338.84 - 3341.44]  So now what I can do is I can look at this graph here.
+[3341.64 - 3343.04]  This is with just K equals one.
+[3343.24 - 3348.04]  And I can say, oh, you know, I can use this to build a recommendation.
+[3348.24 - 3348.64]  Right.
+[3348.64 - 3354.04]  I can say, Oh, okay, I can find movies that some neighbor has seen.
+[3354.24 - 3357.24]  Right as a way to recommend a movie to somebody else.
+[3357.44 - 3357.64]  Right.
+[3357.84 - 3361.04]  Because presumably if all these people liked it, it's something similar.
+[3361.24 - 3366.04]  So now it turns out actually I didn't know this until recently.
+[3366.24 - 3370.44]  This was actually the first algorithm that Amazon used in recommending books,
+[3370.64 - 3372.84]  like probably at least 25, maybe 30 years ago.
+[3373.04 - 3375.44]  I don't know how old Amazon is.
+[3375.44 - 3379.04]  They just used KNN as a recommender for books.
+[3379.24 - 3382.84]  So one advantage of this is interpretability.
+[3383.04 - 3383.84]  Right.
+[3384.04 - 3388.44]  So it will say like you may also like this.
+[3388.64 - 3389.24]  Right.
+[3389.44 - 3394.04]  Sometimes it will even say we're recommending this to you because your friend in this network
+[3394.24 - 3398.44]  and some social network or something has already seen this and liked it.
+[3398.64 - 3399.24]  Right.
+[3399.44 - 3404.44]  So like your friend liked this or you know, so and so also liked this movie.
+[3404.44 - 3406.04]  So you you might like this.
+[3406.24 - 3407.04]  Right.
+[3407.24 - 3411.84]  So it also adds, you know, there's probably some human element to this.
+[3412.04 - 3412.24]  Right.
+[3412.44 - 3415.84]  If you think that your friends like it, your most people are probably more likely.
+[3416.04 - 3418.04]  Unless you're some extreme non conformist.
+[3418.24 - 3424.04]  Most people are most people like their friends and are going to, you know,
+[3424.24 - 3425.64]  want to do things that their friends like.
+[3425.84 - 3426.24]  Right.
+[3426.44 - 3432.04]  So these have been fairly successful in the context of recommender systems.
+[3432.24 - 3433.24]  Okay.
+[3433.24 - 3434.44]  So we have a notebook.
+[3434.64 - 3437.24]  The notebook is a really cool data set.
+[3437.44 - 3445.44]  So the Python notebook, the Jupyter notebook uses this data set, which is 90 years old now.
+[3445.64 - 3454.04]  By one of the most famous people in all of statistics, rolling Fisher.
+[3454.24 - 3458.84]  And Fisher studied, he wanted to
+[3459.04 - 3461.84]  understand species species, species,
+[3462.04 - 3466.04]  aation of plants in this particular data set.
+[3466.24 - 3478.84]  And there's 150 examples very, very small by today's standards in this data set where he was trying to understand what properties distinguished three different species of iris.
+[3479.04 - 3480.64]  So there's these three species.
+[3480.84 - 3486.64]  There's the versicular iris, the centoza and the virginica.
+[3486.64 - 3490.24]  Okay, I don't know much about irises, but they have different properties.
+[3490.44 - 3492.24]  They have like a few different features.
+[3492.44 - 3499.44]  They have something called the sepul and the pedal and he measured lengths and maybe withs of these things.
+[3499.64 - 3508.04]  And he wanted to find something that classified these different irises based on some objective measures and some statistical criterion.
+[3508.24 - 3508.84]  Okay.
+[3509.04 - 3510.84]  So this is a classic data set.
+[3511.04 - 3512.84]  It's quite small.
+[3512.84 - 3517.24]  And we can learn some features about how K nearest neighbors performs.
+[3517.44 - 3523.04]  And we can also, you know, we can recycle the code in this notebook.
+[3523.24 - 3528.24]  Right. But from this notebook, poking around inside this notebook, we learn a few things.
+[3528.44 - 3538.24]  So on this particular notebook, you know, using all the features makes the problem a little bit too easy in the sense that we get really good accuracy.
+[3538.24 - 3549.64]  96 up to above 98 accuracy, 0.98% accuracy on K nearest neighbors if we use all the features.
+[3549.84 - 3551.24]  Okay.
+[3551.44 - 3554.64]  We also see, remember I said, beware.
+[3554.84 - 3556.44]  This is not a binary classification.
+[3556.64 - 3559.64]  This is a Ternery threefold classification.
+[3559.84 - 3562.24]  I said, beware of using an even number.
+[3562.44 - 3563.44]  Right. And what do we see?
+[3563.64 - 3567.84]  We see the accuracy drops pretty dramatically when I have an even number.
+[3567.84 - 3568.84]  Okay.
+[3569.04 - 3576.04]  So down here, we're kind of overfitting, but we still do pretty well, at least at the odd numbers.
+[3576.24 - 3580.24]  And then we're kind of underfitting as things get to larger and larger K.
+[3580.44 - 3585.24]  And we stop it like K was 20 remember N is like 150 in this data set.
+[3585.44 - 3587.24]  Okay.
+[3587.44 - 3590.24]  Still, we see some of the effects that we talked about.
+[3590.44 - 3597.64]  There is some kind of sweet spot where where there's some optimal choice of K that I somehow should be using.
+[3597.84 - 3609.44]  That I'd like to discover by training and avoid even numbers, even if the data set, especially if the data says binary, but in general, people tend to avoid the even numbers.
+[3609.64 - 3614.64]  So to make this data set a little bit more challenging, you can remove some of the features.
+[3614.84 - 3620.44]  Okay. So these are valuable features because my accuracy decreased a lot when I dropped these features.
+[3620.64 - 3624.84]  So we see now accuracy plummets.
+[3624.84 - 3630.64]  If I just have K equals one or you know, I'm keeping K equals two here, but it starts to grow quite a bit.
+[3630.84 - 3639.64]  Right. So here now things get a lot harder to distinguish with just keeping only this sepul feature in the data set.
+[3639.84 - 3644.64]  You can also see how it performs as a smoother as I increase K.
+[3644.84 - 3651.64]  So there's plots in this notebook where you know, for K equals one, we see pretty crazy boundaries. Right.
+[3651.64 - 3658.64]  I started to increase K. So here's K equals five. Right.
+[3658.84 - 3668.44]  It starts to smooth out this boundary a little bit. Right. K equals 10. It gets smoother still.
+[3668.64 - 3675.44]  K equals 20. It's fairly smooth. There's some artifacts right there, but it's pretty smooth right now.
+[3675.44 - 3684.44]  As we saw, it's probably a little bit too smooth. Right. Because sorry, scrolling back right our accuracy started to drop already by K equals 20.
+[3684.64 - 3690.64]  Okay. So it's probably a little bit too smooth by the time we get to K equals 20. Oops.
+[3690.84 - 3692.84]  Okay.
+[3693.04 - 3699.84]  So that shows you some plots. Right. Lazy. So I mentioned this lazy is not a value judgment.
+[3700.04 - 3708.64]  The recommender systems example shows that actually this works pretty well if you give it the right task. Okay.
+[3708.84 - 3714.24]  And the last thing I want to say is I want to put it into a larger context.
+[3714.44 - 3719.04]  So there's something that you might call prototype methods, which I'll define in a moment.
+[3719.24 - 3726.44]  Prototype methods. I'll give two examples. So support vector machines. We're going to talk about next class.
+[3726.44 - 3731.04]  Learning vector quantization. Those of you in electrical engineering might have heard of this.
+[3731.24 - 3734.64]  I don't know that we're going to have any time to talk about this in class.
+[3734.84 - 3738.24]  Don't ask me about it. I don't think I can talk about it off the cuff.
+[3738.44 - 3740.84]  But I know that this is a popular method.
+[3741.04 - 3746.64]  We can talk about it if there's strong interest, but we are definitely going to talk about support vector machines.
+[3746.84 - 3752.24]  It's also an example of what are called nonparametric methods. So I mentioned this word already nonparametric.
+[3752.24 - 3754.84]  Some other popular methods that we are going to talk about.
+[3755.04 - 3757.00]  We are going to talk about kernel methods at some point.
+[3757.20 - 3759.84]  Colonel regression, Colonel density estimation.
+[3760.04 - 3764.04]  So nonparametric methods. I didn't really define them.
+[3764.24 - 3768.04]  Roughly speaking, the model complexity can grow with data size and.
+[3768.24 - 3774.24]  So before we had linear regression, I fixed the number of parameters for the linear regression.
+[3774.44 - 3777.24]  And then I just optimized over all of them. Okay.
+[3777.44 - 3782.04]  So nonparametric methods, the model complexity grows as the data comes in.
+[3782.24 - 3785.04]  Okay. So that's a little bit strange. Okay.
+[3785.24 - 3789.64]  Canon is also a local method. It didn't have to be local, but it is a local method.
+[3789.84 - 3794.04]  It defines a neighborhood around X and then it aggregates labels and targets.
+[3794.24 - 3797.64]  Whereas. So some of these other methods use other.
+[3797.84 - 3804.64]  They use this same these other nonparametric methods that I haven't talked about yet, but I'm just mentioning them now so that you know.
+[3804.84 - 3808.24]  So you know, you've heard of these words before.
+[3808.24 - 3813.24]  Some of these other methods also use a local philosophy, but they change things slightly.
+[3813.44 - 3816.04]  So they might use what are called soft neighborhoods. Okay.
+[3816.24 - 3819.24]  So K and N says, I'm going to rank things that I'm going to cut them off at K.
+[3819.44 - 3822.64]  Colonel methods use like a soft waiting.
+[3822.84 - 3831.04]  Like I might I might weigh all the points, but I might somehow like have like a curve that diminishes their effect as they get further away by some distance notion.
+[3831.24 - 3832.04]  Okay.
+[3832.24 - 3837.04]  There's other notions of like windowing these things in certain ways.
+[3837.04 - 3843.24]  I'm just mentioning these words here so that you haven't seen them for the first time when we get to them later.
+[3843.44 - 3846.64]  This is my last slide. So what is a prototype method?
+[3846.84 - 3853.24]  A prototype method, roughly speaking is an algorithm
+[3853.44 - 3858.64]  who's learning constitutes storing one or more reference points.
+[3858.84 - 3866.84]  So we'll call these prototypes and then the classification decisions are made based on calculations involving just these prototypes.
+[3867.04 - 3868.04]  Okay.
+[3868.24 - 3873.64]  So K and N stores all the points as potential prototypes.
+[3873.84 - 3877.64]  Okay. The classification decision is made. I mean, I showed you the KD trees.
+[3877.84 - 3883.44]  We don't necessarily have to look at all of them with with with a clever enough data structure.
+[3883.64 - 3890.84]  I don't necessarily have to look at all of the prototype data points in order to evaluate the classification of a given point.
+[3891.04 - 3896.84]  Right. That was like in these KD trees that we used to speed up K and N.
+[3897.04 - 3900.44]  You know, I move my way down the tree and I can prune it.
+[3900.64 - 3903.64]  There's lots of points that I don't use, but they're still influencing things.
+[3903.84 - 3908.44]  Right. They're just ranked lower and I had some clever way to avoid ever looking at those points.
+[3908.64 - 3909.64]  Okay.
+[3909.84 - 3918.24]  So with clever data structures, I don't have to look every time I classify at all the points, but all the points are potential prototypes.
+[3918.44 - 3923.84]  Right. With a new data point, I might have to look at that point that was pruned on the first classification.
+[3924.04 - 3924.64]  Right.
+[3924.84 - 3925.44]  Like.
+[3927.44 - 3931.64]  Like here's a box in feature space to look at this point.
+[3931.84 - 3934.24]  I might only need a few neighbors over here.
+[3934.44 - 3938.44]  The KD tree means I only look at those some small box around that.
+[3938.64 - 3943.24]  But for this point over here, there's a different set of points in that neighborhood and some different box.
+[3943.44 - 3951.64]  But all of the points could potentially influence how I classify a given point in K and N.
+[3951.84 - 3952.44]  Okay.
+[3952.84 - 3957.64]  So it's a prototype method which in this sense is very inefficient.
+[3957.84 - 3958.24]  Right.
+[3958.44 - 3962.64]  It stores all the points as potential prototypes.
+[3962.84 - 3968.44]  It's inefficient, maybe from like a data storage point of view, but you might say, well, that's really good.
+[3968.64 - 3970.24]  Shouldn't you use all your data?
+[3970.44 - 3973.44]  And yeah, indeed, maybe you should be using all of your data.
+[3973.64 - 3974.64]  Okay.
+[3975.84 - 3978.04]  But there's a trade off for that. It's slow.
+[3978.24 - 3978.84]  Okay.
+[3979.04 - 3982.64]  So you may find that you're on another side of a trade off at some point.
+[3982.84 - 3996.04]  And you would like to kind of summarize your data in some important way and only use a subset of it and still try to get nearly as good a performance as you would have, but much faster nearly as good a performance as you would have using all the data.
+[3996.24 - 4000.24]  But using only a subset of the data, get things are now much faster.
+[4000.44 - 4002.44]  Is such a trade off possible?
+[4002.64 - 4003.44]  Right.
+[4003.64 - 4007.24]  Seems like maybe yes, not obvious how you would do it.
+[4007.24 - 4015.24]  So support vector machines I will motivate as saying they're going to store only some of the prototypes as support vectors.
+[4015.44 - 4018.84]  So we're going to choose certain candidate points.
+[4019.04 - 4026.84]  And we're going to say we're going to define those as prototypes and then we're going to use those to try to build classification.
+[4027.04 - 4028.04]  Okay.
+[4028.24 - 4031.24]  So that's the idea.
+[4031.24 - 4037.04]  In fact, we're going to go support vector. We're going to go back to linear methods.
+[4037.24 - 4039.24]  You're going to see slide two or something.
+[4039.44 - 4044.84]  I'm going to put a hyperplane for sure because they're very important for support vector machines.
+[4045.04 - 4047.04]  So that's that's my last slide.
+[4047.24 - 4047.84]  There's some question.
+[4048.04 - 4051.24]  There's already a question in the chat and then happy to take more questions.
+[4051.44 - 4055.64]  The question is, would a hamming network be something that uses a prototype algorithm?
+[4055.84 - 4057.44]  I don't know what a hamming network is.
+[4057.64 - 4059.24]  So I don't know.
+[4059.44 - 4061.04]  What's a hamming network?
+[4062.04 - 4066.04]  And involves hamming distance, I imagine.
+[4068.44 - 4069.44]  Can you unmute?
+[4071.44 - 4081.64]  Yeah, it's a network that takes some sort of input like a vector and then its goal is reducing it to a prototype that it stored beforehand.
+[4081.84 - 4083.84]  So I was just wondering if.
+[4084.04 - 4085.04]  Oh, oh, I see.
+[4085.24 - 4087.24]  Yeah, I mean, yeah, okay.
+[4087.24 - 4090.64]  Yeah, okay. I think.
+[4090.84 - 4092.04]  Yeah, okay.
+[4092.24 - 4094.44]  I think.
+[4094.64 - 4096.64]  Yeah, that's an example of a prototype algorithm.
+[4096.84 - 4097.44]  Yes.
+[4097.64 - 4099.44]  Yeah, I think so.
+[4099.64 - 4102.04]  Yeah, so I think I know the algorithm.
+[4102.24 - 4104.84]  I think I roughly know the algorithm that you're talking about.
+[4105.04 - 4108.24]  And it basically would like hash these data points.
+[4108.44 - 4112.64]  I mean, locality sensitive hashing might be an example of this too.
+[4112.84 - 4113.24]  Right.
+[4113.44 - 4115.24]  So with locality sensitive hashing,
+[4115.24 - 4117.64]  let me maybe go back to a picture, right?
+[4117.84 - 4121.84]  Like you might do the following even in small dimensional spaces, right?
+[4122.04 - 4123.04]  I might do the following.
+[4123.24 - 4129.64]  I might do a pass on these data where I just like glue together small clusters.
+[4129.84 - 4134.24]  And I say this is a prototype data point for this cluster.
+[4134.44 - 4134.64]  Right.
+[4134.84 - 4137.64]  So I might draw little balls around these points.
+[4137.84 - 4140.24]  And I might randomly select a point.
+[4140.44 - 4142.24]  I don't know if this is a good algorithm or not.
+[4142.44 - 4144.84]  I don't have the analysis of this algorithm.
+[4145.84 - 4148.64]  I'm just saying here's a potential algorithm that illustrates the point.
+[4148.84 - 4151.44]  I might go over, choose a point at random.
+[4151.64 - 4157.64]  And for all points that are within some distance epsilon epsilon is some hyper parameter that I'm going to have to tune.
+[4157.84 - 4164.84]  I'm going to replace all the data points that are there with some point that's, you know, a weighted,
+[4165.04 - 4169.24]  you know, some weighted measure of all the points that are within epsilon.
+[4169.44 - 4172.84]  And now I get rid and then I delete all the points that are in there.
+[4172.84 - 4176.64]  And I replace it by just one point sitting at the center.
+[4176.84 - 4177.04]  Okay.
+[4177.24 - 4178.64]  So all those other points are gone.
+[4178.84 - 4180.84]  I erase them.
+[4181.04 - 4182.24]  And then I repeat.
+[4182.44 - 4183.44]  So now I replace.
+[4183.64 - 4189.84]  I grab this guy and I replace with some weighted measure of the guys that were around him and I delete.
+[4190.04 - 4190.64]  Right.
+[4190.84 - 4195.64]  And I repeat until instead of having a million points, I maybe only have a thousand points.
+[4195.84 - 4196.24]  Okay.
+[4196.44 - 4201.44]  That might be one way to like reduce the amount of data, but still capture many of the features.
+[4201.44 - 4204.64]  So that's an example of something that would be prototyping.
+[4204.84 - 4207.64]  And I think this is similar to what hamming networks do.
+[4207.84 - 4210.24]  I'm not exactly sure what a hamming network is.
+[4210.44 - 4212.24]  I'm going to have to look that one up.
+[4212.44 - 4220.64]  But this shows you that you can use these prototype ideas in general to try to speed things up.
+[4220.84 - 4221.24]  Okay.
+[4221.44 - 4225.84]  Other questions?
+[4226.04 - 4227.04]  No.
+[4227.44 - 4228.24]  Okay. Great.
+[4228.44 - 4231.44]  Enjoy your weekend and see you all on Tuesday.

@@ -1,0 +1,409 @@
+
+--- Page 1 ---
+Lecture 9: k-Nearest Neighbors
+CS 5805: Machine Learning
+Steven Flammia
+February 19, 2026
+
+
+--- Page 2 ---
+What do linear and tree classifiers have in common?
+f1
+f2
+f3
+Class
+c1
+c1
+c2
+c3
+c1
+Training
+set
+Model
+f1
+f2
+f3
+Class
+?
+?
+?
+?
+?
+Test
+set
+Model
++
+f1
+f2
+f3
+Class
+c3
+c4
+c1
+c2
+c2
+
+
+--- Page 3 ---
+Eager vs lazy algorithms
+A model-based algorithm is "eager" by definition
+• Most of the hard work is done during the learning/training phase
+A lazy learner doesn’t do much learning
+• Most of the hard work is done during the evaluation/application phase
+
+
+--- Page 4 ---
+Classical lazy algorithm
+k-nearest neighbor algorithm
+• Also called “instance-based learning”
+• Also referred to as a non-parametric algorithm
+
+
+--- Page 5 ---
+Example input
+Consider a 2D real-valued set of attributes
+
+
+--- Page 6 ---
+Example input
+Consider a 2D real-valued set of attributes
+(k = 1)
+
+
+--- Page 7 ---
+Example input
+Consider a 2D real-valued set of attributes
+(k = 1)
+(k = 4)
+
+
+--- Page 8 ---
+kNN as a smoother
+
+
+--- Page 9 ---
+How do we choose k?
+Divide training examples into two sets
+• A true training set and a validation set
+Predict the class labels for validation set
+• Use neighbors from training set
+Choose k that maximizes classification accuracy
+• Cross validation
+
+
+--- Page 10 ---
+Leave One Out Method
+1. For each k ∈{1, 2, . . . , K}, initialize
+err(k) ←0.
+
+
+--- Page 11 ---
+Leave One Out Method
+1. For each k ∈{1, 2, . . . , K}, initialize
+err(k) ←0.
+2. For each data point i ∈{1, 2, . . . , n}:
+
+
+--- Page 12 ---
+Leave One Out Method
+(k=1)
+err(1) = 1
+1. For each k ∈{1, 2, . . . , K}, initialize
+err(k) ←0.
+2. For each data point i ∈{1, 2, . . . , n}:
+• Predict the label ˆyi for xi using
+k-NN trained on the remaining
+points (i.e., the dataset with
+(xi, yi) removed).
+• If ˆyi ̸= yi, update
+err(k) ←err(k) + 1.
+
+
+--- Page 13 ---
+Leave One Out Method
+(k=1)
+err(1) = 1
+k = 2
+err(1) = 3
+err(2) = 2
+1. For each k ∈{1, 2, . . . , K}, initialize
+err(k) ←0.
+2. For each data point i ∈{1, 2, . . . , n}:
+• Predict the label ˆyi for xi using
+k-NN trained on the remaining
+points (i.e., the dataset with
+(xi, yi) removed).
+• If ˆyi ̸= yi, update
+err(k) ←err(k) + 1.
+
+
+--- Page 14 ---
+Leave One Out Method
+(k=1)
+err(1) = 1
+err(1) = 3
+err(2) = 2
+err(3) = 6
+1. For each k ∈{1, 2, . . . , K}, initialize
+err(k) ←0.
+2. For each data point i ∈{1, 2, . . . , n}:
+• Predict the label ˆyi for xi using
+k-NN trained on the remaining
+points (i.e., the dataset with
+(xi, yi) removed).
+• If ˆyi ̸= yi, update
+err(k) ←err(k) + 1.
+3. Output
+k⋆= arg min
+1≤k≤K err(k).
+
+
+--- Page 15 ---
+When should we use kNN?
+Advantages
+• Can learn very complex target functions with arbitrary boundaries
+• Makes no assumptions about target data distributions
+• Fast training time
+Disadvantages
+• Can get easily bogged down by noise (e.g., irrelevant attributes)
+• Slow at classification time
+
+
+--- Page 16 ---
+Hyperparameter choices in a kNN
+Choice of distance measure
+• Euclidean, Manhattan, Mahalanobis
+• Standardizing different dimensions
+Instead of choosing top-k nearest neighbors
+• Pick nearest neighbors within some distance
+Other ways of aggregating responses instead of a simple majority
+• Weighted k-nearest neighbors
+
+
+--- Page 17 ---
+kd-trees: the idea (space partitioning)
+A kd-tree (short for k-dimensional tree) stores points in Rk to support fast queries like
+nearest neighbor and range search.
+• Each node stores one point p ∈Rk and a split dimension j ∈{1, . . . , k}.
+• The node partitions space by the hyperplane xj = pj:
+• left child: points with coordinate xj ≤pj,
+• right child: points with coordinate xj > pj.
+• A common choice is to cycle the split dimension with depth:
+j = 1, 2, . . . , k, 1, 2, . . . .
+• To keep the tree balanced, pick the median point in dimension j as the node point.
+Each node corresponds to an axis-aligned region (a box) of Rk. Descending the tree
+refines the region by repeatedly cutting with axis-aligned hyperplanes.
+build time ≈O(n log n),
+height ≈O(log n).
+
+
+--- Page 18 ---
+Speeding up kNN with kd-trees
+kNN goal: find closest points to query q.
+• Build kd-tree: recursively split space; each node stores:
+• split rule + child pointers,
+• a tight axis-aligned bounding box for its subtree.
+• Search: descend toward q, keep best-so-far.
+• Prune: Then backtrack and prune any node whose box is farther than the current
+best distance.
+
+
+--- Page 19 ---
+Speeding up kNN
+Space partition (bounding boxes)
+Recursive splits as a tree
+
+
+--- Page 20 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+
+
+--- Page 21 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+start at root
+
+
+--- Page 22 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+q lies to the right
+
+
+--- Page 23 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+descend to a leaf near q
+
+
+--- Page 24 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+best-so-far radius
+update best with points in this leaf
+
+
+--- Page 25 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+box intersects ball?
+prune far subtree
+
+
+--- Page 26 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+visit only boxes that could improve best
+
+
+--- Page 27 ---
+Speeding up kNN with kd Trees
+q
+Space partition (bounding boxes)
+Recursive splits as a tree
+kNN with kd-trees: descend to a leaf near q, maintain best-so-far distance, backtrack and prune nodes
+whose bounding boxes are too far.
+
+
+--- Page 28 ---
+kNN = local averaging
+kNN predicts using a local neighborhood around x.
+• Small k:
+• very flexible decision boundary
+• sensitive to noise / high variance
+• Large k:
+• smoother boundary
+• can underfit / higher bias
+Choose k by validation / cross-validation (as we already do).
+
+
+--- Page 29 ---
+In kNN, distance is the inductive bias
+kNN does not fit a parametric model; it assumes that “nearby” means “similar.”
+• Practical implications:
+• Always scale/standardize features (units matter).
+• Try multiple metrics (Euclidean / Manhattan / Mahalanobis).
+• Weighted voting often helps: closer neighbors count more.
+kNN performance is often determined by the representation + metric.
+
+
+--- Page 30 ---
+More implementation issues
+Curse of dimensionality
+• In a high dimensional space, distance measures are no longer discriminative.
+• Use methods like LSH (Locality Sensitive Hashing).
+• A method for approximate NNs
+• Hashes points to buckets s.t. high probability of collision for points near each
+other.
+kNN can be easily misled by irrelevant features
+• Do feature selection before applying kNN.
+
+
+--- Page 31 ---
+Recommender Systems
+kNNs are very popular in recommender systems
+If a sufficient number of neighbors of person X have liked movie M, recommend movie
+M to X.
+p1
+p2
+p3
+p4
+p5
+m1
+m2
+m3
+m4
+p1
+p2
+p3
+p4
+p5
+p1
+p2
+p3
+p4
+p5
+m1
+m2
+m3
+m4
+
+
+--- Page 32 ---
+Example: the Iris dataset
+One of the oldest datasets for classification, collected in 1936 by R. A. Fisher.
+
+
+--- Page 33 ---
+From the notebook
+Using all features makes the problem “too easy”!
+
+
+--- Page 34 ---
+From the notebook
+Using just the sepal features is more challenging.
+
+
+--- Page 35 ---
+kNN as a smoother
+
+
+--- Page 36 ---
+kNN as a smoother
+
+
+--- Page 37 ---
+kNN as a smoother
+
+
+--- Page 38 ---
+kNN as a smoother
+
+
+--- Page 39 ---
+Lazy?
+We use adjectives like “lazy” to denote kNN, but it can work well on the right task!
+kNN is an example of a prototype method, as are:
+• Support vector machines (SVMs)
+• Learning vector quantization (LVQ)
+It is also an example of a nonparametric method, as are:
+• Kernel regression
+• Kernel density estimation
+
+
+--- Page 40 ---
+Nonparametric methods
+• Nonparametric: model complexity can grow with data size n.
+• kNN is a local method:
+• define a neighborhood around x
+• aggregate labels/targets locally
+• Nearby relatives to be aware of (same “local” philosophy):
+• Kernel regression / kernel classification (soft neighborhoods)
+• Kernel density estimation (Parzen windows)
+• Locally weighted regression (LOESS)
+• kNN density estimation (adaptive neighborhood size)
+• kNN = hard neighborhood; kernels = soft weighting.
+
+
+--- Page 41 ---
+What is a “prototype” method?
+A prototype algorithm is one whose learning constitutes storing one or more reference
+points (the prototypes) and classification decisions are made based on calculations
+involving just these prototypes
+• kNN stores all points as potential prototypes.
+• SVMs store some points as prototypes (“support vectors”).

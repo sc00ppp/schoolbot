@@ -1,0 +1,11 @@
+# PDF extraction
+PyMuPDF
+
+# Audio/video transcription (optional - only needed for lecture recordings)
+openai-whisper
+torch
+
+# Notebooks / data science
+numpy
+matplotlib
+scikit-learn

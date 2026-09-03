@@ -86,17 +86,19 @@ Model options (accuracy vs speed tradeoff):
 ## Quick Reference
 
 ### Current Assignments
-- [ ] **ML HW1** (Due: Feb 9, 2026) - Linear Regression
+- [x] **ML HW1** (Due: Feb 9, 2026) - Linear Regression
+- [ ] **ML HW2** (Due: Feb 24, 2026) - Regression & Classification (RANSAC, logistic regression, stars dataset)
+- [x] **AI P1** (Score: 95/100) - Presentation 1: Evaluating LLMs as STAR-Rubric Judges
 
 ### Key Files
 - `COURSE_SUMMARY.md` - Topic summaries and overlap map
 - `manifest.json` - Tracks processed files
 
-### Dependencies
+### Setup
 ```bash
-pip install pymupdf          # PDF extraction
-pip install openai-whisper   # Audio transcription (optional)
-pip install torch            # Required for whisper
+python -m venv .venv
+source .venv/Scripts/activate   # Windows
+pip install -r requirements.txt
 ```
 
 ## Tutoring with Claude

@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q2: Combining Restricted Learning Algorithms</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.6;
+}
+
+h1 {
+    color: #4fc3f7;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+h2 {
+    color: #4fc3f7;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+}
+
+h3 {
+    color: #4fc3f7;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+}
+
+.panel {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.highlight { color: #ff9800; font-weight: 600; }
+.success { color: #4caf50; font-weight: 600; }
+.accent { color: #4fc3f7; }
+.mono { font-family: 'Consolas', monospace; }
+
+.insight-box {
+    background: rgba(79, 195, 247, 0.08);
+    border-left: 4px solid;
+    border-image: linear-gradient(180deg, #4fc3f7, #26a69a) 1;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.95rem;
+}
+
+.insight-box strong { color: #4fc3f7; }
+
+.why-box {
+    background: rgba(255, 152, 0, 0.08);
+    border-left: 4px solid #ff9800;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.95rem;
+}
+
+.why-box strong { color: #ff9800; }
+
+button {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+button:hover { opacity: 0.9; transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+
+button.reset-btn {
+    background: linear-gradient(135deg, #78909c, #546e7a);
+    color: #e0e0e0;
+    margin-left: 10px;
+}
+
+.controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.slider-group { margin-bottom: 12px; }
+
+.slider-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+
+.slider-group label .val {
+    font-family: 'Consolas', monospace;
+    color: #ff9800;
+    min-width: 40px;
+    text-align: right;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4fc3f7;
+    cursor: pointer;
+    border: 2px solid #1a1a2e;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4fc3f7;
+    cursor: pointer;
+    border: 2px solid #1a1a2e;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    margin: 12px 0;
+}
+
+canvas {
+    width: 100%;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.25);
+    display: block;
+}
+
+.step-panel {
+    transition: opacity 0.5s ease, max-height 0.6s ease, margin 0.4s ease;
+    overflow: hidden;
+}
+
+.step-panel.hidden {
+    opacity: 0;
+    max-height: 0 !important;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border: none;
+}
+
+.step-panel.visible {
+    opacity: 1;
+    max-height: 2000px;
+}
+
+.step-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.coeff-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-family: 'Consolas', monospace;
+    font-size: 0.95rem;
+}
+
+.coeff-table th {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    color: #4fc3f7;
+    font-weight: 600;
+}
+
+.coeff-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.coeff-table tr:last-child td { border-bottom: none; }
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 800px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .controls-grid { grid-template-columns: 1fr; }
+}
+
+.algo-desc {
+    font-family: 'Consolas', monospace;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.btn-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.error-metric {
+    display: inline-block;
+    background: rgba(76, 175, 80, 0.15);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: 'Consolas', monospace;
+    margin: 4px 4px 4px 0;
+    font-size: 0.9rem;
+}
+
+.formula-block {
+    font-family: 'Consolas', monospace;
+    color: #4fc3f7;
+    background: rgba(79, 195, 247, 0.08);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 0.9rem;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<h1>Q2: Combining Restricted Learning Algorithms</h1>
+<p class="subtitle">Residual Learning: Fit, subtract, repeat &mdash; boosting in its simplest form</p>
+
+<!-- Problem Statement -->
+<div class="panel">
+    <h2>Problem Setup</h2>
+    <p>Learn <span class="mono highlight">y = ax&sup2; + bx + c</span> using only three restricted algorithms:</p>
+    <div class="algo-desc">
+        <strong class="accent">A1:</strong> Can only learn <span class="highlight">y = a&middot;x&sup2;</span> &nbsp;&rarr;&nbsp; minimize MSE &rarr; <span class="success">a = &Sigma;(x&sup2;&middot;y) / &Sigma;(x&sup4;)</span><br>
+        <strong class="accent">A2:</strong> Can only learn <span class="highlight">y = a&middot;x</span> &nbsp;&rarr;&nbsp; minimize MSE &rarr; <span class="success">a = &Sigma;(x&middot;y) / &Sigma;(x&sup2;)</span><br>
+        <strong class="accent">A3:</strong> Can only learn <span class="highlight">y = a</span> (constant) &nbsp;&rarr;&nbsp; minimize MSE &rarr; <span class="success">a = mean(y)</span>
+    </div>
+    <p><strong class="accent">Answer:</strong> <span class="highlight">Residual learning.</span> Fit A1 to data, compute residuals, fit A2 to residuals, compute new residuals, fit A3 to remaining residuals. The combined model is a1&middot;x&sup2; + a2&middot;x + a3.</p>
+</div>
+
+<!-- Controls -->
+<div class="panel">
+    <h2>Controls</h2>
+    <div class="controls-grid">
+        <div>
+            <h3>True Coefficients</h3>
+            <div class="slider-group">
+                <label>a (x&sup2; coefficient): <span class="val" id="val-a">2</span></label>
+                <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="2">
+            </div>
+            <div class="slider-group">
+                <label>b (x coefficient): <span class="val" id="val-b">3</span></label>
+                <input type="range" id="slider-b" min="-5" max="5" step="0.1" value="3">
+            </div>
+            <div class="slider-group">
+                <label>c (constant): <span class="val" id="val-c">7</span></label>
+                <input type="range" id="slider-c" min="-5" max="5" step="0.1" value="7">
+            </div>
+        </div>
+        <div>
+            <h3>X-Range</h3>
+            <div class="slider-group">
+                <label>x min: <span class="val" id="val-xmin">-5</span></label>
+                <input type="range" id="slider-xmin" min="-10" max="0" step="0.5" value="-5">
+            </div>
+            <div class="slider-group">
+                <label>x max: <span class="val" id="val-xmax">5</span></label>
+                <input type="range" id="slider-xmax" min="0" max="10" step="0.5" value="5">
+            </div>
+            <div class="slider-group">
+                <label>Number of data points: <span class="val" id="val-n">30</span></label>
+                <input type="range" id="slider-n" min="10" max="100" step="1" value="30">
+            </div>
+            <p style="font-size:0.85rem;color:#aaa;margin-top:6px;">
+                Symmetric range (e.g. -5 to 5) &rarr; features orthogonal &rarr; exact coefficients.<br>
+                Asymmetric range (e.g. 0 to 10) &rarr; features correlated &rarr; coefficients shift.
+            </p>
+        </div>
+    </div>
+    <div class="btn-row">
+        <button id="btn-update" onclick="updateAll()">Update &amp; Compute</button>
+        <button id="btn-animate" onclick="startAnimation()">Play Animation</button>
+        <button class="reset-btn" onclick="resetDefaults()">Reset Defaults</button>
+        <span id="symmetry-indicator" style="font-size:0.85rem;margin-left:8px;"></span>
+    </div>
+</div>
+
+<!-- Original Data Chart -->
+<div class="panel">
+    <h2>Original Data &amp; True Function</h2>
+    <div class="chart-container">
+        <canvas id="canvas-original" height="300"></canvas>
+    </div>
+    <div class="formula-block" id="formula-true">y = 2x&sup2; + 3x + 7</div>
+</div>
+
+<!-- Step 1 -->
+<div class="panel step-panel visible" id="step1">
+    <h2><span class="step-badge">STEP 1</span> A1 fits y = a<sub>1</sub>&middot;x&sup2; to original data</h2>
+    <div class="formula-block">
+        a<sub>1</sub> = &Sigma;(x&sup2;&middot;y) / &Sigma;(x&sup4;) = <span id="a1-formula" class="highlight">...</span>
+    </div>
+    <div class="charts-row">
+        <div class="chart-container">
+            <h3>A1 Fit on Original Data</h3>
+            <canvas id="canvas-step1-fit" height="280"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Residuals after A1</h3>
+            <canvas id="canvas-step1-resid" height="280"></canvas>
+        </div>
+    </div>
+    <p class="mono" style="margin-top:8px;">Recovered a<sub>1</sub> = <span id="a1-val" class="highlight">...</span> &nbsp;(true a = <span id="a1-true" class="accent">...</span>)</p>
+</div>
+
+<!-- Step 2 -->
+<div class="panel step-panel visible" id="step2">
+    <h2><span class="step-badge">STEP 2</span> A2 fits y = a<sub>2</sub>&middot;x to residuals from Step 1</h2>
+    <div class="formula-block">
+        a<sub>2</sub> = &Sigma;(x&middot;r<sub>1</sub>) / &Sigma;(x&sup2;) = <span id="a2-formula" class="highlight">...</span>
+    </div>
+    <div class="charts-row">
+        <div class="chart-container">
+            <h3>A2 Fit on Residuals</h3>
+            <canvas id="canvas-step2-fit" height="280"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Residuals after A2</h3>
+            <canvas id="canvas-step2-resid" height="280"></canvas>
+        </div>
+    </div>
+    <p class="mono" style="margin-top:8px;">Recovered a<sub>2</sub> = <span id="a2-val" class="highlight">...</span> &nbsp;(true b = <span id="a2-true" class="accent">...</span>)</p>
+</div>
+
+<!-- Step 3 -->
+<div class="panel step-panel visible" id="step3">
+    <h2><span class="step-badge">STEP 3</span> A3 fits y = a<sub>3</sub> (constant) to residuals from Step 2</h2>
+    <div class="formula-block">
+        a<sub>3</sub> = mean(r<sub>2</sub>) = <span id="a3-formula" class="highlight">...</span>
+    </div>
+    <div class="charts-row">
+        <div class="chart-container">
+            <h3>A3 Fit on Residuals</h3>
+            <canvas id="canvas-step3-fit" height="280"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Final Residuals</h3>
+            <canvas id="canvas-step3-resid" height="280"></canvas>
+        </div>
+    </div>
+    <p class="mono" style="margin-top:8px;">Recovered a<sub>3</sub> = <span id="a3-val" class="highlight">...</span> &nbsp;(true c = <span id="a3-true" class="accent">...</span>)</p>
+</div>
+
+<!-- Final Result -->
+<div class="panel step-panel visible" id="step-final">
+    <h2>Final Result: Combined Model</h2>
+    <div class="chart-container">
+        <canvas id="canvas-final" height="320"></canvas>
+    </div>
+    <div class="formula-block" id="formula-combined">
+        Combined: <span class="highlight">...</span>&middot;x&sup2; + <span class="highlight">...</span>&middot;x + <span class="highlight">...</span>
+    </div>
+
+    <table class="coeff-table">
+        <thead>
+            <tr><th>Coefficient</th><th>True Value</th><th>Recovered</th><th>Error</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="accent">a (x&sup2;)</td>
+                <td id="tbl-a-true">2</td>
+                <td id="tbl-a-rec">...</td>
+                <td id="tbl-a-err">...</td>
+            </tr>
+            <tr>
+                <td class="accent">b (x)</td>
+                <td id="tbl-b-true">3</td>
+                <td id="tbl-b-rec">...</td>
+                <td id="tbl-b-err">...</td>
+            </tr>
+            <tr>
+                <td class="accent">c (const)</td>
+                <td id="tbl-c-true">7</td>
+                <td id="tbl-c-rec">...</td>
+                <td id="tbl-c-err">...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div id="metrics-row" style="margin-top: 10px;">
+        <span class="error-metric">Max |prediction error| = <span id="max-error">...</span></span>
+        <span class="error-metric">MSE = <span id="mse-error">...</span></span>
+    </div>
+</div>
+
+<!-- Insight and Why boxes -->
+<div class="why-box">
+    <strong>Why does this work?</strong> Each algorithm captures one piece of the target function. The residuals contain everything the current model hasn't explained yet. This is the same core idea behind <span class="highlight">boosting</span>: iteratively fit weak learners to residuals of the combined model so far.
+</div>
+
+<div class="insight-box">
+    <strong>Key Insight:</strong> When features are orthogonal (symmetric x-range like -5 to 5), the individual recovered coefficients exactly match the true coefficients. When features are correlated (asymmetric x-range like 0 to 10), the individual coefficients a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub> may differ from the true a, b, c &mdash; but the <span class="highlight">combined prediction a<sub>1</sub>x&sup2; + a<sub>2</sub>x + a<sub>3</sub></span> remains perfectly accurate. The function is recovered exactly; only the attribution to each basis shifts.
+</div>
+
+<script>
+// ========== State ==========
+let state = {
+    a: 2, b: 3, c: 7,
+    xmin: -5, xmax: 5, n: 30,
+    xs: [], ys: [],
+    a1: 0, a2: 0, a3: 0,
+    resid1: [], resid2: [], resid3: [],
+    animStep: -1 // -1 = show all, 0..3 = animating
+};
+
+// ========== Helpers ==========
+function fmt(v, d) { d = d || 4; return Number(v).toFixed(d); }
+function fmtShort(v) { return Number(v).toFixed(2); }
+
+function linspace(a, b, n) {
+    const arr = [];
+    for (let i = 0; i < n; i++) arr.push(a + (b - a) * i / (n - 1));
+    return arr;
+}
+
+function sum(arr) { return arr.reduce((s, v) => s + v, 0); }
+function mean(arr) { return sum(arr) / arr.length; }
+
+// ========== Data Generation ==========
+function generateData() {
+    const { a, b, c, xmin, xmax, n } = state;
+    state.xs = linspace(xmin, xmax, n);
+    state.ys = state.xs.map(x => a * x * x + b * x + c);
+}
+
+// ========== Fitting ==========
+function fitAll() {
+    const { xs, ys } = state;
+    const n = xs.length;
+
+    // Step 1: A1 fits y = a1 * x^2
+    let sumX2Y = 0, sumX4 = 0;
+    for (let i = 0; i < n; i++) {
+        const x2 = xs[i] * xs[i];
+        sumX2Y += x2 * ys[i];
+        sumX4 += x2 * x2;
+    }
+    state.a1 = sumX4 !== 0 ? sumX2Y / sumX4 : 0;
+
+    // Residuals after A1
+    state.resid1 = ys.map((y, i) => y - state.a1 * xs[i] * xs[i]);
+
+    // Step 2: A2 fits y = a2 * x to resid1
+    let sumXR = 0, sumX2 = 0;
+    for (let i = 0; i < n; i++) {
+        sumXR += xs[i] * state.resid1[i];
+        sumX2 += xs[i] * xs[i];
+    }
+    state.a2 = sumX2 !== 0 ? sumXR / sumX2 : 0;
+
+    // Residuals after A2
+    state.resid2 = state.resid1.map((r, i) => r - state.a2 * xs[i]);
+
+    // Step 3: A3 fits y = a3 (constant) to resid2
+    state.a3 = mean(state.resid2);
+
+    // Final residuals
+    state.resid3 = state.resid2.map(r => r - state.a3);
+}
+
+// ========== Canvas Drawing ==========
+function getCanvasDims(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    return { ctx, w: rect.width, h: rect.height };
+}
+
+const PAD = { top: 20, right: 20, bottom: 35, left: 55 };
+
+function computeRange(vals, pad) {
+    pad = pad || 0.08;
+    let mn = Math.min(...vals);
+    let mx = Math.max(...vals);
+    if (mn === mx) { mn -= 1; mx += 1; }
+    const margin = (mx - mn) * pad;
+    return [mn - margin, mx + margin];
+}
+
+function mapX(x, xRange, w) {
+    return PAD.left + (x - xRange[0]) / (xRange[1] - xRange[0]) * (w - PAD.left - PAD.right);
+}
+
+function mapY(y, yRange, h) {
+    return PAD.top + (1 - (y - yRange[0]) / (yRange[1] - yRange[0])) * (h - PAD.top - PAD.bottom);
+}
+
+function drawAxes(ctx, w, h, xRange, yRange) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+
+    // Grid lines
+    const xTicks = 6, yTicks = 5;
+    ctx.font = '11px Consolas, monospace';
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.textAlign = 'center';
+
+    for (let i = 0; i <= xTicks; i++) {
+        const val = xRange[0] + (xRange[1] - xRange[0]) * i / xTicks;
+        const px = mapX(val, xRange, w);
+        ctx.beginPath();
+        ctx.moveTo(px, PAD.top);
+        ctx.lineTo(px, h - PAD.bottom);
+        ctx.stroke();
+        ctx.fillText(fmtShort(val), px, h - PAD.bottom + 14);
+    }
+
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= yTicks; i++) {
+        const val = yRange[0] + (yRange[1] - yRange[0]) * i / yTicks;
+        const py = mapY(val, yRange, h);
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, py);
+        ctx.lineTo(w - PAD.right, py);
+        ctx.stroke();
+        ctx.fillText(fmtShort(val), PAD.left - 6, py + 4);
+    }
+
+    // Zero lines
+    if (yRange[0] <= 0 && yRange[1] >= 0) {
+        const zy = mapY(0, yRange, h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, zy);
+        ctx.lineTo(w - PAD.right, zy);
+        ctx.stroke();
+    }
+    if (xRange[0] <= 0 && xRange[1] >= 0) {
+        const zx = mapX(0, xRange, w);
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(zx, PAD.top);
+        ctx.lineTo(zx, h - PAD.bottom);
+        ctx.stroke();
+    }
+}
+
+function drawDots(ctx, xs, ys, xRange, yRange, w, h, color, radius) {
+    color = color || '#4fc3f7';
+    radius = radius || 4;
+    ctx.fillStyle = color;
+    for (let i = 0; i < xs.length; i++) {
+        const px = mapX(xs[i], xRange, w);
+        const py = mapY(ys[i], yRange, h);
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, 2 * Math.PI);
+        ctx.fill();
+    }
+}
+
+function drawCurve(ctx, xRange, yRange, w, h, fn, color, lineWidth) {
+    color = color || '#ff9800';
+    lineWidth = lineWidth || 2.5;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    const steps = 200;
+    for (let i = 0; i <= steps; i++) {
+        const x = xRange[0] + (xRange[1] - xRange[0]) * i / steps;
+        const y = fn(x);
+        const px = mapX(x, xRange, w);
+        const py = mapY(y, yRange, h);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+}
+
+function drawLegend(ctx, w, items) {
+    const x0 = PAD.left + 8;
+    let y0 = PAD.top + 8;
+    ctx.font = '12px Segoe UI, system-ui, sans-serif';
+    for (const item of items) {
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        if (item.type === 'dot') {
+            ctx.arc(x0 + 5, y0 + 5, 4, 0, 2 * Math.PI);
+            ctx.fill();
+        } else {
+            ctx.fillRect(x0, y0 + 2, 14, 3);
+        }
+        ctx.fillStyle = '#ccc';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.label, x0 + 20, y0 + 10);
+        y0 += 18;
+    }
+}
+
+// ========== Chart Renderers ==========
+function renderOriginal() {
+    const canvas = document.getElementById('canvas-original');
+    const { ctx, w, h } = getCanvasDims(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const allYs = [...state.ys];
+    // Also include curve values for range
+    const curveSamples = linspace(state.xmin, state.xmax, 200).map(x => state.a*x*x + state.b*x + state.c);
+    const xRange = [state.xmin, state.xmax];
+    const yRange = computeRange([...allYs, ...curveSamples]);
+
+    drawAxes(ctx, w, h, xRange, yRange);
+    drawCurve(ctx, xRange, yRange, w, h, x => state.a*x*x + state.b*x + state.c, '#4caf50', 2);
+    drawDots(ctx, state.xs, state.ys, xRange, yRange, w, h, '#4fc3f7', 4.5);
+    drawLegend(ctx, w, [
+        { color: '#4fc3f7', type: 'dot', label: 'Data points' },
+        { color: '#4caf50', type: 'line', label: 'True function' }
+    ]);
+}
+
+function renderStep1() {
+    const { xs, ys, a1, resid1 } = state;
+    const xRange = [state.xmin, state.xmax];
+
+    // Fit chart
+    const c1 = document.getElementById('canvas-step1-fit');
+    const d1 = getCanvasDims(c1);
+    d1.ctx.clearRect(0, 0, d1.w, d1.h);
+
+    const fitVals = xs.map(x => a1 * x * x);
+    const yRange1 = computeRange([...ys, ...fitVals]);
+
+    drawAxes(d1.ctx, d1.w, d1.h, xRange, yRange1);
+    drawDots(d1.ctx, xs, ys, xRange, yRange1, d1.w, d1.h, '#4fc3f7', 4);
+    drawCurve(d1.ctx, xRange, yRange1, d1.w, d1.h, x => a1 * x * x, '#ff9800', 2.5);
+    drawLegend(d1.ctx, d1.w, [
+        { color: '#4fc3f7', type: 'dot', label: 'Original data' },
+        { color: '#ff9800', type: 'line', label: 'A1: a\u2081x\u00B2' }
+    ]);
+
+    // Residual chart
+    const c2 = document.getElementById('canvas-step1-resid');
+    const d2 = getCanvasDims(c2);
+    d2.ctx.clearRect(0, 0, d2.w, d2.h);
+
+    const yRange2 = computeRange(resid1);
+
+    drawAxes(d2.ctx, d2.w, d2.h, xRange, yRange2);
+    drawDots(d2.ctx, xs, resid1, xRange, yRange2, d2.w, d2.h, '#ce93d8', 4);
+    drawLegend(d2.ctx, d2.w, [
+        { color: '#ce93d8', type: 'dot', label: 'Residuals r\u2081 = y - a\u2081x\u00B2' }
+    ]);
+
+    // Update text
+    document.getElementById('a1-val').textContent = fmt(a1);
+    document.getElementById('a1-true').textContent = fmt(state.a);
+    document.getElementById('a1-formula').textContent = fmt(a1);
+}
+
+function renderStep2() {
+    const { xs, resid1, a2, resid2 } = state;
+    const xRange = [state.xmin, state.xmax];
+
+    // Fit chart
+    const c1 = document.getElementById('canvas-step2-fit');
+    const d1 = getCanvasDims(c1);
+    d1.ctx.clearRect(0, 0, d1.w, d1.h);
+
+    const fitVals = xs.map(x => a2 * x);
+    const yRange1 = computeRange([...resid1, ...fitVals]);
+
+    drawAxes(d1.ctx, d1.w, d1.h, xRange, yRange1);
+    drawDots(d1.ctx, xs, resid1, xRange, yRange1, d1.w, d1.h, '#ce93d8', 4);
+    drawCurve(d1.ctx, xRange, yRange1, d1.w, d1.h, x => a2 * x, '#ff9800', 2.5);
+    drawLegend(d1.ctx, d1.w, [
+        { color: '#ce93d8', type: 'dot', label: 'Residuals r\u2081' },
+        { color: '#ff9800', type: 'line', label: 'A2: a\u2082x' }
+    ]);
+
+    // Residual chart
+    const c2 = document.getElementById('canvas-step2-resid');
+    const d2 = getCanvasDims(c2);
+    d2.ctx.clearRect(0, 0, d2.w, d2.h);
+
+    const yRange2 = computeRange(resid2);
+
+    drawAxes(d2.ctx, d2.w, d2.h, xRange, yRange2);
+    drawDots(d2.ctx, xs, resid2, xRange, yRange2, d2.w, d2.h, '#ffab91', 4);
+    drawLegend(d2.ctx, d2.w, [
+        { color: '#ffab91', type: 'dot', label: 'Residuals r\u2082 = r\u2081 - a\u2082x' }
+    ]);
+
+    document.getElementById('a2-val').textContent = fmt(a2);
+    document.getElementById('a2-true').textContent = fmt(state.b);
+    document.getElementById('a2-formula').textContent = fmt(a2);
+}
+
+function renderStep3() {
+    const { xs, resid2, a3, resid3 } = state;
+    const xRange = [state.xmin, state.xmax];
+
+    // Fit chart
+    const c1 = document.getElementById('canvas-step3-fit');
+    const d1 = getCanvasDims(c1);
+    d1.ctx.clearRect(0, 0, d1.w, d1.h);
+
+    const yRange1 = computeRange([...resid2, a3]);
+
+    drawAxes(d1.ctx, d1.w, d1.h, xRange, yRange1);
+    drawDots(d1.ctx, xs, resid2, xRange, yRange1, d1.w, d1.h, '#ffab91', 4);
+    drawCurve(d1.ctx, xRange, yRange1, d1.w, d1.h, () => a3, '#ff9800', 2.5);
+    drawLegend(d1.ctx, d1.w, [
+        { color: '#ffab91', type: 'dot', label: 'Residuals r\u2082' },
+        { color: '#ff9800', type: 'line', label: 'A3: a\u2083 (constant)' }
+    ]);
+
+    // Final residual chart
+    const c2 = document.getElementById('canvas-step3-resid');
+    const d2 = getCanvasDims(c2);
+    d2.ctx.clearRect(0, 0, d2.w, d2.h);
+
+    const yRange2 = computeRange(resid3);
+
+    drawAxes(d2.ctx, d2.w, d2.h, xRange, yRange2);
+    drawDots(d2.ctx, xs, resid3, xRange, yRange2, d2.w, d2.h, '#81c784', 4);
+
+    // Draw zero line prominently
+    if (yRange2[0] <= 0 && yRange2[1] >= 0) {
+        const zy = mapY(0, yRange2, d2.h);
+        d2.ctx.strokeStyle = '#4caf50';
+        d2.ctx.lineWidth = 2;
+        d2.ctx.setLineDash([6, 4]);
+        d2.ctx.beginPath();
+        d2.ctx.moveTo(PAD.left, zy);
+        d2.ctx.lineTo(d2.w - PAD.right, zy);
+        d2.ctx.stroke();
+        d2.ctx.setLineDash([]);
+    }
+
+    drawLegend(d2.ctx, d2.w, [
+        { color: '#81c784', type: 'dot', label: 'Final residuals r\u2083' }
+    ]);
+
+    document.getElementById('a3-val').textContent = fmt(a3);
+    document.getElementById('a3-true').textContent = fmt(state.c);
+    document.getElementById('a3-formula').textContent = fmt(a3);
+}
+
+function renderFinal() {
+    const { xs, ys, a1, a2, a3 } = state;
+    const xRange = [state.xmin, state.xmax];
+
+    const canvas = document.getElementById('canvas-final');
+    const { ctx, w, h } = getCanvasDims(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const combined = x => a1*x*x + a2*x + a3;
+    const trueFn = x => state.a*x*x + state.b*x + state.c;
+    const combVals = xs.map(combined);
+    const trueVals = xs.map(trueFn);
+    const yRange = computeRange([...ys, ...combVals, ...trueVals]);
+
+    drawAxes(ctx, w, h, xRange, yRange);
+    drawDots(ctx, xs, ys, xRange, yRange, w, h, 'rgba(79,195,247,0.4)', 5);
+
+    // True function
+    drawCurve(ctx, xRange, yRange, w, h, trueFn, '#4caf50', 2);
+
+    // Combined model (dashed)
+    ctx.strokeStyle = '#ff9800';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    const steps = 200;
+    for (let i = 0; i <= steps; i++) {
+        const x = xRange[0] + (xRange[1] - xRange[0]) * i / steps;
+        const y = combined(x);
+        const px = mapX(x, xRange, w);
+        const py = mapY(y, yRange, h);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawLegend(ctx, w, [
+        { color: '#4fc3f7', type: 'dot', label: 'Data' },
+        { color: '#4caf50', type: 'line', label: 'True: ax\u00B2 + bx + c' },
+        { color: '#ff9800', type: 'line', label: 'Combined: a\u2081x\u00B2 + a\u2082x + a\u2083' }
+    ]);
+
+    // Update formula
+    const sign2 = a2 >= 0 ? '+' : '-';
+    const sign3 = a3 >= 0 ? '+' : '-';
+    document.getElementById('formula-combined').innerHTML =
+        `Combined: <span class="highlight">${fmt(a1)}</span>&middot;x&sup2; ${sign2} <span class="highlight">${fmt(Math.abs(a2))}</span>&middot;x ${sign3} <span class="highlight">${fmt(Math.abs(a3))}</span>`;
+
+    // Table
+    document.getElementById('tbl-a-true').textContent = fmt(state.a);
+    document.getElementById('tbl-b-true').textContent = fmt(state.b);
+    document.getElementById('tbl-c-true').textContent = fmt(state.c);
+    document.getElementById('tbl-a-rec').textContent = fmt(a1);
+    document.getElementById('tbl-b-rec').textContent = fmt(a2);
+    document.getElementById('tbl-c-rec').textContent = fmt(a3);
+
+    const errA = Math.abs(a1 - state.a);
+    const errB = Math.abs(a2 - state.b);
+    const errC = Math.abs(a3 - state.c);
+    document.getElementById('tbl-a-err').textContent = fmt(errA, 6);
+    document.getElementById('tbl-b-err').textContent = fmt(errB, 6);
+    document.getElementById('tbl-c-err').textContent = fmt(errC, 6);
+
+    // Color errors
+    const threshold = 0.01;
+    document.getElementById('tbl-a-err').style.color = errA < threshold ? '#4caf50' : '#ff9800';
+    document.getElementById('tbl-b-err').style.color = errB < threshold ? '#4caf50' : '#ff9800';
+    document.getElementById('tbl-c-err').style.color = errC < threshold ? '#4caf50' : '#ff9800';
+
+    // Max prediction error
+    let maxErr = 0;
+    let mse = 0;
+    for (let i = 0; i < xs.length; i++) {
+        const predErr = Math.abs(combined(xs[i]) - ys[i]);
+        maxErr = Math.max(maxErr, predErr);
+        mse += predErr * predErr;
+    }
+    mse /= xs.length;
+
+    document.getElementById('max-error').textContent = maxErr.toExponential(4);
+    document.getElementById('mse-error').textContent = mse.toExponential(4);
+
+    // Symmetry indicator
+    const symmetric = Math.abs(state.xmin + state.xmax) < 0.01;
+    const indEl = document.getElementById('symmetry-indicator');
+    if (symmetric) {
+        indEl.innerHTML = '<span style="color:#4caf50;">&#10004; Symmetric x-range &rarr; features orthogonal</span>';
+    } else {
+        indEl.innerHTML = '<span style="color:#ff9800;">&#9888; Asymmetric x-range &rarr; features correlated</span>';
+    }
+}
+
+// ========== Update true function label ==========
+function updateFormulaLabel() {
+    const { a, b, c } = state;
+    const signB = b >= 0 ? '+' : '-';
+    const signC = c >= 0 ? '+' : '-';
+    document.getElementById('formula-true').innerHTML =
+        `y = ${fmtShort(a)}x&sup2; ${signB} ${fmtShort(Math.abs(b))}x ${signC} ${fmtShort(Math.abs(c))}`;
+}
+
+// ========== Main Update ==========
+function updateAll() {
+    readSliders();
+    generateData();
+    fitAll();
+    updateFormulaLabel();
+    renderOriginal();
+
+    // Show all steps if not animating
+    if (state.animStep === -1) {
+        showStep('step1', true);
+        showStep('step2', true);
+        showStep('step3', true);
+        showStep('step-final', true);
+    }
+
+    renderStep1();
+    renderStep2();
+    renderStep3();
+    renderFinal();
+}
+
+function readSliders() {
+    state.a = parseFloat(document.getElementById('slider-a').value);
+    state.b = parseFloat(document.getElementById('slider-b').value);
+    state.c = parseFloat(document.getElementById('slider-c').value);
+    state.xmin = parseFloat(document.getElementById('slider-xmin').value);
+    state.xmax = parseFloat(document.getElementById('slider-xmax').value);
+    state.n = parseInt(document.getElementById('slider-n').value);
+
+    document.getElementById('val-a').textContent = fmtShort(state.a);
+    document.getElementById('val-b').textContent = fmtShort(state.b);
+    document.getElementById('val-c').textContent = fmtShort(state.c);
+    document.getElementById('val-xmin').textContent = fmtShort(state.xmin);
+    document.getElementById('val-xmax').textContent = fmtShort(state.xmax);
+    document.getElementById('val-n').textContent = state.n;
+}
+
+// ========== Step Visibility ==========
+function showStep(id, visible) {
+    const el = document.getElementById(id);
+    if (visible) {
+        el.classList.remove('hidden');
+        el.classList.add('visible');
+    } else {
+        el.classList.remove('visible');
+        el.classList.add('hidden');
+    }
+}
+
+// ========== Animation ==========
+let animTimer = null;
+
+function startAnimation() {
+    // Stop any running animation
+    if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+
+    readSliders();
+    generateData();
+    fitAll();
+    updateFormulaLabel();
+    renderOriginal();
+
+    // Hide all steps
+    showStep('step1', false);
+    showStep('step2', false);
+    showStep('step3', false);
+    showStep('step-final', false);
+
+    state.animStep = 0;
+
+    // Disable buttons during animation
+    document.getElementById('btn-animate').disabled = true;
+    document.getElementById('btn-animate').textContent = 'Animating...';
+
+    animTimer = setTimeout(() => {
+        showStep('step1', true);
+        renderStep1();
+        animTimer = setTimeout(() => {
+            showStep('step2', true);
+            renderStep2();
+            animTimer = setTimeout(() => {
+                showStep('step3', true);
+                renderStep3();
+                animTimer = setTimeout(() => {
+                    showStep('step-final', true);
+                    renderFinal();
+                    state.animStep = -1;
+                    document.getElementById('btn-animate').disabled = false;
+                    document.getElementById('btn-animate').textContent = 'Play Animation';
+                    animTimer = null;
+                }, 1200);
+            }, 1200);
+        }, 1200);
+    }, 800);
+}
+
+function resetDefaults() {
+    document.getElementById('slider-a').value = 2;
+    document.getElementById('slider-b').value = 3;
+    document.getElementById('slider-c').value = 7;
+    document.getElementById('slider-xmin').value = -5;
+    document.getElementById('slider-xmax').value = 5;
+    document.getElementById('slider-n').value = 30;
+    state.animStep = -1;
+    if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+    document.getElementById('btn-animate').disabled = false;
+    document.getElementById('btn-animate').textContent = 'Play Animation';
+    updateAll();
+}
+
+// ========== Slider Listeners ==========
+['slider-a', 'slider-b', 'slider-c', 'slider-xmin', 'slider-xmax', 'slider-n'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+        state.animStep = -1;
+        updateAll();
+    });
+});
+
+// ========== Resize Handler ==========
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        renderOriginal();
+        if (!document.getElementById('step1').classList.contains('hidden')) renderStep1();
+        if (!document.getElementById('step2').classList.contains('hidden')) renderStep2();
+        if (!document.getElementById('step3').classList.contains('hidden')) renderStep3();
+        if (!document.getElementById('step-final').classList.contains('hidden')) renderFinal();
+    }, 150);
+});
+
+// ========== Init ==========
+updateAll();
+</script>
+</body>
+</html>

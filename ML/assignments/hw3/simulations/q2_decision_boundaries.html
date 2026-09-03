@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q2 - Decision Tree Boundaries</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    color: #4fc3f7;
+    font-weight: 600;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.9rem;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .layout {
+    display: flex;
+    gap: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .left-col {
+    flex: 1 1 620px;
+    min-width: 0;
+  }
+
+  .right-col {
+    flex: 0 0 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    background: #0d1117;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    font-family: inherit;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(79,195,247,0.35);
+  }
+
+  button:active { transform: scale(0.97); }
+
+  button.active {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+  }
+
+  button.secondary {
+    background: rgba(255,255,255,0.1);
+    color: #e0e0e0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  button.secondary:hover {
+    background: rgba(255,255,255,0.18);
+    box-shadow: none;
+  }
+
+  button.secondary.active {
+    background: rgba(255,152,0,0.2);
+    border-color: #ff9800;
+    color: #ff9800;
+  }
+
+  .insight-box {
+    background: rgba(79,195,247,0.08);
+    border-left: 3px solid #4fc3f7;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .insight-box strong {
+    color: #4fc3f7;
+  }
+
+  .tree-display {
+    font-family: 'Consolas', monospace;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    white-space: pre;
+    overflow-x: auto;
+    padding: 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    color: #b0bec5;
+  }
+
+  .tree-display .highlight {
+    color: #ff9800;
+    font-weight: bold;
+  }
+
+  .region-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .region-item {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+    border: 2px solid transparent;
+  }
+
+  .region-item:hover {
+    transform: scale(1.04);
+  }
+
+  .region-item.selected {
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255,255,255,0.3);
+  }
+
+  .step-indicator {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: background 0.2s;
+  }
+
+  .step-dot.active {
+    background: #4fc3f7;
+    box-shadow: 0 0 8px rgba(79,195,247,0.5);
+  }
+
+  .step-dot.done {
+    background: #4caf50;
+  }
+
+  .step-label {
+    font-size: 0.85rem;
+    color: #aaa;
+  }
+
+  .path-display {
+    font-family: 'Consolas', monospace;
+    font-size: 0.88rem;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    margin-top: 8px;
+    min-height: 40px;
+  }
+
+  .path-display .cond {
+    color: #ff9800;
+  }
+
+  .path-display .result {
+    color: #4caf50;
+    font-weight: bold;
+  }
+
+  @media (max-width: 1050px) {
+    .layout { flex-direction: column; }
+    .right-col { flex: 1 1 auto; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Decision Tree Boundaries</h1>
+<p class="subtitle">Q2 — Visualizing how a tree partitions 2D feature space</p>
+
+<div class="layout">
+  <div class="left-col">
+    <div class="panel">
+      <h3 style="margin-bottom: 8px;">Feature Space (f₁ × f₂)</h3>
+      <canvas id="canvas" width="700" height="560"></canvas>
+      <div class="controls-row">
+        <button id="btnAnimate" onclick="startAnimation()">▶ Build Step by Step</button>
+        <button id="btnShowAll" onclick="showAll()">Show All Regions</button>
+        <button id="btnReset" class="secondary" onclick="resetView()">Reset</button>
+        <button id="btnToggleTree" class="secondary" onclick="toggleTree()">Tree B</button>
+        <span class="step-label" id="stepLabel"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:8px;">Current Path</h3>
+      <div class="path-display" id="pathDisplay">Click a region or use "Build Step by Step" to trace the tree.</div>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="panel">
+      <h3 style="margin-bottom:8px;" id="treeTitle">Tree A (Original)</h3>
+      <div class="tree-display" id="treeDisplay"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px;">Regions</h3>
+      <div class="region-list" id="regionList"></div>
+    </div>
+
+    <div class="panel insight-box">
+      <strong>Key Insight:</strong> Decision trees can only make axis-aligned splits — vertical or horizontal lines, never diagonal. Each split divides one dimension at a threshold. Tree A and Tree B look different structurally but define the <em>exact same</em> six rectangular regions.
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+// Plot area config
+const margin = { top: 30, right: 30, bottom: 50, left: 55 };
+const W = canvas.width - margin.left - margin.right;
+const H = canvas.height - margin.top - margin.bottom;
+
+const xMin = 0, xMax = 35;
+const yMin = 0, yMax = 30;
+
+function toCanvasX(v) { return margin.left + (v - xMin) / (xMax - xMin) * W; }
+function toCanvasY(v) { return margin.top + H - (v - yMin) / (yMax - yMin) * H; }
+
+const regionColors = {
+  A: { fill: 'rgba(239,83,80,0.25)',  border: '#ef5350', text: '#ef5350' },
+  B: { fill: 'rgba(79,195,247,0.25)', border: '#4fc3f7', text: '#4fc3f7' },
+  C: { fill: 'rgba(76,175,80,0.25)',  border: '#4caf50', text: '#4caf50' },
+  D: { fill: 'rgba(255,152,0,0.25)',  border: '#ff9800', text: '#ff9800' },
+  E: { fill: 'rgba(171,71,188,0.25)', border: '#ab47bc', text: '#ab47bc' },
+  F: { fill: 'rgba(255,235,59,0.25)', border: '#ffeb3b', text: '#ffeb3b' },
+};
+
+const regions = {
+  A: { x1: 0, x2: 10, y1: 0, y2: 15, label: 'A', desc: 'f₁ < 10 ∧ f₂ < 15' },
+  B: { x1: 10, x2: 25, y1: 0, y2: 15, label: 'B', desc: '10 ≤ f₁ < 25 ∧ f₂ < 15' },
+  C: { x1: 0, x2: 5, y1: 15, y2: 30, label: 'C', desc: 'f₁ < 5 ∧ f₂ ≥ 15' },
+  D: { x1: 5, x2: 25, y1: 15, y2: 30, label: 'D', desc: '5 ≤ f₁ < 25 ∧ f₂ ≥ 15' },
+  E: { x1: 25, x2: 35, y1: 0, y2: 15, label: 'E', desc: 'f₁ ≥ 25 ∧ f₂ < 15' },
+  F: { x1: 25, x2: 35, y1: 15, y2: 30, label: 'F', desc: 'f₁ ≥ 25 ∧ f₂ ≥ 15' },
+};
+
+// Tree A splits (step by step)
+const treeA_steps = [
+  { type: 'vsplit', x: 25, y1: 0, y2: 30, label: 'f₁ < 25', desc: 'Root: split on f₁ = 25' },
+  { type: 'hsplit', y: 15, x1: 0, x2: 25, label: 'f₂ < 15 (left)', desc: 'Left child: split on f₂ = 15' },
+  { type: 'hsplit', y: 15, x1: 25, x2: 35, label: 'f₂ < 15 (right)', desc: 'Right child: split on f₂ = 15' },
+  { type: 'vsplit', x: 10, y1: 0, y2: 15, label: 'f₁ < 10', desc: 'Split left-left on f₁ = 10 → A, B' },
+  { type: 'vsplit', x: 5, y1: 15, y2: 30, label: 'f₁ < 5', desc: 'Split left-right on f₁ = 5 → C, D' },
+];
+
+// Tree B splits (step by step)
+const treeB_steps = [
+  { type: 'hsplit', y: 15, x1: 0, x2: 35, label: 'f₂ < 15', desc: 'Root: split on f₂ = 15' },
+  { type: 'vsplit', x: 10, y1: 0, y2: 15, label: 'f₁ < 10 (bottom)', desc: 'Bottom child: split on f₁ = 10' },
+  { type: 'vsplit', x: 5, y1: 15, y2: 30, label: 'f₁ < 5 (top)', desc: 'Top child: split on f₁ = 5' },
+  { type: 'vsplit', x: 25, y1: 0, y2: 15, label: 'f₁ < 25 (bottom-right)', desc: 'Split bottom-right on f₁ = 25 → B, E' },
+  { type: 'vsplit', x: 25, y1: 15, y2: 30, label: 'f₁ < 25 (top-right)', desc: 'Split top-right on f₁ = 25 → D, F' },
+];
+
+const treeA_ascii = `         f₁ < 25
+        ╱       ╲
+     yes         no
+      │           │
+   f₂ < 15    f₂ < 15
+   ╱     ╲     ╱     ╲
+ yes    no   yes    no
+  │      │    │      │
+f₁<10  f₁<5  E      F
+╱  ╲   ╱  ╲
+A    B  C    D`;
+
+const treeB_ascii = `         f₂ < 15
+        ╱       ╲
+     yes         no
+      │           │
+   f₁ < 10    f₁ < 5
+   ╱     ╲     ╱     ╲
+ yes    no   yes    no
+  │      │    │      │
+  A   f₁<25   C   f₁<25
+      ╱  ╲       ╱  ╲
+      B    E      D    F`;
+
+let useTreeB = false;
+let currentStep = -1;
+let visibleSplits = [];
+let highlightedRegion = null;
+let showAllRegions = false;
+let animating = false;
+
+function init() {
+  buildRegionList();
+  updateTreeDisplay();
+  draw();
+}
+
+function buildRegionList() {
+  const list = document.getElementById('regionList');
+  list.innerHTML = '';
+  for (const [key, r] of Object.entries(regions)) {
+    const c = regionColors[key];
+    const div = document.createElement('div');
+    div.className = 'region-item';
+    div.style.background = c.fill;
+    div.style.color = c.text;
+    div.innerHTML = `<div style="font-size:1.1rem;">${key}</div><div style="font-size:0.75rem;font-weight:400;opacity:0.85;">${r.desc}</div>`;
+    div.addEventListener('click', () => selectRegion(key));
+    div.id = 'region-' + key;
+    list.appendChild(div);
+  }
+}
+
+function selectRegion(key) {
+  highlightedRegion = highlightedRegion === key ? null : key;
+  showAllRegions = false;
+  document.querySelectorAll('.region-item').forEach(el => el.classList.remove('selected'));
+  if (highlightedRegion) {
+    document.getElementById('region-' + key).classList.add('selected');
+    showRegionPath(key);
+  } else {
+    document.getElementById('pathDisplay').textContent = 'Click a region or use "Build Step by Step" to trace the tree.';
+  }
+  draw();
+}
+
+function showRegionPath(key) {
+  const paths = useTreeB ? pathsB : pathsA;
+  document.getElementById('pathDisplay').innerHTML = paths[key];
+}
+
+const pathsA = {
+  A: '<span class="cond">f₁ < 25? → yes</span>  →  <span class="cond">f₂ < 15? → yes</span>  →  <span class="cond">f₁ < 10? → yes</span>  →  <span class="result">A</span>',
+  B: '<span class="cond">f₁ < 25? → yes</span>  →  <span class="cond">f₂ < 15? → yes</span>  →  <span class="cond">f₁ < 10? → no</span>  →  <span class="result">B</span>',
+  C: '<span class="cond">f₁ < 25? → yes</span>  →  <span class="cond">f₂ < 15? → no</span>  →  <span class="cond">f₁ < 5? → yes</span>  →  <span class="result">C</span>',
+  D: '<span class="cond">f₁ < 25? → yes</span>  →  <span class="cond">f₂ < 15? → no</span>  →  <span class="cond">f₁ < 5? → no</span>  →  <span class="result">D</span>',
+  E: '<span class="cond">f₁ < 25? → no</span>  →  <span class="cond">f₂ < 15? → yes</span>  →  <span class="result">E</span>',
+  F: '<span class="cond">f₁ < 25? → no</span>  →  <span class="cond">f₂ < 15? → no</span>  →  <span class="result">F</span>',
+};
+
+const pathsB = {
+  A: '<span class="cond">f₂ < 15? → yes</span>  →  <span class="cond">f₁ < 10? → yes</span>  →  <span class="result">A</span>',
+  B: '<span class="cond">f₂ < 15? → yes</span>  →  <span class="cond">f₁ < 10? → no</span>  →  <span class="cond">f₁ < 25? → yes</span>  →  <span class="result">B</span>',
+  C: '<span class="cond">f₂ < 15? → no</span>  →  <span class="cond">f₁ < 5? → yes</span>  →  <span class="result">C</span>',
+  D: '<span class="cond">f₂ < 15? → no</span>  →  <span class="cond">f₁ < 5? → no</span>  →  <span class="cond">f₁ < 25? → yes</span>  →  <span class="result">D</span>',
+  E: '<span class="cond">f₂ < 15? → yes</span>  →  <span class="cond">f₁ < 10? → no</span>  →  <span class="cond">f₁ < 25? → no</span>  →  <span class="result">E</span>',
+  F: '<span class="cond">f₂ < 15? → no</span>  →  <span class="cond">f₁ < 5? → no</span>  →  <span class="cond">f₁ < 25? → no</span>  →  <span class="result">F</span>',
+};
+
+function updateTreeDisplay() {
+  document.getElementById('treeTitle').textContent = useTreeB ? 'Tree B (Alternative)' : 'Tree A (Original)';
+  document.getElementById('treeDisplay').textContent = useTreeB ? treeB_ascii : treeA_ascii;
+  const btn = document.getElementById('btnToggleTree');
+  btn.textContent = useTreeB ? 'Tree A' : 'Tree B';
+  if (useTreeB) btn.classList.add('active'); else btn.classList.remove('active');
+}
+
+function toggleTree() {
+  useTreeB = !useTreeB;
+  currentStep = -1;
+  visibleSplits = [];
+  highlightedRegion = null;
+  showAllRegions = false;
+  animating = false;
+  document.querySelectorAll('.region-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pathDisplay').textContent = 'Switched to ' + (useTreeB ? 'Tree B' : 'Tree A') + '. Click a region or animate.';
+  document.getElementById('stepLabel').textContent = '';
+  updateTreeDisplay();
+  draw();
+}
+
+function resetView() {
+  currentStep = -1;
+  visibleSplits = [];
+  highlightedRegion = null;
+  showAllRegions = false;
+  animating = false;
+  document.querySelectorAll('.region-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pathDisplay').textContent = 'Click a region or use "Build Step by Step" to trace the tree.';
+  document.getElementById('stepLabel').textContent = '';
+  draw();
+}
+
+function showAll() {
+  showAllRegions = true;
+  highlightedRegion = null;
+  currentStep = -1;
+  visibleSplits = [];
+  animating = false;
+  document.querySelectorAll('.region-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pathDisplay').innerHTML = 'All six regions shown. Click any region to highlight it.';
+  document.getElementById('stepLabel').textContent = '';
+  draw();
+}
+
+function startAnimation() {
+  if (animating) return;
+  showAllRegions = false;
+  highlightedRegion = null;
+  currentStep = -1;
+  visibleSplits = [];
+  animating = true;
+  document.querySelectorAll('.region-item').forEach(el => el.classList.remove('selected'));
+  nextStep();
+}
+
+function nextStep() {
+  const steps = useTreeB ? treeB_steps : treeA_steps;
+  currentStep++;
+  if (currentStep >= steps.length) {
+    showAllRegions = true;
+    animating = false;
+    document.getElementById('stepLabel').textContent = 'Done! All splits placed.';
+    document.getElementById('pathDisplay').innerHTML = 'All boundaries drawn — 6 regions formed.';
+    draw();
+    return;
+  }
+  visibleSplits.push(steps[currentStep]);
+  document.getElementById('stepLabel').textContent = `Step ${currentStep + 1}/${steps.length}: ${steps[currentStep].desc}`;
+  document.getElementById('pathDisplay').innerHTML = `<span class="cond">${steps[currentStep].desc}</span>`;
+  draw();
+  setTimeout(() => { if (animating) nextStep(); }, 1200);
+}
+
+// Mouse interaction: hover to see which region you're in
+canvas.addEventListener('mousemove', (e) => {
+  if (animating) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const cx = (e.clientX - rect.left) * scaleX;
+  const cy = (e.clientY - rect.top) * scaleY;
+
+  // Convert canvas coords to feature space
+  const f1 = xMin + (cx - margin.left) / W * (xMax - xMin);
+  const f2 = yMax - (cy - margin.top) / H * (yMax - yMin);
+
+  if (f1 < xMin || f1 > xMax || f2 < yMin || f2 > yMax) {
+    canvas.style.cursor = 'default';
+    return;
+  }
+  canvas.style.cursor = 'crosshair';
+});
+
+canvas.addEventListener('click', (e) => {
+  if (animating) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const cx = (e.clientX - rect.left) * scaleX;
+  const cy = (e.clientY - rect.top) * scaleY;
+  const f1 = xMin + (cx - margin.left) / W * (xMax - xMin);
+  const f2 = yMax - (cy - margin.top) / H * (yMax - yMin);
+
+  if (f1 < xMin || f1 > xMax || f2 < yMin || f2 > yMax) return;
+
+  // Find which region
+  for (const [key, r] of Object.entries(regions)) {
+    if (f1 >= r.x1 && f1 < r.x2 && f2 >= r.y1 && f2 < r.y2) {
+      selectRegion(key);
+      return;
+    }
+  }
+});
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawGrid();
+  drawAxes();
+
+  if (showAllRegions) {
+    drawAllRegions();
+    drawAllSplitLines();
+  } else if (highlightedRegion) {
+    drawSingleRegion(highlightedRegion);
+    drawAllSplitLines();
+  } else if (visibleSplits.length > 0) {
+    drawAnimatedSplits();
+  }
+}
+
+function drawGrid() {
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= xMax; x += 5) {
+    const cx = toCanvasX(x);
+    ctx.beginPath(); ctx.moveTo(cx, margin.top); ctx.lineTo(cx, margin.top + H); ctx.stroke();
+  }
+  for (let y = 0; y <= yMax; y += 5) {
+    const cy = toCanvasY(y);
+    ctx.beginPath(); ctx.moveTo(margin.left, cy); ctx.lineTo(margin.left + W, cy); ctx.stroke();
+  }
+}
+
+function drawAxes() {
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 1.5;
+  // x-axis
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top + H);
+  ctx.lineTo(margin.left + W, margin.top + H);
+  ctx.stroke();
+  // y-axis
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top);
+  ctx.lineTo(margin.left, margin.top + H);
+  ctx.stroke();
+
+  ctx.fillStyle = '#aaa';
+  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  for (let x = 0; x <= xMax; x += 5) {
+    ctx.fillText(x, toCanvasX(x), margin.top + H + 18);
+  }
+  ctx.fillText('f₁', margin.left + W / 2, canvas.height - 8);
+
+  ctx.textAlign = 'right';
+  for (let y = 0; y <= yMax; y += 5) {
+    ctx.fillText(y, margin.left - 8, toCanvasY(y) + 4);
+  }
+  ctx.save();
+  ctx.translate(14, margin.top + H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillText('f₂', 0, 0);
+  ctx.restore();
+}
+
+function drawAllRegions() {
+  for (const [key, r] of Object.entries(regions)) {
+    const c = regionColors[key];
+    const cx1 = toCanvasX(Math.max(r.x1, xMin));
+    const cx2 = toCanvasX(Math.min(r.x2, xMax));
+    const cy1 = toCanvasY(Math.min(r.y2, yMax));
+    const cy2 = toCanvasY(Math.max(r.y1, yMin));
+
+    ctx.fillStyle = highlightedRegion === key ? c.fill.replace('0.25', '0.45') : c.fill;
+    ctx.fillRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+
+    // Label
+    ctx.fillStyle = c.text;
+    ctx.font = 'bold 22px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(key, (cx1 + cx2) / 2, (cy1 + cy2) / 2 + 8);
+  }
+}
+
+function drawSingleRegion(key) {
+  // Draw dimmed other regions
+  for (const [k, r] of Object.entries(regions)) {
+    const cx1 = toCanvasX(Math.max(r.x1, xMin));
+    const cx2 = toCanvasX(Math.min(r.x2, xMax));
+    const cy1 = toCanvasY(Math.min(r.y2, yMax));
+    const cy2 = toCanvasY(Math.max(r.y1, yMin));
+
+    if (k === key) {
+      const c = regionColors[k];
+      ctx.fillStyle = c.fill.replace('0.25', '0.5');
+      ctx.fillRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+      ctx.fillStyle = c.text;
+      ctx.font = 'bold 28px Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(k, (cx1 + cx2) / 2, (cy1 + cy2) / 2 + 10);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      ctx.fillRect(cx1, cy1, cx2 - cx1, cy2 - cy1);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.font = '16px Segoe UI, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(k, (cx1 + cx2) / 2, (cy1 + cy2) / 2 + 6);
+    }
+  }
+}
+
+function drawAllSplitLines() {
+  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 2;
+
+  // f1 = 25, full height
+  ctx.strokeStyle = '#e0e0e0';
+  ctx.beginPath();
+  ctx.moveTo(toCanvasX(25), toCanvasY(0));
+  ctx.lineTo(toCanvasX(25), toCanvasY(30));
+  ctx.stroke();
+
+  // f2 = 15, full width
+  ctx.beginPath();
+  ctx.moveTo(toCanvasX(0), toCanvasY(15));
+  ctx.lineTo(toCanvasX(35), toCanvasY(15));
+  ctx.stroke();
+
+  // f1 = 10, below f2=15 only
+  ctx.strokeStyle = 'rgba(224,224,224,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(toCanvasX(10), toCanvasY(0));
+  ctx.lineTo(toCanvasX(10), toCanvasY(15));
+  ctx.stroke();
+
+  // f1 = 5, above f2=15 only
+  ctx.beginPath();
+  ctx.moveTo(toCanvasX(5), toCanvasY(15));
+  ctx.lineTo(toCanvasX(5), toCanvasY(30));
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+
+  // Labels on split lines
+  ctx.fillStyle = '#e0e0e0';
+  ctx.font = '11px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('f₁=25', toCanvasX(25), toCanvasY(30) - 4);
+  ctx.fillText('f₂=15', toCanvasX(35) - 22, toCanvasY(15) - 6);
+  ctx.fillText('f₁=10', toCanvasX(10), toCanvasY(0) + 14);
+  ctx.fillText('f₁=5', toCanvasX(5), toCanvasY(30) - 4);
+}
+
+function drawAnimatedSplits() {
+  ctx.setLineDash([6, 4]);
+
+  for (let i = 0; i < visibleSplits.length; i++) {
+    const s = visibleSplits[i];
+    const isLatest = i === visibleSplits.length - 1;
+    ctx.strokeStyle = isLatest ? '#ff9800' : 'rgba(224,224,224,0.5)';
+    ctx.lineWidth = isLatest ? 3 : 2;
+
+    if (s.type === 'vsplit') {
+      ctx.beginPath();
+      ctx.moveTo(toCanvasX(s.x), toCanvasY(s.y1));
+      ctx.lineTo(toCanvasX(s.x), toCanvasY(s.y2));
+      ctx.stroke();
+
+      ctx.fillStyle = isLatest ? '#ff9800' : 'rgba(224,224,224,0.5)';
+      ctx.font = (isLatest ? 'bold ' : '') + '11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`f₁=${s.x}`, toCanvasX(s.x), toCanvasY(s.y2) - 4);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(toCanvasX(s.x1), toCanvasY(s.y));
+      ctx.lineTo(toCanvasX(s.x2), toCanvasY(s.y));
+      ctx.stroke();
+
+      ctx.fillStyle = isLatest ? '#ff9800' : 'rgba(224,224,224,0.5)';
+      ctx.font = (isLatest ? 'bold ' : '') + '11px Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`f₂=${s.y}`, toCanvasX(s.x2) + 4, toCanvasY(s.y) + 4);
+    }
+  }
+
+  ctx.setLineDash([]);
+}
+
+init();
+</script>
+</body>
+</html>

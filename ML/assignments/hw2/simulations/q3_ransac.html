@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q3 - RANSAC on Three Parallel Line Streaks</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3 {
+    color: #4fc3f7;
+    font-weight: 600;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.9rem;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #aaa;
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .layout {
+    display: flex;
+    gap: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .left-col {
+    flex: 1 1 720px;
+    min-width: 0;
+  }
+
+  .right-col {
+    flex: 0 0 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+    background: #0d1117;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    font-family: inherit;
+  }
+
+  button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(79,195,247,0.35);
+  }
+
+  button:active { transform: scale(0.97); }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  button.secondary {
+    background: linear-gradient(135deg, #ff9800, #fb8c00);
+  }
+
+  button.secondary:hover {
+    box-shadow: 0 4px 16px rgba(255,152,0,0.35);
+  }
+
+  .toggle-btn {
+    position: relative;
+    padding-left: 42px;
+    background: rgba(255,255,255,0.08);
+    color: #e0e0e0;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .toggle-btn::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.2s;
+  }
+
+  .toggle-btn::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #888;
+    transition: left 0.2s, background 0.2s;
+  }
+
+  .toggle-btn.active::before { background: rgba(79,195,247,0.5); }
+  .toggle-btn.active::after { left: 22px; background: #4fc3f7; }
+  .toggle-btn:hover { box-shadow: none; transform: none; }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 200px;
+  }
+
+  .slider-group label {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    color: #bbb;
+  }
+
+  .slider-group input[type=range] {
+    flex: 1;
+    accent-color: #4fc3f7;
+    height: 6px;
+  }
+
+  .slider-val {
+    font-family: 'Consolas', monospace;
+    color: #ff9800;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .stat-value {
+    font-family: 'Consolas', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #4fc3f7;
+  }
+
+  .stat-card .stat-value.highlight { color: #ff9800; }
+  .stat-card .stat-value.success { color: #4caf50; }
+
+  .stat-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .trial-log {
+    font-family: 'Consolas', monospace;
+    font-size: 0.8rem;
+    max-height: 180px;
+    overflow-y: auto;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .trial-log::-webkit-scrollbar { width: 6px; }
+  .trial-log::-webkit-scrollbar-track { background: transparent; }
+  .trial-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+  .trial-log .trial-entry { padding: 2px 0; }
+  .trial-log .best { color: #4caf50; font-weight: 700; }
+  .trial-log .current { color: #4fc3f7; }
+
+  .insight-box {
+    border-left: 4px solid;
+    border-image: linear-gradient(180deg, #4fc3f7, #4caf50) 1;
+    padding: 14px 16px;
+    background: rgba(79,195,247,0.06);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.9rem;
+  }
+
+  .insight-box h3 { font-size: 0.95rem; margin-bottom: 6px; }
+
+  .why-box {
+    border-left: 4px solid #ff9800;
+    padding: 14px 16px;
+    background: rgba(255,152,0,0.06);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.9rem;
+  }
+
+  .why-box h3 { font-size: 0.95rem; margin-bottom: 6px; color: #ff9800; }
+
+  code, .mono {
+    font-family: 'Consolas', monospace;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 0.82rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4fc3f7, #4caf50);
+    border-radius: 2px;
+    transition: width 0.15s;
+  }
+
+  @media (max-width: 900px) {
+    .right-col { flex: 1 1 100%; }
+    .layout { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<h1>RANSAC on Three Parallel Line Streaks</h1>
+<p class="subtitle">Slope = 2 &nbsp;|&nbsp; Intercepts: 0, 10, 20 &nbsp;|&nbsp; noise_std = 1 &nbsp;|&nbsp; 100 points each (300 total)</p>
+
+<div class="layout">
+  <!-- LEFT COLUMN: Canvas + Controls -->
+  <div class="left-col">
+    <div class="panel">
+      <canvas id="mainCanvas" width="720" height="500"></canvas>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#666"></span> Data points</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ff5252"></span> OLS line</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#4fc3f7"></span> Inliers (trial)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ff9800"></span> Outliers (trial)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#4caf50"></span> RANSAC best fit</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ba68c8"></span> Sampled pair</div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnOls" class="toggle-btn" onclick="toggleOls()">Show OLS</button>
+        <div class="slider-group">
+          <label for="threshSlider">Residual threshold:</label>
+          <input type="range" id="threshSlider" min="0.5" max="15" step="0.1" value="3.0">
+          <span class="slider-val" id="threshVal">3.0</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnRansac" onclick="runRansac()">Run RANSAC</button>
+        <button id="btnReroll" class="secondary" onclick="reroll()">Re-roll Seed</button>
+        <button id="btnReset" class="toggle-btn" onclick="resetView()">Reset View</button>
+      </div>
+
+      <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- Boxes under canvas on wider screens -->
+    <div class="why-box">
+      <h3>Why this threshold range?</h3>
+      Threshold must be greater than the noise standard deviation (<code>1&ndash;3</code>) so true inliers are not
+      rejected, but smaller than the gap between lines (<code>10</code>) so points from neighbouring lines
+      are excluded. <strong style="color:#ff9800">Sweet spot: 3&ndash;7.</strong>
+      Set it too low and you lose real inliers; too high and you merge multiple lines into one bad fit.
+    </div>
+
+    <div class="insight-box" style="margin-top:14px">
+      <h3>Key Insight: MSE vs RANSAC</h3>
+      Ordinary Least Squares minimises the <em>mean squared error</em> over <strong>all</strong> points.
+      Because squaring amplifies large deviations, the two &ldquo;outlier&rdquo; lines drag the fit toward the
+      centre &mdash; producing a useless compromise. <strong>RANSAC ignores outliers entirely</strong> by only
+      scoring candidate models on their inlier set, letting it recover any one of the three true lines.
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Stats + Log -->
+  <div class="right-col">
+    <div class="panel">
+      <h3 style="margin-bottom:12px">Live Stats</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Slope</div>
+          <div class="stat-value" id="statSlope">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Intercept</div>
+          <div class="stat-value" id="statIntercept">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Inlier Count</div>
+          <div class="stat-value highlight" id="statInliers">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Trial</div>
+          <div class="stat-value" id="statTrial">&mdash;</div>
+        </div>
+        <div class="stat-card full-width">
+          <div class="stat-label">Identified Line</div>
+          <div class="stat-value success" id="statLine">&mdash;</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px">Trial Log</h3>
+      <div class="trial-log" id="trialLog">
+        <span style="color:#666">Run RANSAC to see trial-by-trial results&hellip;</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:8px">OLS Reference</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">OLS Slope</div>
+          <div class="stat-value" id="olsSlope">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">OLS Intercept</div>
+          <div class="stat-value" id="olsIntercept">&mdash;</div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem;color:#888;margin-top:8px">
+        OLS fits all 300 pts &rarr; intercept &approx; 10 (middle line), useless for identifying any single line.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== Seeded PRNG (Mulberry32) ====================
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Box-Muller for Gaussian
+function gaussianPair(rng) {
+  let u1 = rng(), u2 = rng();
+  while (u1 === 0) u1 = rng();
+  const mag = Math.sqrt(-2 * Math.log(u1));
+  return [mag * Math.cos(2 * Math.PI * u2), mag * Math.sin(2 * Math.PI * u2)];
+}
+
+// ==================== Globals ====================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const SLOPE = 2;
+const INTERCEPTS = [0, 10, 20];
+const NOISE_STD = 1;
+const PTS_PER_LINE = 100;
+const NUM_TRIALS = 20;
+
+let seed = 42;
+let rng = mulberry32(seed);
+let points = [];        // {x, y, lineIdx}
+let showOls = false;
+let animating = false;
+
+// RANSAC state
+let ransacResult = null; // {slope, intercept, inlierIndices}
+let currentTrialState = null; // for rendering mid-animation
+
+// ==================== Data Generation ====================
+function generateData() {
+  rng = mulberry32(seed);
+  points = [];
+  for (let li = 0; li < INTERCEPTS.length; li++) {
+    const b = INTERCEPTS[li];
+    for (let i = 0; i < PTS_PER_LINE; i++) {
+      const x = rng() * 10; // x in [0, 10]
+      const [n1] = gaussianPair(rng);
+      const y = SLOPE * x + b + NOISE_STD * n1;
+      points.push({ x, y, lineIdx: li });
+    }
+  }
+  computeOls();
+}
+
+// ==================== OLS ====================
+let olsSlope = 0, olsIntercept = 0;
+function computeOls() {
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, n = points.length;
+  for (const p of points) { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; }
+  olsSlope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  olsIntercept = (sy - olsSlope * sx) / n;
+  document.getElementById('olsSlope').textContent = olsSlope.toFixed(3);
+  document.getElementById('olsIntercept').textContent = olsIntercept.toFixed(3);
+}
+
+// ==================== Coordinate Transform ====================
+// Data space: x in [0,10], y roughly in [-3, 43]
+const MARGIN = { top: 30, right: 30, bottom: 40, left: 50 };
+
+function dataExtent() {
+  // Fixed reasonable extent for the 3-line setup
+  return { xMin: -0.5, xMax: 10.5, yMin: -4, yMax: 44 };
+}
+
+function toCanvas(px, py) {
+  const ext = dataExtent();
+  const plotW = canvas.width - MARGIN.left - MARGIN.right;
+  const plotH = canvas.height - MARGIN.top - MARGIN.bottom;
+  const cx = MARGIN.left + (px - ext.xMin) / (ext.xMax - ext.xMin) * plotW;
+  const cy = MARGIN.top + (1 - (py - ext.yMin) / (ext.yMax - ext.yMin)) * plotH;
+  return [cx, cy];
+}
+
+// ==================== Drawing ====================
+function drawAxes() {
+  const ext = dataExtent();
+  const plotW = canvas.width - MARGIN.left - MARGIN.right;
+  const plotH = canvas.height - MARGIN.top - MARGIN.bottom;
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.font = '11px Consolas, monospace';
+  ctx.fillStyle = '#666';
+  ctx.textAlign = 'center';
+
+  // X-axis ticks
+  for (let x = 0; x <= 10; x += 2) {
+    const [cx, cy] = toCanvas(x, ext.yMin);
+    ctx.beginPath(); ctx.moveTo(cx, MARGIN.top); ctx.lineTo(cx, MARGIN.top + plotH); ctx.stroke();
+    ctx.fillText(x.toString(), cx, MARGIN.top + plotH + 16);
+  }
+
+  // Y-axis ticks
+  ctx.textAlign = 'right';
+  for (let y = 0; y <= 40; y += 10) {
+    const [cx, cy] = toCanvas(ext.xMin, y);
+    ctx.beginPath(); ctx.moveTo(MARGIN.left, cy); ctx.lineTo(MARGIN.left + plotW, cy); ctx.stroke();
+    ctx.fillText(y.toString(), MARGIN.left - 8, cy + 4);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#888';
+  ctx.textAlign = 'center';
+  ctx.font = '12px Segoe UI, system-ui, sans-serif';
+  ctx.fillText('x', MARGIN.left + plotW / 2, canvas.height - 4);
+  ctx.save();
+  ctx.translate(14, MARGIN.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('y = 2x + b + noise', 0, 0);
+  ctx.restore();
+}
+
+function drawLine(slope, intercept, color, width, dash) {
+  const ext = dataExtent();
+  const x0 = ext.xMin, x1 = ext.xMax;
+  const y0 = slope * x0 + intercept;
+  const y1 = slope * x1 + intercept;
+  const [cx0, cy0] = toCanvas(x0, y0);
+  const [cx1, cy1] = toCanvas(x1, y1);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width || 2;
+  if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx1, cy1); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPoints(pointList, colorFn, radius) {
+  const r = radius || 3;
+  for (let i = 0; i < pointList.length; i++) {
+    const p = pointList[i];
+    const [cx, cy] = toCanvas(p.x, p.y);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = colorFn ? colorFn(p, i) : 'rgba(150,150,150,0.6)';
+    ctx.fill();
+  }
+}
+
+function render() {
+  // DPI scaling
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Use CSS size for coordinate math
+  canvas.width = 720;
+  canvas.height = 500;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawAxes();
+
+  // True lines (faint)
+  for (const b of INTERCEPTS) {
+    drawLine(SLOPE, b, 'rgba(255,255,255,0.08)', 1, [6, 4]);
+  }
+
+  // Determine point colors based on state
+  const trial = currentTrialState;
+  const result = ransacResult;
+
+  if (trial) {
+    // Mid-animation: color inliers/outliers
+    const inlierSet = new Set(trial.inlierIndices);
+    const sampledSet = new Set(trial.sampledIndices);
+    drawPoints(points, (p, i) => {
+      if (sampledSet.has(i)) return '#ba68c8';
+      if (inlierSet.has(i)) return 'rgba(79,195,247,0.8)';
+      return 'rgba(255,152,0,0.45)';
+    });
+    // Draw sampled points bigger
+    for (const si of trial.sampledIndices) {
+      const p = points[si];
+      const [cx, cy] = toCanvas(p.x, p.y);
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ba68c8';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    // Candidate line
+    drawLine(trial.slope, trial.intercept, 'rgba(79,195,247,0.5)', 1.5);
+    // If we also have a best so far, show it
+    if (trial.bestSlope !== undefined) {
+      drawLine(trial.bestSlope, trial.bestIntercept, 'rgba(76,175,80,0.35)', 2, [4, 4]);
+    }
+  } else if (result) {
+    // Final result
+    const inlierSet = new Set(result.inlierIndices);
+    drawPoints(points, (p, i) => {
+      if (inlierSet.has(i)) return 'rgba(76,175,80,0.75)';
+      return 'rgba(150,150,150,0.35)';
+    });
+    drawLine(result.slope, result.intercept, '#4caf50', 3);
+  } else {
+    // Default: grey points
+    drawPoints(points, () => 'rgba(150,150,150,0.6)');
+  }
+
+  // OLS line
+  if (showOls) {
+    drawLine(olsSlope, olsIntercept, '#ff5252', 2, [8, 6]);
+  }
+}
+
+// ==================== RANSAC Implementation ====================
+function fitLine(p1, p2) {
+  const dx = p2.x - p1.x;
+  if (Math.abs(dx) < 1e-12) return { slope: 1e9, intercept: p1.y };
+  const slope = (p2.y - p1.y) / dx;
+  const intercept = p1.y - slope * p1.x;
+  return { slope, intercept };
+}
+
+function pointLineDistance(p, slope, intercept) {
+  // Perpendicular distance from point to line y = slope*x + intercept
+  // Line: slope*x - y + intercept = 0  =>  |slope*x - y + intercept| / sqrt(slope^2 + 1)
+  return Math.abs(slope * p.x - p.y + intercept) / Math.sqrt(slope * slope + 1);
+}
+
+function getInliers(slope, intercept, threshold) {
+  const indices = [];
+  for (let i = 0; i < points.length; i++) {
+    if (pointLineDistance(points[i], slope, intercept) <= threshold) {
+      indices.push(i);
+    }
+  }
+  return indices;
+}
+
+function refitOnInliers(indices) {
+  let sx = 0, sy = 0, sxx = 0, sxy = 0, n = indices.length;
+  for (const i of indices) {
+    const p = points[i];
+    sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y;
+  }
+  const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+  const intercept = (sy - slope * sx) / n;
+  return { slope, intercept };
+}
+
+function identifyLine(intercept) {
+  let bestDist = Infinity, bestLine = 0;
+  for (let i = 0; i < INTERCEPTS.length; i++) {
+    const d = Math.abs(intercept - INTERCEPTS[i]);
+    if (d < bestDist) { bestDist = d; bestLine = i; }
+  }
+  return { idx: bestLine, intercept: INTERCEPTS[bestLine] };
+}
+
+// ==================== Animated RANSAC ====================
+async function runRansac() {
+  if (animating) return;
+  animating = true;
+  ransacResult = null;
+  currentTrialState = null;
+
+  const btnRansac = document.getElementById('btnRansac');
+  const btnReroll = document.getElementById('btnReroll');
+  btnRansac.disabled = true;
+  btnReroll.disabled = true;
+
+  const threshold = parseFloat(document.getElementById('threshSlider').value);
+  const logEl = document.getElementById('trialLog');
+  logEl.innerHTML = '';
+
+  const progressFill = document.getElementById('progressFill');
+
+  let bestInlierCount = 0;
+  let bestSlope = 0, bestIntercept = 0, bestInlierIndices = [];
+
+  // Use a separate RNG for RANSAC sampling so data doesn't change
+  const ransacRng = mulberry32(seed + 12345);
+
+  for (let t = 0; t < NUM_TRIALS; t++) {
+    // Pick 2 distinct random points
+    let i1 = Math.floor(ransacRng() * points.length);
+    let i2 = Math.floor(ransacRng() * points.length);
+    while (i2 === i1) i2 = Math.floor(ransacRng() * points.length);
+
+    const { slope, intercept } = fitLine(points[i1], points[i2]);
+    const inlierIndices = getInliers(slope, intercept, threshold);
+    const isBest = inlierIndices.length > bestInlierCount;
+
+    if (isBest) {
+      bestInlierCount = inlierIndices.length;
+      bestSlope = slope;
+      bestIntercept = intercept;
+      bestInlierIndices = inlierIndices;
+    }
+
+    // Update current trial state for rendering
+    currentTrialState = {
+      trialNum: t + 1,
+      sampledIndices: [i1, i2],
+      slope, intercept,
+      inlierIndices,
+      inlierCount: inlierIndices.length,
+      bestSlope, bestIntercept
+    };
+
+    // Update stats
+    document.getElementById('statSlope').textContent = slope.toFixed(3);
+    document.getElementById('statIntercept').textContent = intercept.toFixed(3);
+    document.getElementById('statInliers').textContent = inlierIndices.length + ' / ' + points.length;
+    document.getElementById('statTrial').textContent = (t + 1) + ' / ' + NUM_TRIALS;
+
+    const lineId = identifyLine(intercept);
+    document.getElementById('statLine').textContent = 'b = ' + intercept.toFixed(1) + ' (near line b=' + lineId.intercept + ')';
+
+    // Log entry
+    const entry = document.createElement('div');
+    entry.className = 'trial-entry' + (isBest ? ' best' : ' current');
+    entry.innerHTML = `T${(t+1).toString().padStart(2,'0')}: slope=${slope.toFixed(2)}, b=${intercept.toFixed(2)}, inliers=${inlierIndices.length}${isBest ? ' <strong>BEST</strong>' : ''}`;
+    logEl.appendChild(entry);
+    logEl.scrollTop = logEl.scrollHeight;
+
+    progressFill.style.width = ((t + 1) / NUM_TRIALS * 100) + '%';
+
+    render();
+
+    // Pause so user can watch
+    await new Promise(r => setTimeout(r, 400));
+  }
+
+  // Final: refit on best inliers
+  if (bestInlierIndices.length >= 2) {
+    const refit = refitOnInliers(bestInlierIndices);
+    bestSlope = refit.slope;
+    bestIntercept = refit.intercept;
+    bestInlierIndices = getInliers(bestSlope, bestIntercept, threshold);
+  }
+
+  ransacResult = { slope: bestSlope, intercept: bestIntercept, inlierIndices: bestInlierIndices };
+  currentTrialState = null;
+
+  // Final stats
+  document.getElementById('statSlope').textContent = bestSlope.toFixed(4);
+  document.getElementById('statIntercept').textContent = bestIntercept.toFixed(4);
+  document.getElementById('statInliers').textContent = bestInlierIndices.length + ' / ' + points.length;
+  document.getElementById('statTrial').textContent = 'Done';
+  const finalLine = identifyLine(bestIntercept);
+  document.getElementById('statLine').textContent = 'Line b=' + finalLine.intercept + ' (fit b=' + bestIntercept.toFixed(2) + ')';
+
+  // Final log entry
+  const finalEntry = document.createElement('div');
+  finalEntry.className = 'trial-entry best';
+  finalEntry.innerHTML = `<br><strong>FINAL: slope=${bestSlope.toFixed(4)}, b=${bestIntercept.toFixed(4)}, inliers=${bestInlierIndices.length} => Line b=${finalLine.intercept}</strong>`;
+  logEl.appendChild(finalEntry);
+  logEl.scrollTop = logEl.scrollHeight;
+
+  render();
+
+  btnRansac.disabled = false;
+  btnReroll.disabled = false;
+  animating = false;
+}
+
+// ==================== Controls ====================
+function toggleOls() {
+  showOls = !showOls;
+  document.getElementById('btnOls').classList.toggle('active', showOls);
+  render();
+}
+
+function reroll() {
+  if (animating) return;
+  seed = Math.floor(Math.random() * 100000);
+  ransacResult = null;
+  currentTrialState = null;
+  // Reset stats
+  document.getElementById('statSlope').innerHTML = '&mdash;';
+  document.getElementById('statIntercept').innerHTML = '&mdash;';
+  document.getElementById('statInliers').innerHTML = '&mdash;';
+  document.getElementById('statTrial').innerHTML = '&mdash;';
+  document.getElementById('statLine').innerHTML = '&mdash;';
+  document.getElementById('trialLog').innerHTML = '<span style="color:#666">Run RANSAC to see trial-by-trial results&hellip;</span>';
+  document.getElementById('progressFill').style.width = '0%';
+  generateData();
+  render();
+}
+
+function resetView() {
+  if (animating) return;
+  ransacResult = null;
+  currentTrialState = null;
+  document.getElementById('statSlope').innerHTML = '&mdash;';
+  document.getElementById('statIntercept').innerHTML = '&mdash;';
+  document.getElementById('statInliers').innerHTML = '&mdash;';
+  document.getElementById('statTrial').innerHTML = '&mdash;';
+  document.getElementById('statLine').innerHTML = '&mdash;';
+  document.getElementById('trialLog').innerHTML = '<span style="color:#666">Run RANSAC to see trial-by-trial results&hellip;</span>';
+  document.getElementById('progressFill').style.width = '0%';
+  render();
+}
+
+// Slider
+const threshSlider = document.getElementById('threshSlider');
+const threshVal = document.getElementById('threshVal');
+threshSlider.addEventListener('input', () => {
+  threshVal.textContent = parseFloat(threshSlider.value).toFixed(1);
+});
+
+// ==================== Init ====================
+generateData();
+render();
+
+// Resize handler
+window.addEventListener('resize', () => { if (!animating) render(); });
+</script>
+
+</body>
+</html>

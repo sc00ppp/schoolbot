@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q4: Logistic Regression on Concentric Circles</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #e0e0e0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        min-height: 100vh;
+        padding: 20px;
+        line-height: 1.6;
+    }
+
+    h1 {
+        text-align: center;
+        color: #4fc3f7;
+        font-size: 1.9em;
+        margin-bottom: 6px;
+        font-weight: 700;
+    }
+
+    h2 {
+        color: #4fc3f7;
+        font-size: 1.25em;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    h3 {
+        color: #4fc3f7;
+        font-size: 1.05em;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #aaa;
+        font-size: 0.95em;
+        margin-bottom: 20px;
+    }
+
+    .panel {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .controls-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .slider-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .slider-group label {
+        font-size: 0.92em;
+        color: #ccc;
+    }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 180px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.15);
+        outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #4fc3f7;
+        cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #4fc3f7;
+        cursor: pointer;
+        border: none;
+    }
+
+    .slider-value {
+        font-family: 'Consolas', monospace;
+        color: #ff9800;
+        font-weight: 600;
+        min-width: 40px;
+    }
+
+    button {
+        background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+        color: #1a1a2e;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-size: 0.95em;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(79, 195, 247, 0.35);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+        .comparison-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .model-panel {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px;
+    }
+
+    .model-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .badge-fail {
+        background: rgba(244, 67, 54, 0.2);
+        color: #f44336;
+        border: 1px solid rgba(244, 67, 54, 0.4);
+        border-radius: 6px;
+        padding: 3px 12px;
+        font-weight: 700;
+        font-size: 0.85em;
+        letter-spacing: 1px;
+    }
+
+    .badge-pass {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4caf50;
+        border: 1px solid rgba(76, 175, 80, 0.4);
+        border-radius: 6px;
+        padding: 3px 12px;
+        font-weight: 700;
+        font-size: 0.85em;
+        letter-spacing: 1px;
+    }
+
+    canvas {
+        display: block;
+        margin: 0 auto 10px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: 0.78em;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+        font-family: 'Consolas', monospace;
+        font-size: 1.05em;
+        font-weight: 700;
+    }
+
+    .stat-value.fail { color: #f44336; }
+    .stat-value.pass { color: #4caf50; }
+    .stat-value.accent { color: #4fc3f7; }
+    .stat-value.highlight { color: #ff9800; }
+
+    .weights-display {
+        margin-top: 10px;
+        padding: 10px 14px;
+        background: rgba(0, 0, 0, 0.25);
+        border-radius: 8px;
+        font-family: 'Consolas', monospace;
+        font-size: 0.85em;
+        line-height: 1.7;
+    }
+
+    .weights-display .w-label { color: #999; }
+    .weights-display .w-value { color: #4fc3f7; font-weight: 600; }
+    .weights-display .w-dominant { color: #ff9800; font-weight: 700; }
+    .weights-display .w-note { color: #ff9800; font-style: italic; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 0.95em; }
+
+    .insight-panel {
+        text-align: center;
+    }
+
+    .strip-plot-container {
+        margin: 12px auto;
+        max-width: 600px;
+    }
+
+    .strip-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8em;
+        color: #999;
+        padding: 0 10px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .arrow-text {
+        margin-top: 8px;
+        color: #ff9800;
+        font-weight: 700;
+        font-size: 1.05em;
+    }
+
+    .insight-box {
+        border-left: 4px solid;
+        border-image: linear-gradient(to bottom, #4fc3f7, #4caf50) 1;
+        background: rgba(79, 195, 247, 0.06);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        margin-top: 16px;
+        text-align: left;
+    }
+
+    .insight-box .box-title {
+        color: #4fc3f7;
+        font-weight: 700;
+        margin-bottom: 4px;
+        font-size: 0.95em;
+    }
+
+    .insight-box p {
+        font-size: 0.9em;
+        color: #ccc;
+        line-height: 1.6;
+    }
+
+    .why-box {
+        border-left: 4px solid #ff9800;
+        background: rgba(255, 152, 0, 0.06);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        margin-top: 16px;
+        text-align: left;
+    }
+
+    .why-box .box-title {
+        color: #ff9800;
+        font-weight: 700;
+        margin-bottom: 4px;
+        font-size: 0.95em;
+    }
+
+    .why-box p {
+        font-size: 0.9em;
+        color: #ccc;
+        line-height: 1.6;
+    }
+
+    .formula {
+        font-family: 'Consolas', monospace;
+        color: #4fc3f7;
+        background: rgba(79, 195, 247, 0.08);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.92em;
+    }
+
+    .highlight {
+        color: #ff9800;
+        font-weight: 600;
+    }
+
+    .success {
+        color: #4caf50;
+        font-weight: 600;
+    }
+
+    .loss-info {
+        font-size: 0.8em;
+        color: #888;
+        text-align: center;
+        margin-top: 4px;
+        font-family: 'Consolas', monospace;
+    }
+
+    .section-divider {
+        height: 1px;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+        margin: 6px 0 14px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Logistic Regression on Concentric Circles</h1>
+<p class="subtitle">Why feature engineering turns failure into success</p>
+
+<!-- Controls -->
+<div class="panel">
+    <div class="controls-row">
+        <div class="slider-group">
+            <label>Noise:</label>
+            <input type="range" id="noiseSlider" min="0" max="0.25" step="0.005" value="0.08">
+            <span class="slider-value" id="noiseValue">0.08</span>
+        </div>
+        <div class="slider-group">
+            <label>Points per class:</label>
+            <input type="range" id="pointsSlider" min="40" max="200" step="10" value="100">
+            <span class="slider-value" id="pointsValue">100</span>
+        </div>
+        <div class="slider-group">
+            <label>Learning rate:</label>
+            <input type="range" id="lrSlider" min="-3" max="0" step="0.1" value="-1">
+            <span class="slider-value" id="lrValue">0.10</span>
+        </div>
+        <button id="runBtn">Generate &amp; Train</button>
+    </div>
+</div>
+
+<!-- Side-by-side comparison -->
+<div class="comparison-grid">
+    <!-- LEFT: Vanilla -->
+    <div class="panel model-panel">
+        <div class="model-header">
+            <h2>Vanilla Logistic Regression</h2>
+            <span class="badge-fail" id="badgeVanilla">FAIL</span>
+        </div>
+        <div class="section-divider"></div>
+        <p style="font-size:0.85em;color:#999;margin-bottom:8px;">Features: <span class="formula">x<sub>1</sub>, x<sub>2</sub></span> &mdash; linear decision boundary</p>
+        <canvas id="canvasVanilla" width="380" height="380"></canvas>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value fail" id="accVanilla">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Loss</div>
+                <div class="stat-value accent" id="lossVanilla">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Epochs</div>
+                <div class="stat-value accent" id="epochsVanilla">--</div>
+            </div>
+        </div>
+        <div class="weights-display" id="weightsVanilla">
+            <span class="w-label">Weights: waiting for training...</span>
+        </div>
+    </div>
+
+    <!-- RIGHT: With r^2 feature -->
+    <div class="panel model-panel">
+        <div class="model-header">
+            <h2>With r<sup>2</sup> Feature</h2>
+            <span class="badge-pass" id="badgeR2" style="opacity:0.3;">PASS</span>
+        </div>
+        <div class="section-divider"></div>
+        <p style="font-size:0.85em;color:#999;margin-bottom:8px;">Features: <span class="formula">x<sub>1</sub>, x<sub>2</sub>, r<sup>2</sup> = x<sub>1</sub><sup>2</sup> + x<sub>2</sub><sup>2</sup></span> &mdash; circular decision boundary</p>
+        <canvas id="canvasR2" width="380" height="380"></canvas>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value pass" id="accR2">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Loss</div>
+                <div class="stat-value accent" id="lossR2">--</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Epochs</div>
+                <div class="stat-value accent" id="epochsR2">--</div>
+            </div>
+        </div>
+        <div class="weights-display" id="weightsR2">
+            <span class="w-label">Weights: waiting for training...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Middle panel: The Insight -->
+<div class="panel insight-panel">
+    <h2>The Insight: Why r<sup>2</sup> Works</h2>
+    <div class="section-divider"></div>
+    <p style="font-size:0.92em;color:#ccc;margin-bottom:6px;">The <span class="formula">r<sup>2</sup></span> values for each class form <span class="highlight">cleanly separated clusters</span> on the number line:</p>
+    <div class="strip-plot-container">
+        <canvas id="canvasStrip" width="580" height="80"></canvas>
+        <div class="strip-labels">
+            <span>0.0</span>
+            <span>0.25</span>
+            <span>0.50</span>
+            <span>0.75</span>
+            <span>1.00</span>
+            <span>1.25</span>
+        </div>
+    </div>
+    <p class="arrow-text" id="stripMessage">A simple threshold separates them!</p>
+
+    <div class="why-box">
+        <div class="box-title">Why does vanilla logistic regression fail?</div>
+        <p>Logistic regression draws <span class="highlight">straight lines</span> (hyperplanes) in feature space. In <span class="formula">(x<sub>1</sub>, x<sub>2</sub>)</span> space, a line can never separate concentric circles. But in <span class="formula">(x<sub>1</sub>, x<sub>2</sub>, r<sup>2</sup>)</span> space, a <span class="highlight">plane</span> can slice between the classes &mdash; and that plane, when projected back to 2D, looks like a <span class="success">CIRCLE</span>.</p>
+    </div>
+
+    <div class="insight-box">
+        <div class="box-title">Connection to SVMs &amp; Kernel Methods</div>
+        <p>This is the <span class="highlight">manual kernel trick</span>. We hand-crafted the feature <span class="formula">r<sup>2</sup></span> because we recognized the circular structure. In <strong>SVM (Lecture 10)</strong>, the same idea is <span class="success">automated with kernel functions</span> (e.g., the RBF kernel implicitly maps to infinite-dimensional feature spaces, finding nonlinear boundaries without manual engineering).</p>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  LOGISTIC REGRESSION FROM SCRATCH
+// ============================================================
+
+function sigmoid(z) {
+    // Numerically stable sigmoid
+    if (z >= 0) {
+        return 1 / (1 + Math.exp(-z));
+    } else {
+        const ez = Math.exp(z);
+        return ez / (1 + ez);
+    }
+}
+
+function predict(X, w, b) {
+    // X: array of feature vectors, w: weight vector, b: bias
+    return X.map(xi => {
+        let z = b;
+        for (let j = 0; j < w.length; j++) {
+            z += w[j] * xi[j];
+        }
+        return sigmoid(z);
+    });
+}
+
+function crossEntropyLoss(yPred, yTrue) {
+    const n = yTrue.length;
+    let loss = 0;
+    for (let i = 0; i < n; i++) {
+        const p = Math.max(1e-12, Math.min(1 - 1e-12, yPred[i]));
+        loss += -(yTrue[i] * Math.log(p) + (1 - yTrue[i]) * Math.log(1 - p));
+    }
+    return loss / n;
+}
+
+function accuracy(yPred, yTrue) {
+    let correct = 0;
+    for (let i = 0; i < yTrue.length; i++) {
+        const pred = yPred[i] >= 0.5 ? 1 : 0;
+        if (pred === yTrue[i]) correct++;
+    }
+    return correct / yTrue.length;
+}
+
+function trainLogisticRegression(X, y, lr, maxEpochs, earlyStopLoss) {
+    const nFeatures = X[0].length;
+    const n = X.length;
+
+    // Initialize weights to small random values
+    let w = new Array(nFeatures);
+    for (let j = 0; j < nFeatures; j++) {
+        w[j] = (Math.random() - 0.5) * 0.01;
+    }
+    let b = 0;
+
+    let finalLoss = Infinity;
+    let epochs = 0;
+
+    for (let epoch = 0; epoch < maxEpochs; epoch++) {
+        // Forward pass
+        const yPred = predict(X, w, b);
+        finalLoss = crossEntropyLoss(yPred, y);
+        epochs = epoch + 1;
+
+        if (finalLoss < earlyStopLoss) break;
+
+        // Compute gradients
+        let gradW = new Array(nFeatures).fill(0);
+        let gradB = 0;
+
+        for (let i = 0; i < n; i++) {
+            const diff = yPred[i] - y[i];
+            for (let j = 0; j < nFeatures; j++) {
+                gradW[j] += diff * X[i][j];
+            }
+            gradB += diff;
+        }
+
+        // Update
+        for (let j = 0; j < nFeatures; j++) {
+            w[j] -= lr * (gradW[j] / n);
+        }
+        b -= lr * (gradB / n);
+    }
+
+    const finalPred = predict(X, w, b);
+    const acc = accuracy(finalPred, y);
+
+    return { w, b, loss: finalLoss, accuracy: acc, epochs };
+}
+
+
+// ============================================================
+//  DATA GENERATION
+// ============================================================
+
+function generateConcentricCircles(nPerClass, noise) {
+    const X = [];
+    const y = [];
+
+    // Inner circle: class 0, radius ~0.5
+    for (let i = 0; i < nPerClass; i++) {
+        const angle = Math.random() * 2 * Math.PI;
+        const r = 0.5 + (Math.random() - 0.5) * 2 * noise;
+        X.push([r * Math.cos(angle), r * Math.sin(angle)]);
+        y.push(0);
+    }
+
+    // Outer circle: class 1, radius ~1.0
+    for (let i = 0; i < nPerClass; i++) {
+        const angle = Math.random() * 2 * Math.PI;
+        const r = 1.0 + (Math.random() - 0.5) * 2 * noise;
+        X.push([r * Math.cos(angle), r * Math.sin(angle)]);
+        y.push(1);
+    }
+
+    return { X, y };
+}
+
+function addR2Feature(X) {
+    return X.map(([x1, x2]) => [x1, x2, x1 * x1 + x2 * x2]);
+}
+
+
+// ============================================================
+//  DRAWING
+// ============================================================
+
+function clearCanvas(ctx, w, h) {
+    ctx.fillStyle = 'rgba(10, 12, 28, 0.95)';
+    ctx.fillRect(0, 0, w, h);
+}
+
+function dataToCanvas(x, y, canvasSize, dataRange) {
+    const margin = 30;
+    const plotSize = canvasSize - 2 * margin;
+    const cx = margin + ((x + dataRange) / (2 * dataRange)) * plotSize;
+    const cy = margin + ((dataRange - y) / (2 * dataRange)) * plotSize;
+    return [cx, cy];
+}
+
+function canvasToData(cx, cy, canvasSize, dataRange) {
+    const margin = 30;
+    const plotSize = canvasSize - 2 * margin;
+    const x = ((cx - margin) / plotSize) * 2 * dataRange - dataRange;
+    const y = dataRange - ((cy - margin) / plotSize) * 2 * dataRange;
+    return [x, y];
+}
+
+function drawAxes(ctx, canvasSize, dataRange) {
+    const margin = 30;
+    const plotSize = canvasSize - 2 * margin;
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+
+    // Grid lines
+    for (let v = -dataRange; v <= dataRange; v += 0.5) {
+        const [cx, cy] = dataToCanvas(v, 0, canvasSize, dataRange);
+        const [cx2, cy2] = dataToCanvas(0, v, canvasSize, dataRange);
+
+        // Vertical
+        ctx.beginPath();
+        ctx.moveTo(cx, margin);
+        ctx.lineTo(cx, margin + plotSize);
+        ctx.stroke();
+
+        // Horizontal
+        ctx.beginPath();
+        ctx.moveTo(margin, cy2);
+        ctx.lineTo(margin + plotSize, cy2);
+        ctx.stroke();
+    }
+
+    // Axis lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1.5;
+    const [ox, oy] = dataToCanvas(0, 0, canvasSize, dataRange);
+    ctx.beginPath();
+    ctx.moveTo(margin, oy);
+    ctx.lineTo(margin + plotSize, oy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ox, margin);
+    ctx.lineTo(ox, margin + plotSize);
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#666';
+    ctx.font = '10px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (let v = -1; v <= 1; v += 0.5) {
+        if (v === 0) continue;
+        const [cx] = dataToCanvas(v, 0, canvasSize, dataRange);
+        ctx.fillText(v.toFixed(1), cx, oy + 14);
+        const [, cy] = dataToCanvas(0, v, canvasSize, dataRange);
+        ctx.fillText(v.toFixed(1), ox - 16, cy + 4);
+    }
+}
+
+function drawPoints(ctx, X, y, canvasSize, dataRange) {
+    for (let i = 0; i < X.length; i++) {
+        const [cx, cy] = dataToCanvas(X[i][0], X[i][1], canvasSize, dataRange);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, 2 * Math.PI);
+        if (y[i] === 0) {
+            ctx.fillStyle = 'rgba(79, 195, 247, 0.8)';
+            ctx.strokeStyle = 'rgba(79, 195, 247, 0.4)';
+        } else {
+            ctx.fillStyle = 'rgba(255, 152, 0, 0.8)';
+            ctx.strokeStyle = 'rgba(255, 152, 0, 0.4)';
+        }
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+}
+
+function drawDecisionRegions(ctx, w, b, canvasSize, dataRange, isR2) {
+    const margin = 30;
+    const plotSize = canvasSize - 2 * margin;
+    const step = 3;
+    const imgData = ctx.getImageData(0, 0, canvasSize, canvasSize);
+    const data = imgData.data;
+
+    for (let px = margin; px < margin + plotSize; px += step) {
+        for (let py = margin; py < margin + plotSize; py += step) {
+            const [x1, x2] = canvasToData(px, py, canvasSize, dataRange);
+            let z = b;
+            if (isR2) {
+                z += w[0] * x1 + w[1] * x2 + w[2] * (x1 * x1 + x2 * x2);
+            } else {
+                z += w[0] * x1 + w[1] * x2;
+            }
+            const p = sigmoid(z);
+            const pred = p >= 0.5 ? 1 : 0;
+
+            for (let dx = 0; dx < step && px + dx < canvasSize; dx++) {
+                for (let dy = 0; dy < step && py + dy < canvasSize; dy++) {
+                    const idx = ((py + dy) * canvasSize + (px + dx)) * 4;
+                    if (pred === 0) {
+                        // Blue tint for class 0
+                        data[idx] = Math.min(255, data[idx] + 15);
+                        data[idx + 1] = Math.min(255, data[idx + 1] + 25);
+                        data[idx + 2] = Math.min(255, data[idx + 2] + 45);
+                    } else {
+                        // Orange tint for class 1
+                        data[idx] = Math.min(255, data[idx] + 40);
+                        data[idx + 1] = Math.min(255, data[idx + 1] + 22);
+                        data[idx + 2] = Math.min(255, data[idx + 2] + 5);
+                    }
+                }
+            }
+        }
+    }
+    ctx.putImageData(imgData, 0, 0);
+}
+
+function drawLinearBoundary(ctx, w, b, canvasSize, dataRange) {
+    // w[0]*x1 + w[1]*x2 + b = 0  =>  x2 = -(w[0]*x1 + b)/w[1]
+    if (Math.abs(w[1]) < 1e-10 && Math.abs(w[0]) < 1e-10) return;
+
+    ctx.strokeStyle = '#f44336';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+
+    let started = false;
+    for (let px = 0; px < canvasSize; px++) {
+        let x1, x2;
+        if (Math.abs(w[1]) > Math.abs(w[0])) {
+            [x1] = canvasToData(px, 0, canvasSize, dataRange);
+            x2 = -(w[0] * x1 + b) / w[1];
+        } else {
+            [, x2] = canvasToData(0, px, canvasSize, dataRange);
+            x1 = -(w[1] * x2 + b) / w[0];
+        }
+        const [cx, cy] = dataToCanvas(x1, x2, canvasSize, dataRange);
+        if (cy > 0 && cy < canvasSize && cx > 0 && cx < canvasSize) {
+            if (!started) {
+                ctx.moveTo(cx, cy);
+                started = true;
+            } else {
+                ctx.lineTo(cx, cy);
+            }
+        }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawCircularBoundary(ctx, w, b, canvasSize, dataRange) {
+    // w[0]*x1 + w[1]*x2 + w[2]*(x1^2+x2^2) + b = 0
+    // For the boundary circle, if w[2] != 0:
+    // x1^2 + x2^2 + (w[0]/w[2])*x1 + (w[1]/w[2])*x2 + b/w[2] = 0
+    // Complete the square: (x1 + w0/2w2)^2 + (x2 + w1/2w2)^2 = (w0/2w2)^2 + (w1/2w2)^2 - b/w2
+
+    if (Math.abs(w[2]) < 1e-10) {
+        drawLinearBoundary(ctx, [w[0], w[1]], b, canvasSize, dataRange);
+        return;
+    }
+
+    const cx_data = -w[0] / (2 * w[2]);
+    const cy_data = -w[1] / (2 * w[2]);
+    const rSq = (w[0] / (2 * w[2])) ** 2 + (w[1] / (2 * w[2])) ** 2 - b / w[2];
+
+    if (rSq <= 0) return;
+
+    const r_data = Math.sqrt(rSq);
+
+    // Convert center and radius to canvas coords
+    const [ccx, ccy] = dataToCanvas(cx_data, cy_data, canvasSize, dataRange);
+    const [rx_edge] = dataToCanvas(cx_data + r_data, cy_data, canvasSize, dataRange);
+    const r_canvas = Math.abs(rx_edge - ccx);
+
+    ctx.strokeStyle = '#4caf50';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    ctx.arc(ccx, ccy, r_canvas, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function drawStripPlot(X, y) {
+    const canvas = document.getElementById('canvasStrip');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.fillStyle = 'rgba(10, 12, 28, 0.95)';
+    ctx.fillRect(0, 0, W, H);
+
+    const marginL = 15;
+    const marginR = 15;
+    const plotW = W - marginL - marginR;
+    const maxVal = 1.5;
+
+    // Axis line
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(marginL, H / 2);
+    ctx.lineTo(marginL + plotW, H / 2);
+    ctx.stroke();
+
+    // Tick marks
+    ctx.fillStyle = '#666';
+    ctx.font = '10px Consolas, monospace';
+    ctx.textAlign = 'center';
+    for (let v = 0; v <= 1.25; v += 0.25) {
+        const tx = marginL + (v / maxVal) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(tx, H / 2 - 4);
+        ctx.lineTo(tx, H / 2 + 4);
+        ctx.stroke();
+    }
+
+    // Plot r^2 values as jittered dots
+    const class0Vals = [];
+    const class1Vals = [];
+
+    for (let i = 0; i < X.length; i++) {
+        const r2 = X[i][0] ** 2 + X[i][1] ** 2;
+        if (y[i] === 0) class0Vals.push(r2);
+        else class1Vals.push(r2);
+    }
+
+    // Draw class 0 dots (above line)
+    class0Vals.forEach(r2 => {
+        const px = marginL + (r2 / maxVal) * plotW;
+        const jitter = (Math.random() - 0.5) * 22;
+        const py = H / 2 - 12 + jitter;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, 2 * Math.PI);
+        ctx.fillStyle = 'rgba(79, 195, 247, 0.7)';
+        ctx.fill();
+    });
+
+    // Draw class 1 dots (below line)
+    class1Vals.forEach(r2 => {
+        const px = marginL + (r2 / maxVal) * plotW;
+        const jitter = (Math.random() - 0.5) * 22;
+        const py = H / 2 + 12 + jitter;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, 2 * Math.PI);
+        ctx.fillStyle = 'rgba(255, 152, 0, 0.7)';
+        ctx.fill();
+    });
+
+    // Labels for clusters
+    const mean0 = class0Vals.reduce((a, b) => a + b, 0) / class0Vals.length;
+    const mean1 = class1Vals.reduce((a, b) => a + b, 0) / class1Vals.length;
+
+    ctx.font = 'bold 11px Segoe UI, system-ui, sans-serif';
+    ctx.fillStyle = '#4fc3f7';
+    const lx0 = marginL + (mean0 / maxVal) * plotW;
+    ctx.fillText('Class 0', lx0, 10);
+    ctx.fillText('r\u00B2 \u2248 0.25', lx0, 22);
+
+    ctx.fillStyle = '#ff9800';
+    const lx1 = marginL + (mean1 / maxVal) * plotW;
+    ctx.fillText('Class 1', lx1, 10);
+    ctx.fillText('r\u00B2 \u2248 1.0', lx1, 22);
+
+    // Arrow between clusters
+    const gapCenter = marginL + ((mean0 + mean1) / 2 / maxVal) * plotW;
+    ctx.strokeStyle = '#4caf50';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(gapCenter, H / 2 - 18);
+    ctx.lineTo(gapCenter, H / 2 + 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Threshold label
+    ctx.fillStyle = '#4caf50';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('threshold', gapCenter, H - 4);
+}
+
+
+// ============================================================
+//  MAIN LOGIC
+// ============================================================
+
+let currentData = null;
+
+function run() {
+    const noise = parseFloat(document.getElementById('noiseSlider').value);
+    const nPerClass = parseInt(document.getElementById('pointsSlider').value);
+    const lr = Math.pow(10, parseFloat(document.getElementById('lrSlider').value));
+    const maxEpochs = 3000;
+
+    // Generate data
+    const { X, y } = generateConcentricCircles(nPerClass, noise);
+    currentData = { X, y };
+
+    const canvasSize = 380;
+    const dataRange = 1.6;
+
+    // ---- VANILLA LOGISTIC REGRESSION ----
+    const vanillaResult = trainLogisticRegression(X, y, lr, maxEpochs, 0.01);
+
+    const ctxV = document.getElementById('canvasVanilla').getContext('2d');
+    clearCanvas(ctxV, canvasSize, canvasSize);
+    drawDecisionRegions(ctxV, vanillaResult.w, vanillaResult.b, canvasSize, dataRange, false);
+    drawAxes(ctxV, canvasSize, dataRange);
+    drawLinearBoundary(ctxV, vanillaResult.w, vanillaResult.b, canvasSize, dataRange);
+    drawPoints(ctxV, X, y, canvasSize, dataRange);
+
+    // Legend for vanilla
+    ctxV.font = 'bold 11px Segoe UI, system-ui, sans-serif';
+    ctxV.fillStyle = '#f44336';
+    ctxV.fillText('--- linear boundary', 40, 20);
+
+    document.getElementById('accVanilla').textContent = (vanillaResult.accuracy * 100).toFixed(1) + '%';
+    document.getElementById('lossVanilla').textContent = vanillaResult.loss.toFixed(4);
+    document.getElementById('epochsVanilla').textContent = vanillaResult.epochs;
+
+    const vAcc = vanillaResult.accuracy;
+    const badgeV = document.getElementById('badgeVanilla');
+    if (vAcc > 0.85) {
+        badgeV.textContent = 'PASS';
+        badgeV.className = 'badge-pass';
+    } else {
+        badgeV.textContent = 'FAIL';
+        badgeV.className = 'badge-fail';
+    }
+    document.getElementById('accVanilla').className = 'stat-value ' + (vAcc > 0.85 ? 'pass' : 'fail');
+
+    document.getElementById('weightsVanilla').innerHTML =
+        '<span class="w-label">w<sub>1</sub> = </span><span class="w-value">' + vanillaResult.w[0].toFixed(4) + '</span>' +
+        '  <span class="w-label">w<sub>2</sub> = </span><span class="w-value">' + vanillaResult.w[1].toFixed(4) + '</span>' +
+        '  <span class="w-label">b = </span><span class="w-value">' + vanillaResult.b.toFixed(4) + '</span>' +
+        '<br><span class="w-note">No radial information -- cannot separate circles</span>';
+
+    // ---- WITH r^2 FEATURE ----
+    const X_r2 = addR2Feature(X);
+    const r2Result = trainLogisticRegression(X_r2, y, lr, maxEpochs, 0.01);
+
+    const ctxR = document.getElementById('canvasR2').getContext('2d');
+    clearCanvas(ctxR, canvasSize, canvasSize);
+    drawDecisionRegions(ctxR, r2Result.w, r2Result.b, canvasSize, dataRange, true);
+    drawAxes(ctxR, canvasSize, dataRange);
+    drawCircularBoundary(ctxR, r2Result.w, r2Result.b, canvasSize, dataRange);
+    drawPoints(ctxR, X, y, canvasSize, dataRange);
+
+    // Legend for r2
+    ctxR.font = 'bold 11px Segoe UI, system-ui, sans-serif';
+    ctxR.fillStyle = '#4caf50';
+    ctxR.fillText('--- circular boundary', 40, 20);
+
+    document.getElementById('accR2').textContent = (r2Result.accuracy * 100).toFixed(1) + '%';
+    document.getElementById('lossR2').textContent = r2Result.loss.toFixed(4);
+    document.getElementById('epochsR2').textContent = r2Result.epochs;
+
+    const rAcc = r2Result.accuracy;
+    const badgeR = document.getElementById('badgeR2');
+    badgeR.style.opacity = '1';
+    if (rAcc > 0.85) {
+        badgeR.textContent = 'PASS';
+        badgeR.className = 'badge-pass';
+    } else {
+        badgeR.textContent = 'FAIL';
+        badgeR.className = 'badge-fail';
+    }
+    document.getElementById('accR2').className = 'stat-value ' + (rAcc > 0.85 ? 'pass' : 'fail');
+
+    // Highlight the dominant weight
+    const absW = r2Result.w.map(Math.abs);
+    const maxIdx = absW.indexOf(Math.max(...absW));
+    const labels = ['w<sub>x1</sub>', 'w<sub>x2</sub>', 'w<sub>r\u00B2</sub>'];
+
+    let wHTML = '';
+    for (let j = 0; j < r2Result.w.length; j++) {
+        const cls = j === maxIdx ? 'w-dominant' : 'w-value';
+        const arrow = j === maxIdx ? ' \u2190 dominates!' : '';
+        wHTML += '<span class="w-label">' + labels[j] + ' = </span><span class="' + cls + '">' + r2Result.w[j].toFixed(4) + arrow + '</span>  ';
+    }
+    wHTML += '<span class="w-label">b = </span><span class="w-value">' + r2Result.b.toFixed(4) + '</span>';
+
+    if (maxIdx === 2) {
+        wHTML += '<br><span class="w-note">w<sub>r\u00B2</sub> dominates \u2192 radius is what matters!</span>';
+    }
+
+    document.getElementById('weightsR2').innerHTML = wHTML;
+
+    // ---- STRIP PLOT ----
+    drawStripPlot(X, y);
+}
+
+// Event listeners
+document.getElementById('noiseSlider').addEventListener('input', function () {
+    document.getElementById('noiseValue').textContent = parseFloat(this.value).toFixed(3);
+});
+
+document.getElementById('pointsSlider').addEventListener('input', function () {
+    document.getElementById('pointsValue').textContent = this.value;
+});
+
+document.getElementById('lrSlider').addEventListener('input', function () {
+    const lr = Math.pow(10, parseFloat(this.value));
+    document.getElementById('lrValue').textContent = lr.toFixed(lr < 0.01 ? 4 : lr < 0.1 ? 3 : 2);
+});
+
+document.getElementById('runBtn').addEventListener('click', run);
+
+// Also re-run on slider change for live updates
+let debounceTimer = null;
+function liveUpdate() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(run, 200);
+}
+
+document.getElementById('noiseSlider').addEventListener('input', liveUpdate);
+document.getElementById('pointsSlider').addEventListener('input', liveUpdate);
+document.getElementById('lrSlider').addEventListener('input', liveUpdate);
+
+// Initial run
+run();
+</script>
+
+</body>
+</html>

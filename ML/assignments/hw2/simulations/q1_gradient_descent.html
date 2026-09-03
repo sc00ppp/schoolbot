@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q1: Gradient Descent on Cubic Polynomial</title>
+<style>
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+h1 {
+    color: #4fc3f7;
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+h2 {
+    color: #4fc3f7;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+}
+
+h3 {
+    color: #4fc3f7;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.panel {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.formula {
+    font-family: 'Consolas', monospace;
+    color: #ff9800;
+    background: rgba(255, 152, 0, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+
+.highlight {
+    color: #ff9800;
+    font-weight: 600;
+}
+
+.success {
+    color: #4caf50;
+    font-weight: 600;
+}
+
+/* Insight box */
+.insight-box {
+    background: rgba(79, 195, 247, 0.08);
+    border-left: 4px solid;
+    border-image: linear-gradient(to bottom, #4fc3f7, #4caf50) 1;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.insight-box strong {
+    color: #4fc3f7;
+}
+
+/* Why box */
+.why-box {
+    background: rgba(255, 152, 0, 0.08);
+    border-left: 4px solid #ff9800;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.why-box strong {
+    color: #ff9800;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+
+th {
+    background: rgba(79, 195, 247, 0.15);
+    color: #4fc3f7;
+    padding: 10px 14px;
+    text-align: center;
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+}
+
+td {
+    padding: 8px 14px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+}
+
+tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Controls */
+.controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.control-group label {
+    font-size: 0.85rem;
+    color: #aaa;
+}
+
+.control-group .value-display {
+    font-family: 'Consolas', monospace;
+    color: #ff9800;
+    font-size: 0.9rem;
+    min-width: 50px;
+    display: inline-block;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+
+/* Buttons */
+.btn {
+    background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+    color: #1a1a2e;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(79, 195, 247, 0.3);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+/* Calc steps */
+.calc-step {
+    background: rgba(79, 195, 247, 0.05);
+    border-left: 3px solid #4fc3f7;
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 0 8px 8px 0;
+    font-family: 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    overflow-x: auto;
+}
+
+.calc-step .step-label {
+    color: #4fc3f7;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.iteration-header {
+    color: #ff9800;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 20px 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+/* Charts */
+.chart-container {
+    position: relative;
+    width: 100%;
+    margin: 12px 0;
+}
+
+canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 768px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+.iteration-block {
+    margin-bottom: 16px;
+}
+
+.param-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.85rem;
+    margin: 2px;
+}
+
+.param-a { background: rgba(244, 67, 54, 0.15); color: #ef5350; }
+.param-b { background: rgba(76, 175, 80, 0.15); color: #66bb6a; }
+.param-c { background: rgba(255, 152, 0, 0.15); color: #ffa726; }
+.param-d { background: rgba(79, 195, 247, 0.15); color: #4fc3f7; }
+
+.progress-info {
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    color: #aaa;
+    margin: 8px 0;
+}
+
+.final-params {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.final-param-card {
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.final-param-card .label {
+    font-size: 0.8rem;
+    color: #aaa;
+}
+
+.final-param-card .value {
+    font-family: 'Consolas', monospace;
+    font-size: 1.1rem;
+    color: #4caf50;
+    font-weight: 600;
+}
+
+.final-param-card .target {
+    font-size: 0.75rem;
+    color: #888;
+    font-family: 'Consolas', monospace;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Q1: Gradient Descent on a Cubic Polynomial</h1>
+<p class="subtitle">Learn <span class="formula">y = 3x&sup3; + 4x&sup2; + 5x + 6</span> via gradient descent with linear regression in feature space</p>
+
+<!-- Insight Box -->
+<div class="insight-box">
+    <strong>Key Insight:</strong> Even though <span class="formula">y = 3x&sup3; + 4x&sup2; + 5x + 6</span> is a cubic, we can learn it with <em>LINEAR</em> regression because it is linear in the <em>PARAMETERS</em> (a, b, c, d). The terms x&sup3;, x&sup2;, and x are just features &mdash; we model <span class="formula">y&#770; = a&middot;x&sup3; + b&middot;x&sup2; + c&middot;x + d</span>.
+</div>
+
+<!-- Dataset Panel -->
+<div class="panel">
+    <h2>Dataset</h2>
+    <p>Input values <span class="formula">x = {-1, 0, 1, 2}</span> with features x&sup3;, x&sup2; and target <span class="formula">y = 3x&sup3; + 4x&sup2; + 5x + 6</span>.</p>
+    <table>
+        <thead>
+            <tr><th>x</th><th>x&sup3;</th><th>x&sup2;</th><th>x</th><th>1</th><th>y (target)</th></tr>
+        </thead>
+        <tbody id="dataset-tbody"></tbody>
+    </table>
+</div>
+
+<!-- Controls Panel -->
+<div class="panel">
+    <h2>Parameters &amp; Controls</h2>
+    <div class="controls-grid">
+        <div class="control-group">
+            <label>Learning Rate (&alpha;): <span class="value-display" id="lr-display">0.010</span></label>
+            <input type="range" id="lr-slider" min="0.001" max="0.1" step="0.001" value="0.01">
+        </div>
+        <div class="control-group">
+            <label>Initial a: <span class="value-display" id="a-display">1.000</span></label>
+            <input type="range" id="a-slider" min="-5" max="10" step="0.1" value="1">
+        </div>
+        <div class="control-group">
+            <label>Initial b: <span class="value-display" id="b-display">1.000</span></label>
+            <input type="range" id="b-slider" min="-5" max="10" step="0.1" value="1">
+        </div>
+        <div class="control-group">
+            <label>Initial c: <span class="value-display" id="c-display">1.000</span></label>
+            <input type="range" id="c-slider" min="-5" max="10" step="0.1" value="1">
+        </div>
+        <div class="control-group">
+            <label>Initial d: <span class="value-display" id="d-display">1.000</span></label>
+            <input type="range" id="d-slider" min="-5" max="10" step="0.1" value="1">
+        </div>
+    </div>
+    <div class="btn-row">
+        <button class="btn" id="btn-reset" onclick="resetDefaults()">Reset Defaults</button>
+        <button class="btn" id="btn-run1000" onclick="runAnimated()">Run 1000 Iterations</button>
+        <button class="btn" id="btn-stop" onclick="stopAnimation()" style="display:none;">Stop</button>
+    </div>
+    <div class="progress-info" id="progress-info"></div>
+</div>
+
+<!-- Step-by-step Iterations Panel -->
+<div class="panel">
+    <h2>Step-by-Step: First 3 Iterations</h2>
+    <p style="margin-bottom:12px;color:#aaa;font-size:0.9rem;">
+        Model: <span class="formula">y&#770; = a&middot;x&sup3; + b&middot;x&sup2; + c&middot;x + d</span> &nbsp;|&nbsp;
+        Loss: <span class="formula">MSE = (1/N) &Sigma; (y&#770;<sub>i</sub> - y<sub>i</sub>)&sup2;</span> &nbsp;|&nbsp;
+        Update: <span class="formula">&theta; &larr; &theta; - &alpha; &middot; &nabla;MSE</span>
+    </p>
+    <div id="iterations-container"></div>
+</div>
+
+<!-- Charts Panel -->
+<div class="panel">
+    <h2>Convergence Charts</h2>
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h3>MSE Loss Over Iterations</h3>
+            <canvas id="mse-chart" width="500" height="320"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Parameter Convergence</h3>
+            <canvas id="param-chart" width="500" height="320"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Final Params Panel -->
+<div class="panel" id="final-panel" style="display:none;">
+    <h2>Converged Parameters (after 1000 iterations)</h2>
+    <div class="final-params" id="final-params"></div>
+</div>
+
+<!-- Why Box -->
+<div class="why-box">
+    <strong>Why does this converge?</strong> The error surface for linear regression is convex (quadratic in parameters), so there is only one minimum. Gradient descent is guaranteed to find it given a small enough learning rate. The MSE cost function <span class="formula">J(&theta;) = (1/N) &Sigma; (X&theta; - y)&sup2;</span> forms a bowl shape in parameter space, and every step moves us closer to the unique global minimum.
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ========== DATA ==========
+const X_VALUES = [-1, 0, 1, 2];
+const TRUE_A = 3, TRUE_B = 4, TRUE_C = 5, TRUE_D = 6;
+
+function computeY(x) {
+    return TRUE_A * x * x * x + TRUE_B * x * x + TRUE_C * x + TRUE_D;
+}
+
+function predict(a, b, c, d, x) {
+    return a * x * x * x + b * x * x + c * x + d;
+}
+
+// Build feature matrix and targets
+const dataset = X_VALUES.map(x => ({
+    x: x,
+    x3: x * x * x,
+    x2: x * x,
+    y: computeY(x)
+}));
+
+// ========== POPULATE DATASET TABLE ==========
+function populateDataset() {
+    const tbody = document.getElementById('dataset-tbody');
+    tbody.innerHTML = '';
+    dataset.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${row.x}</td><td>${row.x3}</td><td>${row.x2}</td><td>${row.x}</td><td>1</td><td>${row.y}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+// ========== GRADIENT DESCENT STEP ==========
+function gradientDescentStep(a, b, c, d, lr) {
+    const N = dataset.length;
+    let grad_a = 0, grad_b = 0, grad_c = 0, grad_d = 0;
+    let mse = 0;
+    const predictions = [];
+    const errors = [];
+
+    for (let i = 0; i < N; i++) {
+        const row = dataset[i];
+        const yhat = predict(a, b, c, d, row.x);
+        const err = yhat - row.y;
+        predictions.push(yhat);
+        errors.push(err);
+        mse += err * err;
+        // Gradients: d(MSE)/d(param) = (2/N) * sum(error * feature)
+        grad_a += (2 / N) * err * row.x3;
+        grad_b += (2 / N) * err * row.x2;
+        grad_c += (2 / N) * err * row.x;
+        grad_d += (2 / N) * err * 1;
+    }
+    mse /= N;
+
+    const new_a = a - lr * grad_a;
+    const new_b = b - lr * grad_b;
+    const new_c = c - lr * grad_c;
+    const new_d = d - lr * grad_d;
+
+    return {
+        predictions, errors, mse,
+        gradients: { a: grad_a, b: grad_b, c: grad_c, d: grad_d },
+        params: { a: new_a, b: new_b, c: new_c, d: new_d }
+    };
+}
+
+// ========== RUN N ITERATIONS (returns history) ==========
+function runIterations(a0, b0, c0, d0, lr, n) {
+    const history = [];
+    let a = a0, b = b0, c = c0, d = d0;
+    for (let i = 0; i < n; i++) {
+        const step = gradientDescentStep(a, b, c, d, lr);
+        history.push({
+            iteration: i + 1,
+            before: { a, b, c, d },
+            ...step
+        });
+        a = step.params.a;
+        b = step.params.b;
+        c = step.params.c;
+        d = step.params.d;
+    }
+    return history;
+}
+
+// ========== FORMAT NUMBER ==========
+function fmt(val, decimals = 6) {
+    return val.toFixed(decimals);
+}
+
+function fmt4(val) {
+    return val.toFixed(4);
+}
+
+// ========== RENDER 3 ITERATIONS ==========
+function renderIterations() {
+    const lr = parseFloat(document.getElementById('lr-slider').value);
+    const a0 = parseFloat(document.getElementById('a-slider').value);
+    const b0 = parseFloat(document.getElementById('b-slider').value);
+    const c0 = parseFloat(document.getElementById('c-slider').value);
+    const d0 = parseFloat(document.getElementById('d-slider').value);
+
+    const history = runIterations(a0, b0, c0, d0, lr, 3);
+    const container = document.getElementById('iterations-container');
+    container.innerHTML = '';
+
+    history.forEach((step, idx) => {
+        const block = document.createElement('div');
+        block.className = 'iteration-block';
+
+        // Header
+        let html = `<div class="iteration-header">Iteration ${step.iteration}</div>`;
+
+        // Current params
+        html += `<div class="calc-step">
+            <div class="step-label">Current Parameters</div>
+            <span class="param-a">a = ${fmt(step.before.a)}</span> &nbsp;
+            <span class="param-b">b = ${fmt(step.before.b)}</span> &nbsp;
+            <span class="param-c">c = ${fmt(step.before.c)}</span> &nbsp;
+            <span class="param-d">d = ${fmt(step.before.d)}</span>
+        </div>`;
+
+        // Predictions
+        let predLines = '';
+        for (let i = 0; i < dataset.length; i++) {
+            const row = dataset[i];
+            predLines += `  x=${row.x}: y&#770; = ${fmt(step.before.a)}*${row.x3} + ${fmt(step.before.b)}*${row.x2} + ${fmt(step.before.c)}*${row.x} + ${fmt(step.before.d)} = <span class="highlight">${fmt(step.predictions[i])}</span>  (target: ${row.y})\n`;
+        }
+        html += `<div class="calc-step">
+            <div class="step-label">Predictions (y&#770; = a&middot;x&sup3; + b&middot;x&sup2; + c&middot;x + d)</div>
+            <pre style="margin:0;white-space:pre-wrap;font-family:'Consolas',monospace;font-size:0.85rem;">${predLines}</pre>
+        </div>`;
+
+        // Errors
+        let errLines = '';
+        for (let i = 0; i < dataset.length; i++) {
+            errLines += `  x=${dataset[i].x}: error = y&#770; - y = ${fmt(step.predictions[i])} - ${dataset[i].y} = <span class="highlight">${fmt(step.errors[i])}</span>\n`;
+        }
+        html += `<div class="calc-step">
+            <div class="step-label">Errors (y&#770; - y)</div>
+            <pre style="margin:0;white-space:pre-wrap;font-family:'Consolas',monospace;font-size:0.85rem;">${errLines}</pre>
+            MSE = (1/${dataset.length}) &times; (${step.errors.map(e => fmt4(e * e)).join(' + ')}) = <span class="highlight">${fmt(step.mse)}</span>
+        </div>`;
+
+        // Gradients
+        html += `<div class="calc-step">
+            <div class="step-label">Gradients (&nabla;MSE = (2/N) &Sigma; error &times; feature)</div>
+            <span class="param-a">&part;MSE/&part;a = ${fmt(step.gradients.a)}</span><br>
+            <span class="param-b">&part;MSE/&part;b = ${fmt(step.gradients.b)}</span><br>
+            <span class="param-c">&part;MSE/&part;c = ${fmt(step.gradients.c)}</span><br>
+            <span class="param-d">&part;MSE/&part;d = ${fmt(step.gradients.d)}</span>
+        </div>`;
+
+        // Updated params
+        html += `<div class="calc-step">
+            <div class="step-label">Updated Parameters (&theta; &larr; &theta; - &alpha; &middot; &nabla;)</div>
+            <span class="param-a">a = ${fmt(step.before.a)} - ${lr} &times; ${fmt(step.gradients.a)} = <strong>${fmt(step.params.a)}</strong></span><br>
+            <span class="param-b">b = ${fmt(step.before.b)} - ${lr} &times; ${fmt(step.gradients.b)} = <strong>${fmt(step.params.b)}</strong></span><br>
+            <span class="param-c">c = ${fmt(step.before.c)} - ${lr} &times; ${fmt(step.gradients.c)} = <strong>${fmt(step.params.c)}</strong></span><br>
+            <span class="param-d">d = ${fmt(step.before.d)} - ${lr} &times; ${fmt(step.gradients.d)} = <strong>${fmt(step.params.d)}</strong></span>
+        </div>`;
+
+        block.innerHTML = html;
+        container.appendChild(block);
+    });
+}
+
+// ========== CHART: MSE CONVERGENCE ==========
+function drawMSEChart(history) {
+    const canvas = document.getElementById('mse-chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    const W = rect.width;
+    const H = rect.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { top: 20, right: 20, bottom: 45, left: 65 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    if (history.length === 0) return;
+
+    const mseValues = history.map(h => h.mse);
+    const maxMSE = Math.max(...mseValues, 0.001);
+    const minMSE = Math.min(...mseValues);
+
+    // Use log scale if range is large
+    const useLog = maxMSE / Math.max(minMSE, 1e-12) > 100;
+
+    function scaleY(val) {
+        if (useLog) {
+            const logMin = Math.log10(Math.max(minMSE, 1e-12));
+            const logMax = Math.log10(maxMSE);
+            const logVal = Math.log10(Math.max(val, 1e-12));
+            return pad.top + plotH - ((logVal - logMin) / (logMax - logMin)) * plotH;
+        }
+        return pad.top + plotH - ((val - 0) / maxMSE) * plotH;
+    }
+
+    function scaleX(i) {
+        return pad.left + (i / Math.max(history.length - 1, 1)) * plotW;
+    }
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+        const y = pad.top + (i / 5) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    // MSE curve
+    ctx.strokeStyle = '#4fc3f7';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < history.length; i++) {
+        const x = scaleX(i);
+        const y = scaleY(mseValues[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Fill under curve
+    ctx.fillStyle = 'rgba(79, 195, 247, 0.1)';
+    ctx.beginPath();
+    ctx.moveTo(scaleX(0), scaleY(mseValues[0]));
+    for (let i = 1; i < history.length; i++) {
+        ctx.lineTo(scaleX(i), scaleY(mseValues[i]));
+    }
+    ctx.lineTo(scaleX(history.length - 1), pad.top + plotH);
+    ctx.lineTo(scaleX(0), pad.top + plotH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#aaa';
+    ctx.font = '11px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Iteration', pad.left + plotW / 2, H - 5);
+
+    // X axis ticks
+    const xTickCount = Math.min(history.length, 6);
+    for (let i = 0; i < xTickCount; i++) {
+        const idx = Math.round(i * (history.length - 1) / Math.max(xTickCount - 1, 1));
+        const x = scaleX(idx);
+        ctx.fillText(idx + 1, x, pad.top + plotH + 20);
+    }
+
+    // Y axis label
+    ctx.save();
+    ctx.translate(15, pad.top + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(useLog ? 'MSE (log scale)' : 'MSE', 0, 0);
+    ctx.restore();
+
+    // Y axis ticks
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+        const frac = i / 5;
+        let val;
+        if (useLog) {
+            const logMin = Math.log10(Math.max(minMSE, 1e-12));
+            const logMax = Math.log10(maxMSE);
+            val = Math.pow(10, logMin + frac * (logMax - logMin));
+        } else {
+            val = frac * maxMSE;
+        }
+        const y = pad.top + plotH - frac * plotH;
+        ctx.fillText(val >= 100 ? val.toFixed(0) : val >= 1 ? val.toFixed(1) : val.toExponential(1), pad.left - 8, y + 4);
+    }
+
+    // Final MSE annotation
+    const finalMSE = mseValues[mseValues.length - 1];
+    ctx.fillStyle = '#4caf50';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 12px Consolas, monospace';
+    ctx.fillText('Final MSE: ' + (finalMSE < 0.001 ? finalMSE.toExponential(3) : finalMSE.toFixed(4)), pad.left + 10, pad.top + 16);
+}
+
+// ========== CHART: PARAMETER CONVERGENCE ==========
+function drawParamChart(history) {
+    const canvas = document.getElementById('param-chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    const W = rect.width;
+    const H = rect.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { top: 20, right: 100, bottom: 45, left: 50 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    if (history.length === 0) return;
+
+    const paramNames = ['a', 'b', 'c', 'd'];
+    const targets = [TRUE_A, TRUE_B, TRUE_C, TRUE_D];
+    const colors = ['#ef5350', '#66bb6a', '#ffa726', '#4fc3f7'];
+
+    // Extract param histories (use the 'before' of each step plus the final 'params')
+    const paramHistories = paramNames.map((name, pi) => {
+        const vals = history.map(h => h.before[name]);
+        vals.push(history[history.length - 1].params[name]);
+        return vals;
+    });
+
+    // Find range
+    let allVals = [];
+    paramHistories.forEach(ph => allVals.push(...ph));
+    allVals.push(...targets);
+    const minV = Math.min(...allVals);
+    const maxV = Math.max(...allVals);
+    const range = maxV - minV || 1;
+    const vMin = minV - range * 0.05;
+    const vMax = maxV + range * 0.05;
+
+    function scaleY(val) {
+        return pad.top + plotH - ((val - vMin) / (vMax - vMin)) * plotH;
+    }
+
+    function scaleX(i) {
+        return pad.left + (i / Math.max(paramHistories[0].length - 1, 1)) * plotW;
+    }
+
+    // Grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+        const y = pad.top + (i / 5) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top);
+    ctx.lineTo(pad.left, pad.top + plotH);
+    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+    ctx.stroke();
+
+    // Target lines
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1;
+    for (let pi = 0; pi < 4; pi++) {
+        ctx.strokeStyle = colors[pi] + '66';
+        const y = scaleY(targets[pi]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Parameter curves
+    for (let pi = 0; pi < 4; pi++) {
+        ctx.strokeStyle = colors[pi];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < paramHistories[pi].length; i++) {
+            const x = scaleX(i);
+            const y = scaleY(paramHistories[pi][i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    // Legend
+    ctx.font = '12px Consolas, monospace';
+    for (let pi = 0; pi < 4; pi++) {
+        const y = pad.top + 20 + pi * 22;
+        const x = pad.left + plotW + 12;
+        ctx.fillStyle = colors[pi];
+        ctx.fillRect(x, y - 5, 14, 3);
+        ctx.fillText(`${paramNames[pi]} -> ${targets[pi]}`, x + 20, y);
+    }
+
+    // Dashed legend entry
+    ctx.fillStyle = '#888';
+    ctx.font = '10px Segoe UI, system-ui, sans-serif';
+    ctx.fillText('(dashed = target)', pad.left + plotW + 12, pad.top + 20 + 4 * 22);
+
+    // X label
+    ctx.fillStyle = '#aaa';
+    ctx.font = '11px Segoe UI, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Iteration', pad.left + plotW / 2, H - 5);
+
+    // X ticks
+    const n = paramHistories[0].length;
+    const xTickCount = Math.min(n, 6);
+    for (let i = 0; i < xTickCount; i++) {
+        const idx = Math.round(i * (n - 1) / Math.max(xTickCount - 1, 1));
+        ctx.fillText(idx, scaleX(idx), pad.top + plotH + 20);
+    }
+
+    // Y ticks
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+        const frac = i / 5;
+        const val = vMin + frac * (vMax - vMin);
+        const y = pad.top + plotH - frac * plotH;
+        ctx.fillText(val.toFixed(1), pad.left - 8, y + 4);
+    }
+
+    // Y label
+    ctx.save();
+    ctx.translate(12, pad.top + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('Parameter Value', 0, 0);
+    ctx.restore();
+}
+
+// ========== UPDATE EVERYTHING ==========
+function updateAll() {
+    const lr = parseFloat(document.getElementById('lr-slider').value);
+    const a0 = parseFloat(document.getElementById('a-slider').value);
+    const b0 = parseFloat(document.getElementById('b-slider').value);
+    const c0 = parseFloat(document.getElementById('c-slider').value);
+    const d0 = parseFloat(document.getElementById('d-slider').value);
+
+    document.getElementById('lr-display').textContent = lr.toFixed(3);
+    document.getElementById('a-display').textContent = a0.toFixed(3);
+    document.getElementById('b-display').textContent = b0.toFixed(3);
+    document.getElementById('c-display').textContent = c0.toFixed(3);
+    document.getElementById('d-display').textContent = d0.toFixed(3);
+
+    renderIterations();
+
+    // Run a reasonable number of iterations for charts
+    const chartIters = 200;
+    const history = runIterations(a0, b0, c0, d0, lr, chartIters);
+    drawMSEChart(history);
+    drawParamChart(history);
+
+    // Hide final panel when params change manually
+    document.getElementById('final-panel').style.display = 'none';
+    document.getElementById('progress-info').textContent = '';
+}
+
+// ========== SLIDER EVENT LISTENERS ==========
+['lr-slider', 'a-slider', 'b-slider', 'c-slider', 'd-slider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateAll);
+});
+
+// ========== RESET DEFAULTS ==========
+function resetDefaults() {
+    document.getElementById('lr-slider').value = 0.01;
+    document.getElementById('a-slider').value = 1;
+    document.getElementById('b-slider').value = 1;
+    document.getElementById('c-slider').value = 1;
+    document.getElementById('d-slider').value = 1;
+    stopAnimation();
+    updateAll();
+}
+
+// ========== ANIMATED 1000 ITERATIONS ==========
+let animationId = null;
+let animationRunning = false;
+
+function stopAnimation() {
+    animationRunning = false;
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+    document.getElementById('btn-run1000').disabled = false;
+    document.getElementById('btn-run1000').style.display = '';
+    document.getElementById('btn-stop').style.display = 'none';
+}
+
+function runAnimated() {
+    stopAnimation();
+    animationRunning = true;
+    document.getElementById('btn-run1000').disabled = true;
+    document.getElementById('btn-run1000').style.display = 'none';
+    document.getElementById('btn-stop').style.display = '';
+
+    const lr = parseFloat(document.getElementById('lr-slider').value);
+    let a = parseFloat(document.getElementById('a-slider').value);
+    let b = parseFloat(document.getElementById('b-slider').value);
+    let c = parseFloat(document.getElementById('c-slider').value);
+    let d = parseFloat(document.getElementById('d-slider').value);
+
+    const totalIters = 1000;
+    const history = [];
+    let currentIter = 0;
+    const batchSize = 10; // iterations per frame for smooth animation
+
+    function frame() {
+        if (!animationRunning) return;
+
+        const end = Math.min(currentIter + batchSize, totalIters);
+        for (let i = currentIter; i < end; i++) {
+            const step = gradientDescentStep(a, b, c, d, lr);
+            history.push({
+                iteration: i + 1,
+                before: { a, b, c, d },
+                ...step
+            });
+            a = step.params.a;
+            b = step.params.b;
+            c = step.params.c;
+            d = step.params.d;
+        }
+        currentIter = end;
+
+        // Update charts
+        drawMSEChart(history);
+        drawParamChart(history);
+
+        // Progress
+        document.getElementById('progress-info').textContent =
+            `Iteration ${currentIter}/${totalIters} | MSE: ${history[history.length - 1].mse < 0.001 ? history[history.length - 1].mse.toExponential(4) : history[history.length - 1].mse.toFixed(6)} | a=${a.toFixed(4)} b=${b.toFixed(4)} c=${c.toFixed(4)} d=${d.toFixed(4)}`;
+
+        if (currentIter >= totalIters) {
+            animationRunning = false;
+            document.getElementById('btn-run1000').disabled = false;
+            document.getElementById('btn-run1000').style.display = '';
+            document.getElementById('btn-stop').style.display = 'none';
+
+            // Show final params
+            showFinalParams(a, b, c, d, history[history.length - 1].mse);
+            return;
+        }
+
+        animationId = requestAnimationFrame(frame);
+    }
+
+    animationId = requestAnimationFrame(frame);
+}
+
+function showFinalParams(a, b, c, d, mse) {
+    const panel = document.getElementById('final-panel');
+    panel.style.display = '';
+    const container = document.getElementById('final-params');
+
+    const params = [
+        { name: 'a', value: a, target: TRUE_A },
+        { name: 'b', value: b, target: TRUE_B },
+        { name: 'c', value: c, target: TRUE_C },
+        { name: 'd', value: d, target: TRUE_D }
+    ];
+
+    container.innerHTML = params.map(p => `
+        <div class="final-param-card">
+            <div class="label">${p.name}</div>
+            <div class="value">${p.value.toFixed(6)}</div>
+            <div class="target">target: ${p.target}</div>
+        </div>
+    `).join('') + `
+        <div class="final-param-card">
+            <div class="label">Final MSE</div>
+            <div class="value">${mse < 0.001 ? mse.toExponential(4) : mse.toFixed(6)}</div>
+            <div class="target">target: 0</div>
+        </div>
+    `;
+
+    // Scroll into view
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ========== HANDLE RESIZE ==========
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        updateAll();
+    }, 150);
+});
+
+// ========== INIT ==========
+populateDataset();
+updateAll();
+</script>
+</body>
+</html>

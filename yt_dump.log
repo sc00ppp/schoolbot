@@ -1,0 +1,39 @@
+[13:59:47] Resolving https://www.youtube.com/playlist?list=PLnA0-46iBQXpxsSXnTNQOKRF0JQh9D5AR
+[13:59:49] Resolving https://www.youtube.com/watch?v=GQBIrwzuE6E
+[13:59:53] Resolving https://www.youtube.com/watch?v=ZW7hv_0-l68
+[13:59:57] Resolving https://www.youtube.com/watch?v=WB5DBqSTGzo
+[14:00:01] Resolving https://www.youtube.com/watch?v=2ddIzgiXi_g
+[14:00:06] Resolving https://www.youtube.com/watch?v=qAIsq7M9paI
+[14:00:10] 11 video(s) to process. Output -> C:\Users\david\projects\ssbmNucleus-master\docdump
+[14:00:12] Loading faster-whisper 'large-v3' on cuda (NVIDIA GeForce RTX 5060 Ti, float16)...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[14:04:12] SKIP already done: Super Smash Bros. Melee Mex Coding Setup Tutorial
+[14:04:12] SKIP already done: Melee Animation importing melee modding part 5
+[14:04:12] DOWNLOAD (1/9) melee ssbm model import tutorial melee modding part 1
+[14:04:12] TRANSCRIBE (1/9) melee ssbm model import tutorial melee modding part 1
+[14:04:20] DOWNLOAD (2/9) Melee Animation importing + eye animations melee modding part 2
+[14:04:28] DOWNLOAD (3/9) ssbm stage mod tutorial melee modding part 3
+[14:04:36] DOWNLOAD (4/9) ssbm custom stage layout tutorial melee modding part 4
+[14:08:38]   -> 10602 chars, 22.8 min  ->  melee ssbm model import tutorial melee modding part 1 [9gYNGmblS4A].txt
+[14:08:38] TRANSCRIBE (2/9) Melee Animation importing + eye animations melee modding part 2
+[14:08:46] DOWNLOAD (5/9) Melee Modding: Fixing the Magnifying Glass
+[14:12:15]   -> 7943 chars, 18.9 min  ->  Melee Animation importing  eye animations melee modding part 2 [fLzULse_Ca4].txt
+[14:12:15] TRANSCRIBE (3/9) ssbm stage mod tutorial melee modding part 3
+[14:12:23] DOWNLOAD (6/9) Melee Model Modding:  Data Transfer Modifier → Weight Painting
+[14:17:13]   -> 7044 chars, 27.5 min  ->  ssbm stage mod tutorial melee modding part 3 [7u5YRQpE5zs].txt
+[14:17:13] TRANSCRIBE (4/9) ssbm custom stage layout tutorial melee modding part 4
+[14:17:21] DOWNLOAD (7/9) Melee m-ex Character Programming Tutorial
+[14:19:04]   -> 5057 chars, 10.8 min  ->  ssbm custom stage layout tutorial melee modding part 4 [Gbo9tlVJqP4].txt
+[14:19:04] TRANSCRIBE (5/9) Melee Modding: Fixing the Magnifying Glass
+[14:19:12] DOWNLOAD (8/9) M-ex Tool Tutorial: Importing Costumes/Characters
+[14:19:58]   -> 4251 chars, 6.1 min  ->  Melee Modding Fixing the Magnifying Glass [GQBIrwzuE6E].txt
+[14:19:58] TRANSCRIBE (6/9) Melee Model Modding:  Data Transfer Modifier → Weight Painting
+[14:20:06] DOWNLOAD (9/9) Melee Model Import Tutorial (Blender)
+[14:22:13]   -> 10467 chars, 13.8 min  ->  Melee Model Modding  Data Transfer Modifier  Weight Painting [ZW7hv_0-l68].txt
+[14:22:13] TRANSCRIBE (7/9) Melee m-ex Character Programming Tutorial
+[14:29:06]   -> 29007 chars, 50.6 min  ->  Melee m-ex Character Programming Tutorial [WB5DBqSTGzo].txt
+[14:29:06] TRANSCRIBE (8/9) M-ex Tool Tutorial: Importing Costumes/Characters
+[14:30:20]   -> 7696 chars, 9.9 min  ->  M-ex Tool Tutorial Importing CostumesCharacters [2ddIzgiXi_g].txt
+[14:30:20] TRANSCRIBE (9/9) Melee Model Import Tutorial (Blender)
+[14:35:42]   -> 34572 chars, 38.1 min  ->  Melee Model Import Tutorial (Blender) [qAIsq7M9paI].txt
+[14:35:42] DONE. 11 transcript(s) in C:\Users\david\projects\ssbmNucleus-master\docdump

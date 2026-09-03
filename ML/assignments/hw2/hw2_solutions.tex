@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{enumitem}
+
+\title{Assignment 2: Regression and Classification}
+\author{David Feira}
+\date{CS 5805: Machine Learning}
+
+\begin{document}
+\maketitle
+
+\section*{Problem 1 (15 points)}
+
+The goal is to learn $y = ax^3 + bx^2 + cx + d$ via gradient descent, where the true function is $y = 3x^3 + 4x^2 + 5x + 6$.
+
+\bigskip
+Using $x \in \{-1, 0, 1, 2\}$, the gradient formulas are:
+\begin{align*}
+\frac{\partial E}{\partial a} &= \frac{-2}{4} \sum x_i^3 (y_i - \hat{y}_i) \\
+\frac{\partial E}{\partial b} &= \frac{-2}{4} \sum x_i^2 (y_i - \hat{y}_i) \\
+\frac{\partial E}{\partial c} &= \frac{-2}{4} \sum x_i (y_i - \hat{y}_i) \\
+\frac{\partial E}{\partial d} &= \frac{-2}{4} \sum 1 \cdot (y_i - \hat{y}_i)
+\end{align*}
+
+Starting with $(a,b,c,d) = (1,1,1,1)$ and learning rate $\alpha = 0.01$:
+
+Iteration 1: $(1, 1, 1, 1) \rightarrow (2.06, 1.56, 1.33, 1.21)$
+
+Iteration 2: $(2.06, 1.56, 1.33, 1.21) \rightarrow (2.74, 1.93, 1.55, 1.37)$
+
+Iteration 3: $(2.74, 1.93, 1.55, 1.37) \rightarrow (3.17, 2.17, 1.69, 1.49)$
+
+\bigskip
+Yes, the algorithm does eventually converge. Linear regression has a convex error surface so there is no local minimum to get stuck in. Also there are 4 data points and 4 parameters so there is a unique and exact solution. In general, yes the algorithm would converge to the correct value irrespective of the starting point and examples as long as $X^\top X$ is invertible.
+
+\newpage
+\section*{Problem 2 (15 points)}
+
+Yes, via residual learning.
+
+\begin{enumerate}[nosep]
+    \item Fit A1 to the original data: find $a_1$ that minimizes $\sum(y_i - a_1 x_i^2)^2$.
+    \[ a_1 = \frac{\sum x_i^2 \, y_i}{\sum x_i^4} \]
+    \item Compute residuals: $r_i^{(1)} = y_i - a_1 x_i^2$.
+    \item Fit A2 to the residuals: find $a_2$ that minimizes $\sum(r_i^{(1)} - a_2 x_i)^2$.
+    \[ a_2 = \frac{\sum x_i \, r_i^{(1)}}{\sum x_i^2} \]
+    \item Compute residuals: $r_i^{(2)} = r_i^{(1)} - a_2 x_i$.
+    \item Fit A3 to the residuals: find $a_3$ that minimizes $\sum(r_i^{(2)} - a_3)^2$.
+    \[ a_3 = \frac{1}{n} \sum r_i^{(2)} \]
+\end{enumerate}
+
+Final model: $\hat{y} = a_1 x^2 + a_2 x + a_3$.
+
+\bigskip
+Each algorithm captures the component of the data that aligns with its basis function. The residual after each step contains the variation that the previous algorithm could not explain, which is then available for the next algorithm. Residual learning works for all datasets where the data points provide enough variation to distinguish the three components.
+
+\bigskip
+\section*{Problem 3 (20 points)}
+
+Yes, RANSAC works. RANSAC is successful as long as the residual threshold is set properly. For this dataset, the noise within each line is about 1 and the distance between lines is about 10. A proper residual threshold needs to be bigger than the noise and smaller than the gap to be useful, about 3 was the best value for this dataset.
+
+See notebook for code and visualizations.
+
+\bigskip
+\section*{Problem 4 (20 points)}
+
+Since the data is arranged in two concentric circles, standard logistic regression will not work, no line can separate points in the inner circle from the outer, and accuracy will never be better than approximately 50\%. To fix this, feature engineering is used to add a polynomial feature, $r^2 = x_1^2 + x_2^2$. This essentially draws a circular decision boundary, allowing separation of the inner circle from the outer, resulting in 100\% accuracy. The $r^2$ coefficient dominates while the $x_1$ and $x_2$ coefficients are near zero, confirming that the model almost completely relies on distance from the center for classification.
+
+See notebook for code and visualizations.
+
+\newpage
+\section*{Problem 5 (30 points)}
+
+\begin{itemize}
+    \item Accuracy: fraction of correct predictions
+    \item Precision: how often the model is correct when it predicts a given class
+    \item Recall: how many of the real instances of a class the model catches
+    \item F1: harmonic mean of precision and recall, if either is bad F1 will be bad
+    \item Confusion matrix: shows what was predicted as what, which classes get confused
+    \item ROC curve: plots true positive rate vs false positive rate as the threshold changes, hugging the top-left corner is better
+    \item AUC: area under the ROC curve, 1.0 is perfect, 0.5 is random guessing
+\end{itemize}
+
+\subsection*{5.1}
+
+5 folds were used for cross-validation because it provides enough separation for evaluation without overfitting. The model achieves 80.42\% training accuracy and 77.50\% cross-validated accuracy. Since these are not too different, the model is not overfitting.
+
+The model performed best with M, O, and B type stars, since there is a lot of training data for those classes. A has decent precision but bad recall, the model successfully recognizes A stars when it predicts them but passes over many of them. F performs poorly because it has very few samples, and G and K do not work at all since they do not have enough samples to learn from. The confusion matrix shows F was confused as M most of the time, B and O were confused with each other occasionally, and A has some confusion with almost every type.
+
+Accuracy is misleading here because the classes are imbalanced, 80\% accuracy sounds good but hides that G and K are never predicted correctly. Per-class metrics like precision, recall, and F1 give a more honest picture.
+
+Since features are standardized, each coefficient represents the change in log-odds per one standard deviation increase in that feature. Temperature is the strongest predictor, its coefficient has the largest magnitude across classes. Hot stars (O, B) have large positive temperature coefficients while cool stars (M) have large negative ones. Absolute magnitude is the second most important feature.
+
+All AUC values are above 0.8 with most above 0.93. This means that even when the model's final prediction is wrong, it still assigns reasonable probabilities. K is the weakest at 0.817, M is the strongest at 0.997.
+
+\subsection*{5.2}
+
+Grouping: Hot (O, B, A), Intermediate (F, G), Cool (K, M).
+
+The same 5 folds were used for the same reasons. The model achieves 91.67\% training accuracy and 90.83\% cross-validated accuracy. Cool and Hot are very accurate, both with plenty of samples. Intermediate completely fails with 0 correct identifications, which makes sense since it has very few data points comparatively. The confusion matrix confirms this, all Intermediate stars are split between Hot and Cool, while Hot and Cool are almost perfect except for 2 Hot stars identified as Cool. Temperature is also the strongest predictor by far, with even cleaner coefficient patterns. All AUC values exceed 0.93, with Cool at 1.000 and Hot at 0.991, meaning the model distinguishes the classes well probabilistically even though it never predicts Intermediate.
+
+\subsection*{Comparison}
+
+The 3-class model (90.83\% CV) significantly outperforms the 7-class model (77.50\% CV) because using fewer groups reduces the number of boundaries the model needs to learn and gives each class more samples. Both models struggle with low-sample classes and rely heavily on temperature as the dominant predictor. The 3-class coefficients are cleaner since each class aggregates multiple spectral types which were being confused in the 7-class model.
+
+See notebook for all code, confusion matrices, ROC curves, coefficient tables, and visualizations.
+
+\end{document}
